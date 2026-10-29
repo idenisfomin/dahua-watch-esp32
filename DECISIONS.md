@@ -56,7 +56,7 @@ https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/stor
 
 ## ADR-009 — зафиксирован ESP-IDF v5.5.6 для лабораторного S3
 
-Дата: 2026-10-29. Статус: принят для лабораторной сборки; HIL тест ещё отсутствует.
+Дата: 2026-10-29. Статус: принят для лабораторной сборки; HIL отсутствовал на момент исходного решения, затем выполнен (см. STATUS.md).
 
 Решение: использовать официальный ESP-IDF tag `v5.5.6` (bugfix release
 от 2026-10-16), SHA SDK `880a203ae603d08a94d06aa01e0d6761958e5e9e`, отдельно от основного Git-репозитория, с Python 3.11
@@ -66,8 +66,28 @@ https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/stor
 (EIM). Для первой миграции C3 → S3 приоритет у консервативной версии v5.5.6;
 переход на новую major-line потребуется отдельно оценить перед production.
 
-Текущая тестовая прошивка только выводит диагностические метрики; PSRAM,
-eFuse, Secure Boot, Flash Encryption, OTA и GPIO не активируются.
+Исходная прошивка T-101 только выводила диагностические метрики.
+На этапе T104-A/B позднее активировали PSRAM в отдельной лабораторной сборке.
+eFuse, Secure Boot, Flash Encryption, OTA и GPIO не активировались.
 Источники:
 - https://github.com/espressif/esp-idf/releases/tag/v5.5.6
 - https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/get-started/linux-macos-setup.html
+
+
+## ADR-010 — лабораторная инициализация 8 МиБ Octal PSRAM
+
+Дата: 2026-10-29. Статус: **принято и подтверждено на одной тестовой плате**, только для лабораторной диагностики T104-A/B.
+
+Решение: `esp_psram` в `PRIV_REQUIRES`; `CONFIG_SPIRAM_MODE_OCT=y`, `CONFIG_SPIRAM_TYPE_AUTO=y`, `CONFIG_SPIRAM_SPEED_40M=y`,
+`CONFIG_SPIRAM_BOOT_INIT=y`, `CONFIG_SPIRAM_MEMTEST=y`, `CONFIG_SPIRAM_USE_CAPS_ALLOC=y`;
+без автоматического переноса стеков и без `SPIRAM_IGNORE_NOTFOUND`.
+Причина: независимый вывод чипа и фактическое обнаружение 8-МБ AP PSRAM на ESP32-S3; консервативная частота для первого запуска.
+
+Доказательства: ветка `codex/t104-a-psram`, исходный коммит `b0acdd7`,
+сборка из чистой конфигурации и дополнительный HIL:
+двукратный `SPI SRAM memory test OK`, 8 МиБ при 40 МГц, свободный PSRAM heap,
+успешная проверка бинарника в Flash. Подробности и ограничения — `STATUS.md`.
+
+Последствия: отдельные многопаттерновые тесты, тесты аллокации/фрагментации,
+длительная стабильность и профиль internal heap/stack по-прежнему необходимы.
+Это решение не включало ни security eFuse, ни OTA/partition table.

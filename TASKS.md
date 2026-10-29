@@ -17,7 +17,7 @@
 | T-101 | DONE | T-004 | ESP-IDF v5.5.6/SHA 880a203; приложение собрано; резервирование Flash 16 МБ подтверждено, idf.py flash и esptool verify-flash успешны, два аппаратных запуска через UART с корректной диагностикой и без panic (2026-10-29; подробности в STATUS.md) |
 | T-102 | BLOCKED | T-004 | Установить модель и версию прошивки тестового Dahua, снять безопасные обезличенные ответы используемых API и требования авторизации |
 | T-103 | TODO | T-101,T-102 | Утвердить контракты, обработку ошибок, тайм-ауты, состояния и лимиты памяти; тестовые фикстуры согласовать с реальными ответами |
-| T-104 | IN_PROGRESS | T-101 | Технический план и проверенный офлайн-кандидат таблицы: [docs/T104_PSRAM_MEMORY_OTA_PLAN.md](docs/T104_PSRAM_MEMORY_OTA_PLAN.md). Internal heap и размер бинарника измерены; PSRAM не активирована (0 registered). Осталось: тест PSRAM/стека, аппаратная верификация и production partition table |
+| T-104 | IN_PROGRESS | T-101 | T104-A/B: DONE — ветка codex/t104-a-psram, build b0acdd7, 8 МиБ Octal PSRAM на реальной S3, 40 МГц, встроенный memtest OK, два UART-запуска; детали [STATUS.md](STATUS.md) и [план](docs/T104_PSRAM_MEMORY_OTA_PLAN.md). Осталось: отдельные data-pattern/fragmentation тесты, стек и нагрузки, production partition table + безопасный план OTA |
 
 ## Этап 2 — безопасный read-only MVP
 | ID | Статус | Зависит от | Задача и критерий приёмки |
