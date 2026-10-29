@@ -242,6 +242,18 @@
   в docs/T202_READONLY_RPC2_OFFLINE.md.
   T-202 для live-аутентификации остаётся BLOCKED.
 
+## Tailscale XVR routing blocker (2026-10-30)
+
+- Mac дома, Android возле Dahua; Tailscale включён,
+  телефон доступен через DERP. Подсеть Mac и сеть NVR
+  пересекаются, маршрут к NVR направляется по en0,
+  subnet route на Android не объявлен. TCP к DVR:
+  TimeoutError. Приём Tailscale subnet routes на Mac включён.
+- Следующее действие: точечный Android route /32 к NVR,
+  одобрить в Tailscale Machines и проверить VPN route.
+  Ни одного авторизованного Dahua запроса не было.
+  Подробности: docs/T202_READONLY_RPC2_OFFLINE.md.
+
 ## Основные риски
 1. Текущие исходники C3 не соответствуют производственному профилю безопасности.
 2. Нет подтверждённого API-контракта конкретного Dahua и доказательств отсутствия пропусков событий.
