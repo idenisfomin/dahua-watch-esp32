@@ -266,6 +266,28 @@
   а также доступ телефона к LAN. Отчёт:
   docs/T202_READONLY_RPC2_OFFLINE.md.
 
+## T-201 — offline Wi-Fi STA state machine (2026-10-30)
+
+- Ветка `lab/t201-wifi-offline-state`, добавлен чистый C11
+  автомат `wifi_link_state.c/h` с состояниями DISABLED,
+  WAITING, CONNECTING, ONLINE. Использует предыдущую
+  проверенную политику backoff 1/2/4/8/300 секунд.
+- Не запускает сетевой стек до получения IPv4,
+  выдаёт команды закрытия сессий при потере Wi-Fi/IP,
+  сбрасывает счётчик после восстановления,
+  корректно обрабатывает дубликаты событий, DHCP
+  timeout 30 секунд, stop, переполнение таймеров.
+- Фактически: host+ASan/UBSan PASS, 20000
+  воспроизводимых событий, Clang Analyzer 0 diagnostics,
+  регрессия T104-C/D1/Dahua RPC2/HTTPS PASS,
+  ESP-IDF v5.5.6 reconfigure/build/size PASS,
+  размер диагностического образа 204720 байт.
+  Нет SSID/паролей, provisioning, доступа к сети,
+  Tailscale/Dahua, записи Flash или работы с ESP32.
+  `app_main` не менялся; ESP-IDF STA driver/event
+  queue ещё не реализован.
+- [Требования, тесты и ограничения](docs/T201_WIFI_OFFLINE_STATE.md).
+
 ## Основные риски
 1. Текущие исходники C3 не соответствуют производственному профилю безопасности.
 2. Нет подтверждённого API-контракта конкретного Dahua и доказательств отсутствия пропусков событий.

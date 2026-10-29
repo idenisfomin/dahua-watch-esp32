@@ -104,3 +104,19 @@ eFuse, Secure Boot, Flash Encryption, OTA и GPIO не активировали�
 обновляют baseline. Auto-delete отсутствует.
 
 Реальный интеграционный HIL и secure provisioning не выполнены.
+
+
+## ADR-T201 — отдельная детерминированная Wi-Fi state machine
+
+Дата: 2026-10-30. Решение: не подключать Wi-Fi к `app_main`
+до защищённого provisioning. Сначала автономный C11
+автомат с однозначными командами для будущего event worker:
+CONNECT, DISCONNECT, CLOSE_SOCKETS, RESET_LINK,
+IP_READY, IP_CHANGED. Разделение событий не допускает
+блокирующего RPC2 из ESP-IDF event callbacks.
+
+Причины: ограниченная внутренняя DRAM/stack, отсутствие
+хранилища секретов, необходимость тестировать тайм-ауты,
+отказы и duplicate events без доступа к физической плате.
+Нет доказательств работоспособности на настоящей
+ESP32-S3 без отдельного HIL.

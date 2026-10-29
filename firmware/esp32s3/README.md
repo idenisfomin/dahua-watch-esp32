@@ -117,3 +117,13 @@ Host-тесты `tests/host/run_rpc2.sh` и
 `tests/host/run_https_adapter.sh`. Реальный Wi-Fi/Dahua,
 хранение секретов, HIL и auto-delete отсутствуют.
 [Отчёт](../../docs/T202_READONLY_RPC2_OFFLINE.md).
+
+
+## T-201 — Wi-Fi offline state machine
+
+`wifi_link_state.c/h` — автономный C11 автомат состояний,
+**не** включён в `app_main` и не запускает Wi-Fi.
+Тесты с fault injection и ASan/UBSan:
+`tests/host/run_wifi_link_state.sh`.
+Сетевая интеграция, secure provisioning и HIL — открыты.
+[План и ограничения](../../docs/T201_WIFI_OFFLINE_STATE.md).
