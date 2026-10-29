@@ -96,3 +96,12 @@ Host-тесты: `tests/host/run_snapshot.sh`,
 `tests/host/run_wifi_retry.sh`. Компоненты не активируют сеть; реальный
 Dahua RPC, Telegram, secure provisioning и auto-delete отсутствуют.
 [План/ограничения](../../docs/T201_T202_READONLY_FOUNDATION.md).
+
+
+## T-202 — MD5 Default challenge-response (офлайн)
+
+Изолированный `dahua_default_auth.c/.h` вычисляет H2 UPPERCASE
+через Mbed TLS. Синтетические host-тесты:
+`tests/host/run_default_auth.sh`.
+**Не подключается к Dahua**, не хранит секреты, не выполняет login
+и не вызывается из `app_main`. [Контракт и риски](../../docs/T202_RPC2_LOGIN_CONTRACT.md).

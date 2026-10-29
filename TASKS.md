@@ -25,7 +25,7 @@
 | ID | Статус | Зависит от | Задача и критерий приёмки |
 | --- | --- | --- | --- |
 | T-201 | IN_PROGRESS | T-103 | Добавлена и host-тестирована только политика backoff (1/2/4/8 с, затем 5 мин); реальный STA/event loop, time sync, provisioning, негативный сетевой HIL не реализованы. [Отчёт](docs/T201_T202_READONLY_FOUNDATION.md) |
-| T-202 | BLOCKED | T-103,T-102 | Создан строгий host-тестированный parser user snapshot, но полнота ответов Dahua не подтверждена; transport/login/реальный снимок не реализованы. Ожидаются модель, firmware и обезличенный read-only контракт. [Отчёт](docs/T201_T202_READONLY_FOUNDATION.md) |
+| T-202 | BLOCKED | T-103,T-102 | Владелец сообщил проверенную двухфазную RPC2 Default авторизацию, чтение `getUserInfoAll` / `getActiveUserInfoAll` и logout. Добавлен изолированный MD5 proof helper: host-векторы, Clang-анализ и ESP-IDF build PASS. Реальный S3 transport/session/TLS/HIL не реализованы; HTTP в общей сети — риск. [Контракт](docs/T202_RPC2_LOGIN_CONTRACT.md) |
 | T-203 | TODO | T-202 | Детектор изменений пользователей: baseline, dedup, fail-closed, unit/integration tests |
 | T-204 | TODO | T-103 | HTTPS Telegram и ограниченная очередь с backoff; тесты TLS/timeout/reboot/переполнения |
 | T-205 | TODO | T-203,T-204 | Сквозной тест: создать/удалить тестового пользователя вручную → событие → Telegram; сохранить протокол испытания |
