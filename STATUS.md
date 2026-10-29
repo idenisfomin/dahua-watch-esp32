@@ -288,6 +288,27 @@
   queue ещё не реализован.
 - [Требования, тесты и ограничения](docs/T201_WIFI_OFFLINE_STATE.md).
 
+## T-201-B — ESP-IDF STA adapter, без активации (2026-10-30)
+
+- В отдельной лабораторной ветке добавлен wifi_sta_service:
+  RAM-only config через WIFI_STORAGE_RAM, одновладелец
+  FreeRTOS pump, ограниченная event queue 16 элементов,
+  обработка IP/потери связи через прежний wifi_link_state.
+  Переполнение событий переводит Wi-Fi в fail-stop до reboot.
+  WPA2 Personal минимум и PMF optional/required по параметру.
+  Фактически host/mock + ASan/UBSan PASS, регрессия Wi-Fi
+  state/MD5/Dahua RPC2/HTTPS/T104-C/D1 PASS, Clang Analyzer
+  0 diagnostics, ESP-IDF v5.5.6 reconfigure/build/size PASS.
+  Образ 204720 байт, около 80% раздела single-app свободно.
+- Интеграция из app_main по-прежнему отсутствует.
+  Секреты не сохранялись и не поступали в проект;
+  реальных Wi-Fi/Dahua/Tailscale запросов и Flash операций нет.
+- Открыто: default netif helper ESP-IDF может assert при
+  внутреннем отказе; реальные race/DHCP/stack/heap/HIL,
+  Wi-Fi STA timing, SNTP/DNS и secure provisioning не проверены.
+  [Контракт](docs/T201B_STA_DRIVER_OFFLINE.md),
+  [проектирование provisioning](docs/T301_SECURE_PROVISIONING_GATE.md).
+
 ## Основные риски
 1. Текущие исходники C3 не соответствуют производственному профилю безопасности.
 2. Нет подтверждённого API-контракта конкретного Dahua и доказательств отсутствия пропусков событий.

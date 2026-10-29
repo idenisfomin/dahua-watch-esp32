@@ -127,3 +127,15 @@ Host-тесты `tests/host/run_rpc2.sh` и
 `tests/host/run_wifi_link_state.sh`.
 Сетевая интеграция, secure provisioning и HIL — открыты.
 [План и ограничения](../../docs/T201_WIFI_OFFLINE_STATE.md).
+
+
+## T-201-B — RAM-only ESP-IDF STA service (не запущен)
+
+wifi_sta_service.c/h: ESP-IDF v5.5.6 Wi-Fi driver, интерфейс
+для будущего защищённого provisioning, очередь событий,
+single-owner pump, потеря IP/сессии и аварийная очистка.
+Не вызывается из app_main. Synthetic host/mocks:
+tests/host/run_wifi_sta_service.sh
+(флаг WIFI_STA_SANITIZERS=1). Дальнейшие ограничения:
+[Wi-Fi adapter](../../docs/T201B_STA_DRIVER_OFFLINE.md),
+[provisioning gate](../../docs/T301_SECURE_PROVISIONING_GATE.md).

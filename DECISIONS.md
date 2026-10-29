@@ -120,3 +120,21 @@ IP_READY, IP_CHANGED. Разделение событий не допускае�
 отказы и duplicate events без доступа к физической плате.
 Нет доказательств работоспособности на настоящей
 ESP32-S3 без отдельного HIL.
+
+
+## ADR-T201-B — Wi-Fi STA с RAM-only настройкой и fail-stop
+
+Дата: 2026-10-30. До завершения provisioning Wi-Fi driver
+подготовлен отдельно от app_main, не содержит cred и не
+самозапускается. Зависимость — ESP-IDF v5.5.6.
+WIFI_STORAGE_RAM обязательно до set_config, default
+Flash storage не допускается. В обработчиках событий —
+только nonblocking queue, драйвер и Dahua не вызываются.
+Worker сериализует переходы; overflow означает
+нештатный отказ, а не потерю события без последствий.
+Default helper netif может аварийно завершить программу —
+известный блокер production-grade error recovery.
+
+Альтернатива «быстро записать SSID/PSK в sdkconfig/NVS
+и прошить» отвергнута как несовместимая с FR-08/SEC-07.
+Реальные сетевые и security HIL потребуют нового разрешения.
