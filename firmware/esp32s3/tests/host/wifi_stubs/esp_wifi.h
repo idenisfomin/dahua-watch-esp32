@@ -9,7 +9,7 @@
 #define WIFI_MODE_STA 1
 #define WIFI_IF_STA 0
 #define WIFI_AUTH_WPA2_PSK 3
-typedef struct {int dummy;} wifi_init_config_t;
+typedef struct {int nvs_enable;} wifi_init_config_t;
 #define WIFI_INIT_CONFIG_DEFAULT() ((wifi_init_config_t){0})
 typedef struct {
  uint8_t ssid[32];

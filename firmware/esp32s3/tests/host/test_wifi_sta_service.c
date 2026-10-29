@@ -19,6 +19,12 @@ static unsigned config_calls,storage_calls,order,storage_order,config_order,queu
 static unsigned notifications[7];
 static bool fail_storage,fail_config,fail_connect,fail_start;
 static unsigned registration_calls, fail_registration_at;
+static unsigned unregistration_calls, fail_unregistration_at;
+static bool fail_new, fail_attach, fail_defaults, fail_init, fail_mode;
+static bool fail_queue;
+static bool fail_stop, fail_clear, fail_dhcp, fail_deinit;
+static bool netif_live, attached, defaults_live, driver_live, dhcp_stopped;
+static unsigned destroy_calls, clear_calls, dhcp_calls;
 static wifi_config_t last_cfg;
 struct mock_queue {
  unsigned count,head,tail;
@@ -43,6 +49,13 @@ static void reset_mock(void)
  order=storage_order=config_order=0;
  registration_calls=fail_registration_at=0U;
  fail_storage=fail_config=fail_connect=fail_start=false;
+ assert(!netif_live && !attached && !defaults_live && !driver_live);
+ fail_new=fail_attach=fail_defaults=fail_init=fail_mode=false;
+ fail_queue=false;
+ fail_stop=fail_clear=fail_dhcp=fail_deinit=false;
+ unregistration_calls=fail_unregistration_at=0;
+ destroy_calls=clear_calls=dhcp_calls=0;
+ dhcp_stopped=false;
  clock_us=0;
  memset(&last_cfg,0,sizeof(last_cfg));
 }
@@ -52,6 +65,7 @@ static void set_time_ms(uint64_t ms){clock_us=(int64_t)(ms*1000U);}
 QueueHandle_t xQueueCreate(unsigned count,size_t size)
 {
  assert(count==16U && size<=16U);
+ if(fail_queue)return NULL;
  struct mock_queue *q=calloc(1,sizeof(*q));
  assert(q);
  q->item_size=size;
@@ -76,17 +90,26 @@ int xQueueReceive(QueueHandle_t q,void *data,unsigned ticks)
  --q->count;
  return pdPASS;
 }
-void vQueueDelete(QueueHandle_t q){assert(q);free(q);++queues_deleted;}
+void vQueueDelete(QueueHandle_t q)
+{
+ assert(q && !netif_live && !driver_live);
+ for(unsigned i=0;i<3U;++i)assert(!registrations[i].active);
+ free(q);++queues_deleted;
+}
 
-esp_err_t esp_wifi_init(const wifi_init_config_t *c){assert(c);++init_calls;return ESP_OK;}
-esp_err_t esp_wifi_deinit(void){++deinit_calls;return ESP_OK;}
+esp_err_t esp_wifi_init(const wifi_init_config_t *c)
+{assert(c && c->nvs_enable==0 && attached && defaults_live);++init_calls;
+ if(fail_init)return ESP_FAIL; driver_live=true;return ESP_OK;}
+esp_err_t esp_wifi_deinit(void)
+{assert(driver_live && !attached && !defaults_live && dhcp_stopped);
+ ++deinit_calls;if(fail_deinit)return ESP_FAIL;driver_live=false;return ESP_OK;}
 esp_err_t esp_wifi_set_storage(int x)
 {
  assert(x==WIFI_STORAGE_RAM);
  ++storage_calls;storage_order=++order;
  return fail_storage?ESP_FAIL:ESP_OK;
 }
-esp_err_t esp_wifi_set_mode(int x){assert(x==WIFI_MODE_STA);return ESP_OK;}
+esp_err_t esp_wifi_set_mode(int x){assert(x==WIFI_MODE_STA);return fail_mode?ESP_FAIL:ESP_OK;}
 esp_err_t esp_wifi_set_config(int iface,wifi_config_t *c)
 {
  assert(iface==WIFI_IF_STA && c);
@@ -97,10 +120,26 @@ esp_err_t esp_wifi_set_config(int iface,wifi_config_t *c)
  last_cfg=*c;
  return fail_config?ESP_FAIL:ESP_OK;
 }
-esp_netif_t *esp_netif_create_default_wifi_sta(void){return &netif;}
-void esp_netif_destroy_default_wifi(void *p){assert(p==&netif);}
+esp_netif_t *esp_netif_new(const esp_netif_config_t *c)
+{assert(c && c->dhcp_client && !netif_live);if(fail_new)return NULL;
+ netif_live=true;return &netif;}
+esp_err_t esp_netif_attach_wifi_station(esp_netif_t *p)
+{assert(p==&netif && netif_live);attached=true;return fail_attach?ESP_FAIL:ESP_OK;}
+esp_err_t esp_wifi_set_default_wifi_sta_handlers(void)
+{assert(attached);defaults_live=true;return fail_defaults?ESP_FAIL:ESP_OK;}
+esp_err_t esp_wifi_clear_default_wifi_driver_and_handlers(void *p)
+{assert(p==&netif && netif_live && attached);++clear_calls;
+ attached=false;defaults_live=false; /* deliberately partial even on failure */
+ return fail_clear?ESP_FAIL:ESP_OK;}
+esp_err_t esp_netif_dhcpc_stop(esp_netif_t *p)
+{assert(p==&netif && netif_live && !attached && !defaults_live);++dhcp_calls;
+ if(fail_dhcp)return ESP_FAIL;dhcp_stopped=true;return ESP_OK;}
+void esp_netif_destroy(esp_netif_t *p)
+{assert(p==&netif && netif_live && !attached && !defaults_live && !driver_live);
+ for(unsigned i=0;i<3U;++i)assert(!registrations[i].active);
+ assert(dhcp_stopped);netif_live=false;++destroy_calls;}
 esp_err_t esp_wifi_start(void){++start_calls;return fail_start?ESP_FAIL:ESP_OK;}
-esp_err_t esp_wifi_stop(void){++stop_calls;return ESP_OK;}
+esp_err_t esp_wifi_stop(void){++stop_calls;return fail_stop?ESP_FAIL:ESP_OK;}
 esp_err_t esp_wifi_connect(void){++connect_calls;return fail_connect?ESP_FAIL:ESP_OK;}
 esp_err_t esp_wifi_disconnect(void){++disconnect_calls;return ESP_OK;}
 
@@ -122,6 +161,11 @@ esp_err_t esp_event_handler_instance_unregister(esp_event_base_t b,int32_t id,
 {
  record_t *r=x;
  assert(r && r->active && r->base==b && r->id==id);
+ ++unregistration_calls;
+ /* Deterministic in-flight delivery while owner is stopping: queue and
+  * netif must remain valid until unregister synchronizes with the loop. */
+ r->handler(r->argument,r->base,r->id,NULL);
+ if(unregistration_calls==fail_unregistration_at)return ESP_FAIL;
  r->active=false;
  return ESP_OK;
 }
@@ -164,6 +208,21 @@ static void invalid_credentials(void)
 }
 static void init_failure_cleanup(void)
 {
+ reset_mock();fail_queue=true;
+ assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+              false,notice,&netif)==ESP_ERR_NO_MEM);
+ assert(!netif_live && queues_created==queues_deleted && init_calls==0);
+ reset_mock();fail_new=true;
+ assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+              false,notice,&netif)==ESP_ERR_NO_MEM);
+ assert(!netif_live && queues_created==queues_deleted && init_calls==0);
+ for(unsigned stage=0;stage<3U;++stage) {
+  reset_mock();fail_attach=stage==0;fail_defaults=stage==1;fail_mode=stage==2;
+  assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+              false,notice,&netif)==ESP_FAIL);
+  assert(!netif_live && !attached && !defaults_live && !driver_live);
+  assert(clear_calls==1 && destroy_calls==1 && queues_created==queues_deleted);
+ }
  reset_mock();fail_storage=true;
  assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
               false,notice,&netif)==ESP_FAIL);
@@ -254,12 +313,66 @@ static void queue_overflow_fail_stop(void)
                     false,NULL,NULL)==ESP_ERR_INVALID_STATE);
  puts("STA_SERVICE_EVENT_QUEUE_OVERFLOW_FAIL_CLOSED_PASS");
 }
-int main(void)
+static void late_events_and_repeated_stop(void)
 {
+ reset_mock();start_valid(false);
+ record_t old[3];memcpy(old,registrations,sizeof(old));
+ assert(wifi_sta_service_stop()==ESP_OK);
+ for(unsigned i=0;i<3;++i)
+  old[i].handler(old[i].argument,old[i].base,old[i].id,NULL);
+ assert(wifi_sta_service_stop()==ESP_OK && stop_calls==1 && destroy_calls==1);
+ assert(wifi_sta_service_pump()==ESP_ERR_INVALID_STATE);
+ assert(!wifi_sta_service_has_ip() && queues_created==queues_deleted);
+ puts("STA_LATE_EVENTS_IDEMPOTENT_STOP_PASS");
+}
+static void cleanup_fault(unsigned stage)
+{
+ reset_mock();start_valid(false);
+ emit(WIFI_EVENT,WIFI_EVENT_STA_START,NULL);
+ assert(wifi_sta_service_pump()==ESP_OK);
+ ip_event_got_ip_t got={.esp_netif=&netif};
+ emit(IP_EVENT,IP_EVENT_STA_GOT_IP,&got);
+ assert(wifi_sta_service_pump()==ESP_OK && wifi_sta_service_has_ip());
+ fail_stop=stage==0;fail_clear=stage==4;fail_dhcp=stage==5;fail_deinit=stage==6;
+ if(stage>=1 && stage<=3)fail_unregistration_at=stage;
+ assert(wifi_sta_service_stop()==ESP_FAIL);
+ assert(wifi_sta_service_faulted() && !wifi_sta_service_has_ip());
+ assert(wifi_sta_service_cleanup_error()==ESP_FAIL);
+ assert(notifications[WIFI_LINK_CLOSE_SOCKETS]==1 && destroy_calls==0);
+ unsigned calls=stop_calls+unregistration_calls+clear_calls+dhcp_calls+deinit_calls;
+ for(unsigned i=0;i<10;++i) {
+  emit(WIFI_EVENT,WIFI_EVENT_STA_START,NULL);
+  emit(IP_EVENT,IP_EVENT_STA_GOT_IP,&got);
+  assert(wifi_sta_service_stop()==ESP_FAIL);
+  assert(wifi_sta_service_pump()==ESP_ERR_INVALID_STATE);
+ }
+ assert(calls==stop_calls+unregistration_calls+clear_calls+dhcp_calls+deinit_calls);
+ assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+              false,notice,&netif)==ESP_ERR_INVALID_STATE);
+ assert(queues_created==queues_deleted+1 && netif_live);
+ puts("STA_CLEANUP_FAILURE_QUARANTINE_NO_RETRY_PASS");
+}
+int main(int argc, char **argv)
+{
+ if(argc==2) {
+  if(!strcmp(argv[1],"init")) {
+   reset_mock();fail_init=true;
+   assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+              false,notice,&netif)==ESP_FAIL);
+   assert(wifi_sta_service_faulted() && queues_created==queues_deleted);
+   assert(!netif_live && deinit_calls==0 && clear_calls==1);
+   assert(wifi_sta_service_stop()==ESP_OK);
+   assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+              false,notice,&netif)==ESP_ERR_INVALID_STATE);
+   puts("STA_INIT_FAILURE_NO_RETRY_PASS");
+  } else cleanup_fault((unsigned)strtoul(argv[1],NULL,10));
+  return 0;
+ }
  invalid_credentials();
  init_failure_cleanup();
  connectivity_and_ip_loss();
  connect_error_dhcp_timeout();
+ late_events_and_repeated_stop();
  queue_overflow_fail_stop(); /* sticky fatal last */
  puts("STA_SERVICE_HOST_TESTS_PASS");
 }

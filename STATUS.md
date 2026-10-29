@@ -309,6 +309,23 @@
   [Контракт](docs/T201B_STA_DRIVER_OFFLINE.md),
   [проектирование provisioning](docs/T301_SECURE_PROVISIONING_GATE.md).
 
+## T-201-B: офлайн-исправление инициализации STA (2026-10-30)
+
+- От `e648817` создана ветка `lab/t201b-sta-init-recovery`. Убран
+  `esp_netif_create_default_wifi_sta`; явные new/attach/default handlers
+  проверяются по результату. Исправлена потеря handles при cleanup failure;
+  ошибка cleanup сохраняется отдельно, остаток ресурсов помещается в карантин.
+- Host fault injection + ASan/UBSan PASS, regression всех 8 прежних host
+  runners PASS, Clang static analyzer без диагностик. IDF v5.5.6
+  (`880a203ae603d08a94d06aa01e0d6761958e5e9e`) reconfigure/build/size PASS,
+  образ 204720 байт. `git diff --check` PASS.
+- SDK чистый и не изменён. Полностью неаварийный SDK путь не доказан:
+  start_api сохраняет ESP_ERROR_CHECK; list insertion/rollback/IPC и
+  unregister/RX cleanup имеют скрытые ошибки. Карантин — удержание памяти,
+  не гарантия освобождения ресурсов. [Подробный отчёт](docs/T201B_STA_INIT_RECOVERY.md).
+- app_main/C3 не менялись; Wi-Fi не активировался, HIL/Flash/eFuse/реальные
+  credentials/Dahua/push/merge не выполнялись. Общая T-201 остаётся IN_PROGRESS.
+
 ## Основные риски
 1. Текущие исходники C3 не соответствуют производственному профилю безопасности.
 2. Нет подтверждённого API-контракта конкретного Dahua и доказательств отсутствия пропусков событий.

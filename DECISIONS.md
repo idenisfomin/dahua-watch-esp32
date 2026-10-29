@@ -138,3 +138,16 @@ Default helper netif может аварийно завершить програ
 Альтернатива «быстро записать SSID/PSK в sdkconfig/NVS
 и прошить» отвергнута как несовместимая с FR-08/SEC-07.
 Реальные сетевые и security HIL потребуют нового разрешения.
+
+## ADR-T201-B2 — проверяемые STA API и карантин после ошибки очистки
+
+2026-10-30: convenience create/destroy заменены явными официальными API
+ESP-IDF v5.5.6. Владение снимается только после подтверждённого успеха;
+ошибка cleanup фиксируется отдельно и запрещает повторные destructors/start.
+Оставшиеся ресурсы удерживаются в FAULTED, автоматического reboot нет.
+Ошибка wifi_init также запрещает retry: внутренний rollback SDK непрозрачен.
+Сохранены DHCP, RAM storage, WPA2/PMF, bounded queue и прежняя link state machine.
+`nvs_enable=0` дополнительно отключает NVS в конфигурации Wi-Fi driver.
+Отказ от assert в wrapper не устраняет ESP_ERROR_CHECK в start_api, скрытые
+ошибки IPC/rollback и гонки SDK; отключение assertions и подмена helper другим
+asserting helper отклонены. [Аудит и проверяемый план SDK](docs/T201B_STA_INIT_RECOVERY.md).

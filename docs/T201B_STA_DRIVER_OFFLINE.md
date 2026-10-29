@@ -3,6 +3,11 @@
 Дата: 2026-10-30. Ветка: lab/t201-wifi-offline-state.
 Статус: **исходники и mock-тесты, без запусков на ESP32-S3**.
 
+Дополнение 2026-10-30: прямой аварийный create helper заменён проверяемыми
+API, очистка при отказе останавливается с карантином ресурсов. Полный аудит,
+матрица ошибок и оставшиеся блокеры SDK:
+[T201B_STA_INIT_RECOVERY.md](T201B_STA_INIT_RECOVERY.md).
+
 ## Реализовано
 
 Компоненты firmware/esp32s3/main/wifi_sta_service.c/.h:
@@ -34,7 +39,9 @@
   не делать блокирующие RPC вызовы синхронно.
 - Queue overflow или неожиданный STA_STOP вызывает
   **fail-stop**: прекращение Wi-Fi, очистка обработчиков,
-  уничтожение очереди, faulted=true до reboot.
+  уничтожение очереди при успешной очистке, faulted=true до reboot.
+  При ошибке cleanup оставшиеся ресурсы удерживаются в карантине;
+  повторные cleanup/start запрещены, код доступен через cleanup_error API.
 - На clean stop освобождается STA/netif/driver/queue.
   В приложении нет incoming SoftAP/web сервера,
   конфигурация не пишется в Flash.
@@ -45,10 +52,9 @@
   памяти, а WIFI_STORAGE_FLASH — значение по умолчанию.
 - IP_EVENT_STA_GOT_IP требуется для начала socket работы;
   IP_CHANGE и disconnect требуют закрытия сокетов.
-- esp_netif_create_default_wifi_sta() может ASSERT/ABORT
-  на внутренней ошибке. **Это остаётся blocker для
-  production-grade fail-closed и должно быть исправлено
-  либо обосновано отдельным отказоустойчивым netif init.**
+- esp_netif_create_default_wifi_sta() может ASSERT/ABORT; в текущем сервисе
+  он больше не используется. Внутренний start_api и скрытые ошибки rollback
+  SDK остаются блокерами полной отказоустойчивости (см. дополнение выше).
 
 ## Неизвестное и риски
 

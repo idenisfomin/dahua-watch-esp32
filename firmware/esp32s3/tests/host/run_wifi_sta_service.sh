@@ -13,3 +13,6 @@ cc -std=c11 -D_DARWIN_C_SOURCE -O1 -g -Wall -Wextra -Werror -pedantic $SANITIZER
     "$ROOT/main/wifi_retry.c" "$ROOT/tests/host/test_wifi_sta_service.c" \
     -o "$OUT/test"
 "$OUT/test"
+for scenario in init 0 1 2 3 4 5 6; do
+    "$OUT/test" "$scenario"
+done

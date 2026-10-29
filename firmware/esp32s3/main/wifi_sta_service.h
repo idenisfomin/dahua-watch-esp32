@@ -10,6 +10,9 @@
  * ESP-IDF v5.5.6 STA adapter. Single owner task only.
  * NOT started from app_main; requires prior initialization of esp_netif
  * and default esp_event loop by the application owner.
+ * Exclusive ownership of the Wi-Fi driver/default STA is required; the
+ * caller must keep the global event loop and lwIP alive through cleanup.
+ * No service API may be called from event callbacks or notification callbacks.
  *
  * The notification callback is mandatory and must at least invalidate all
  * Dahua/Telegram sockets on CLOSE_SOCKETS, IP_CHANGED or RESET_LINK.
@@ -32,8 +35,15 @@ esp_err_t wifi_sta_service_start_ram_only(const char *ssid,
  */
 esp_err_t wifi_sta_service_pump(void);
 
-/* May be called from the same owner task; releases Wi-Fi driver resources. */
+/* Owner task only. On cleanup failure, remaining resources are quarantined,
+ * FAULTED is sticky, and repeated stop returns the same error without retry.
+ * No automatic reboot is performed. Successful stop is idempotent.
+ */
 esp_err_t wifi_sta_service_stop(void);
+/* Separate from the original start error; ESP_OK means no reported cleanup
+ * failure, not proof of SDK-internal rollback or void destroy success.
+ */
+esp_err_t wifi_sta_service_cleanup_error(void);
 
 bool wifi_sta_service_has_ip(void);
 bool wifi_sta_service_faulted(void);

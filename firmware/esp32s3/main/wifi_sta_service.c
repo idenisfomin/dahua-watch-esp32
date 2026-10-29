@@ -44,6 +44,8 @@ static struct {
     atomic_bool accept_events;
     bool driver_initialized;
     bool driver_started;
+    bool attach_attempted;
+    esp_err_t cleanup_error; /* sticky: a failed destructor may be partial */
     bool active;
     bool faulted; /* retained on failure; requires explicit reboot */
 } service;
@@ -122,7 +124,9 @@ static void send_notice(wifi_link_action_t action)
 
 esp_err_t wifi_sta_service_stop(void)
 {
-    if (!service.active && !service.driver_initialized && !service.events)
+    if (service.cleanup_error != ESP_OK) return service.cleanup_error;
+    if (!service.active && !service.driver_initialized && !service.events &&
+        !service.netif)
         return ESP_OK;
 
     /* Stop receiving new events before deleting the queue. */
@@ -131,38 +135,52 @@ esp_err_t wifi_sta_service_stop(void)
     wifi_link_action_t action = wifi_link_on_sta_stop(&service.link);
     if (action == WIFI_LINK_CLOSE_SOCKETS) send_notice(action);
 
-    esp_err_t first_error = ESP_OK;
+    esp_err_t rc = ESP_OK;
     if (service.driver_started) {
-        esp_err_t rc = esp_wifi_stop();
-        if (rc != ESP_OK && first_error == ESP_OK) first_error = rc;
+        rc = esp_wifi_stop();
+        if (rc != ESP_OK) goto quarantine;
         service.driver_started = false;
     }
     if (service.ip_lost_handler) {
-        esp_err_t rc = esp_event_handler_instance_unregister(
+        rc = esp_event_handler_instance_unregister(
             IP_EVENT, IP_EVENT_STA_LOST_IP, service.ip_lost_handler);
-        if (rc != ESP_OK && first_error == ESP_OK) first_error = rc;
+        if (rc != ESP_OK) goto quarantine;
         service.ip_lost_handler = NULL;
     }
     if (service.ip_got_handler) {
-        esp_err_t rc = esp_event_handler_instance_unregister(
+        rc = esp_event_handler_instance_unregister(
             IP_EVENT, IP_EVENT_STA_GOT_IP, service.ip_got_handler);
-        if (rc != ESP_OK && first_error == ESP_OK) first_error = rc;
+        if (rc != ESP_OK) goto quarantine;
         service.ip_got_handler = NULL;
     }
     if (service.wifi_handler) {
-        esp_err_t rc = esp_event_handler_instance_unregister(
+        rc = esp_event_handler_instance_unregister(
             WIFI_EVENT, ESP_EVENT_ANY_ID, service.wifi_handler);
-        if (rc != ESP_OK && first_error == ESP_OK) first_error = rc;
+        if (rc != ESP_OK) goto quarantine;
         service.wifi_handler = NULL;
     }
+    /* Owner task only: successful unregister waits for an in-flight callback
+     * under the IDF event-loop mutex. Do not free callback targets before it.
+     * Attach publishes SDK static state even if driver allocation fails.
+     */
+    if (service.attach_attempted) {
+        rc = esp_wifi_clear_default_wifi_driver_and_handlers(service.netif);
+        if (rc != ESP_OK) goto quarantine;
+        service.attach_attempted = false;
+    }
     if (service.netif) {
-        esp_netif_destroy_default_wifi(service.netif);
-        service.netif = NULL;
+        rc = esp_netif_dhcpc_stop(service.netif);
+        if (rc != ESP_OK && rc != ESP_ERR_ESP_NETIF_DHCP_ALREADY_STOPPED)
+            goto quarantine;
     }
     if (service.driver_initialized) {
-        esp_err_t rc = esp_wifi_deinit();
-        if (rc != ESP_OK && first_error == ESP_OK) first_error = rc;
+        rc = esp_wifi_deinit();
+        if (rc != ESP_OK) goto quarantine;
         service.driver_initialized = false;
+    }
+    if (service.netif) {
+        esp_netif_destroy(service.netif); /* void API: SDK limitation */
+        service.netif = NULL;
     }
     if (service.events) {
         vQueueDelete(service.events);
@@ -170,8 +188,16 @@ esp_err_t wifi_sta_service_stop(void)
     }
     service.notify = NULL;
     service.notify_ctx = NULL;
-    if (first_error != ESP_OK) service.faulted = true;
-    return first_error;
+    return ESP_OK;
+quarantine:
+    /* Preserve handles and callback storage. No automatic reboot/retry and
+     * no repeat of a potentially partially destructive SDK operation.
+     */
+    service.cleanup_error = rc;
+    service.faulted = true;
+    service.notify = NULL;
+    service.notify_ctx = NULL;
+    return rc;
 }
 
 esp_err_t wifi_sta_service_start_ram_only(const char *ssid,
@@ -192,22 +218,39 @@ esp_err_t wifi_sta_service_start_ram_only(const char *ssid,
     service.notify = notify;
     service.notify_ctx = notify_ctx;
     service.events = xQueueCreate(WIFI_EVENTS_CAP, sizeof(sta_event_t));
-    if (!service.events) return ESP_ERR_NO_MEM;
+    if (!service.events) {
+        service.notify = NULL;
+        service.notify_ctx = NULL;
+        return ESP_ERR_NO_MEM;
+    }
 
     /*
      * Follow the official ESP-IDF STA initialization order:
      * esp_netif_init -> event loop (caller), create netif, Wi-Fi init.
-     * The default helper itself may abort on internal failures, so
-     * this adapter MUST NOT be treated as production-ready.
+     * Avoid the convenience helper's assert/ESP_ERROR_CHECK. SDK internal
+     * failure paths still exist: see docs/T201B_STA_INIT_RECOVERY.md.
      */
-    service.netif = esp_netif_create_default_wifi_sta();
+    esp_netif_config_t netif_config = ESP_NETIF_DEFAULT_WIFI_STA();
+    service.netif = esp_netif_new(&netif_config);
     if (!service.netif) {
         (void)wifi_sta_service_stop();
         return ESP_ERR_NO_MEM;
     }
-    wifi_init_config_t init_config = WIFI_INIT_CONFIG_DEFAULT();
-    esp_err_t rc = esp_wifi_init(&init_config);
+    service.attach_attempted = true;
+    esp_err_t rc = esp_netif_attach_wifi_station(service.netif);
     if (rc != ESP_OK) goto fail;
+    rc = esp_wifi_set_default_wifi_sta_handlers();
+    if (rc != ESP_OK) goto fail;
+    wifi_init_config_t init_config = WIFI_INIT_CONFIG_DEFAULT();
+    init_config.nvs_enable = 0; /* also disable driver reads/writes of NVS */
+    rc = esp_wifi_init(&init_config);
+    if (rc != ESP_OK) {
+        /* SDK returns the init error even if its internal rollback failed.
+         * Public deinit cannot reliably clean this partial state. No retry.
+         */
+        service.faulted = true;
+        goto fail;
+    }
     service.driver_initialized = true;
     rc = esp_wifi_set_storage(WIFI_STORAGE_RAM);
     if (rc != ESP_OK) goto fail;
@@ -310,4 +353,9 @@ bool wifi_sta_service_has_ip(void)
 bool wifi_sta_service_faulted(void)
 {
     return service.faulted;
+}
+
+esp_err_t wifi_sta_service_cleanup_error(void)
+{
+    return service.cleanup_error;
 }
