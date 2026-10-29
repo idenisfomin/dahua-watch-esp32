@@ -10,8 +10,11 @@
 - На C3 проверены **исходники** `DahuaGuardC3.ino`: `global.login`,
   `userManager.getUserInfoAll` и `userManager.deleteUser`.
   Поведение протокола на конкретной Dahua S3 здесь НЕ подтверждалось.
-- `T-102` остаётся BLOCKED: модель, версия прошивки и обезличенные
-  реальные ответы регистратора отсутствуют.
+- `T-102` остаётся BLOCKED: целевая модель будущей установки
+  **DHI-NVR2216-I** теперь известна, однако модель/firmware
+  лабораторной системы и версия firmware целевого NVR не сообщены;
+  реальные обезличенные ответы отсутствуют.
+  [Матрица](DAHUA_COMPATIBILITY_MATRIX.md).
 - Официальный источник ESP-IDF v5.5.6:
   https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-guides/wifi.html
 
