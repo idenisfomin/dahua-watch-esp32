@@ -5,6 +5,7 @@
 #include "esp_psram.h"
 #include "esp_system.h"
 #include "psram_test.h"
+#include "memory_profile.h"
 
 /*
  * Non-networked diagnostic application only.
@@ -45,5 +46,9 @@ void app_main(void)
            psram_total, psram_free, psram_minimum_free, psram_largest_free);
     printf("NOTE: ESP-IDF startup memtest is enabled; app-level test follows.\n");
     printf("NOTE: No network, storage, security, or Dahua functions active.\n");
-    (void)psram_run_pattern_test();
+    if (psram_run_pattern_test()) {
+        (void)memory_profile_run();
+    } else {
+        printf("T104D_SKIPPED reason=t104c_failed\n");
+    }
 }
