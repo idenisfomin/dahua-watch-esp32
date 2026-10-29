@@ -63,7 +63,7 @@ DISARMED (всегда после первичной установки) → ELI
 ## 6. Ресурсы и планирование
 - Flash 16 МБ обнаружена esptool на данном экземпляре; диагностика чипа сообщает 8 МБ PSRAM, но реальная аллокация/чтение/запись пока не испытана.
 - PSRAM не заменяет внутреннюю SRAM; критичные буферы, TLS-операции и секреты распределять после профилирования.
-- Partition table: bootloader, partition table, NVS/keys, OTA metadata, две app partitions и необходимые data partitions. Размеры — TBD после замеров бинарника и стратегии OTA.
+- Partition table: bootloader, partition table, NVS/keys, OTA metadata, две app partitions и необходимые data partitions. Проверенный только генератором предварительный вариант для 16 МБ Flash (два OTA-слота по 4 МиБ) описан в [docs/T104_PSRAM_MEMORY_OTA_PLAN.md](docs/T104_PSRAM_MEMORY_OTA_PLAN.md). Реальная разметка устройства НЕ изменена; production-решение требует профилирования и security review.
 - Потоковые/ограниченные JSON-парсеры, лимиты документов, тайм-ауты HTTP, bounded queues, ограничения стека и heap — обязательны.
 - Риск износа Flash от частых записей; сохранять только необходимые изменения с контролируемой частотой.
 
