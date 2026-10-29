@@ -91,3 +91,16 @@ eFuse, Secure Boot, Flash Encryption, OTA и GPIO не активировали�
 Последствия: отдельные многопаттерновые тесты, тесты аллокации/фрагментации,
 длительная стабильность и профиль internal heap/stack по-прежнему необходимы.
 Это решение не включало ни security eFuse, ни OTA/partition table.
+
+
+## ADR-T202 — read-only RPC2 и запрет автоматического HTTP fallback
+
+Дата: 2026-10-29. Отдельная RPC2 state machine с внедряемым
+транспортом и обязательной проверкой полноты/ID/сессии.
+Для ESP-IDF реализован HTTPS-only adapter с CA и hostname check;
+в общей сети XVR HTTP + MD5 Default создают риск MITM и
+офлайн-подбора. Прямой перенос C3 HTTPClient без защиты
+отклонён. Неподтверждённые списки пользователей не
+обновляют baseline. Auto-delete отсутствует.
+
+Реальный интеграционный HIL и secure provisioning не выполнены.

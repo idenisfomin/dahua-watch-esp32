@@ -105,3 +105,15 @@ Dahua RPC, Telegram, secure provisioning и auto-delete отсутствуют.
 `tests/host/run_default_auth.sh`.
 **Не подключается к Dahua**, не хранит секреты, не выполняет login
 и не вызывается из `app_main`. [Контракт и риски](../../docs/T202_RPC2_LOGIN_CONTRACT.md).
+
+
+## T-202 — RPC2 read-only + HTTPS (не включено в app_main)
+
+`dahua_rpc2_client.c` выполняет challenge/login/read users/logout
+с внедряемым транспортом и жёстким отказом при неполном ответе;
+`dahua_rpc2_https.c` — отдельный HTTPS-only адаптер с CA.
+Парсер всё ещё возвращает `validated_complete=0`.
+Host-тесты `tests/host/run_rpc2.sh` и
+`tests/host/run_https_adapter.sh`. Реальный Wi-Fi/Dahua,
+хранение секретов, HIL и auto-delete отсутствуют.
+[Отчёт](../../docs/T202_READONLY_RPC2_OFFLINE.md).

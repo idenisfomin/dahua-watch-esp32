@@ -205,6 +205,28 @@
   не начинать реальную авторизацию без принятой сетевой защиты
   и минимальных прав. Документ: `docs/T202_RPC2_LOGIN_CONTRACT.md`.
 
+## T-202 — read-only RPC2/HTTPS, офлайн-подэтап (2026-10-29)
+
+- Ветка `lab/t202-rpc2-readonly-offline`: `dahua_rpc2_client.c`
+  с ограниченным allowlist global.login/getUserInfoAll/logout,
+  проверкой challenge, session, RPC ID, JSON,
+  очисткой чувствительных буферов и fail-closed.
+  `validated_complete=0` всегда, baseline не меняется.
+- `dahua_rpc2_https.c`: только HTTPS, обязательный CA и
+  hostname validation; нет HTTP fallback, нет автоматических
+  redirect/retry, лимит ответа 16 КиБ и ограниченный блокирующий
+  обмен. Не подключён к `app_main`, реальных запросов нет.
+- Host-тесты RPC2 (19 сценариев), HTTPS и регрессии
+  MD5/snapshot/Wi-Fi/T104-C/D1 — PASS; RPC2 с ASan/UBSan — PASS.
+  Clang Analyzer обоих модулей — 0 замечаний;
+  ESP-IDF v5.5.6 reconfigure/build/size — PASS,
+  объекты скомпилированы. Образ 204720 байт, новые
+  модули не вызываются из app_main. Реальные Wi-Fi STA,
+  Dahua RPC, Telegram, provisioning и TLS HIL НЕ выполнялись.
+  [Протокол и ограничения](docs/T202_READONLY_RPC2_OFFLINE.md).
+- Тестовая ESP32-S3 сохраняет прошивку T104-D1 `e352dea`.
+  Доступа к устройствам Dahua, флэш-операций и auto-delete не было.
+
 ## Основные риски
 1. Текущие исходники C3 не соответствуют производственному профилю безопасности.
 2. Нет подтверждённого API-контракта конкретного Dahua и доказательств отсутствия пропусков событий.
