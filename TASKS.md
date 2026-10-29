@@ -18,6 +18,7 @@
 | T-102 | BLOCKED | T-004 | Установить модель и версию прошивки тестового Dahua, снять безопасные обезличенные ответы используемых API и требования авторизации |
 | T-103 | TODO | T-101,T-102 | Утвердить контракты, обработку ошибок, тайм-ауты, состояния и лимиты памяти; тестовые фикстуры согласовать с реальными ответами |
 | T-104 | IN_PROGRESS | T-101 | T104-A/B: DONE — ветка codex/t104-a-psram, build b0acdd7, 8 МиБ Octal PSRAM на реальной S3, 40 МГц, встроенный memtest OK, два UART-запуска; детали [STATUS.md](STATUS.md) и [план](docs/T104_PSRAM_MEMORY_OTA_PLAN.md). Осталось: отдельные data-pattern/fragmentation тесты, стек и нагрузки, production partition table + безопасный план OTA |
+| T104-C | IN_PROGRESS | T104-A/B | Код 7 МиБ PSRAM, host-векторы и тесты отказов в ветке `lab/t104-c-psram-patterns`; HIL не выполнен. [План](docs/T104C_PSRAM_TEST_PLAN.md) |
 
 ## Этап 2 — безопасный read-only MVP
 | ID | Статус | Зависит от | Задача и критерий приёмки |
