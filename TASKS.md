@@ -17,8 +17,8 @@
 | T-101 | DONE | T-004 | ESP-IDF v5.5.6/SHA 880a203; приложение собрано; резервирование Flash 16 МБ подтверждено, idf.py flash и esptool verify-flash успешны, два аппаратных запуска через UART с корректной диагностикой и без panic (2026-10-29; подробности в STATUS.md) |
 | T-102 | BLOCKED | T-004 | Установить модель и версию прошивки тестового Dahua, снять безопасные обезличенные ответы используемых API и требования авторизации |
 | T-103 | TODO | T-101,T-102 | Утвердить контракты, обработку ошибок, тайм-ауты, состояния и лимиты памяти; тестовые фикстуры согласовать с реальными ответами |
-| T-104 | IN_PROGRESS | T-101 | T104-A/B: DONE — ветка codex/t104-a-psram, build b0acdd7, 8 МиБ Octal PSRAM на реальной S3, 40 МГц, встроенный memtest OK, два UART-запуска; детали [STATUS.md](STATUS.md) и [план](docs/T104_PSRAM_MEMORY_OTA_PLAN.md). Осталось: отдельные data-pattern/fragmentation тесты, стек и нагрузки, production partition table + безопасный план OTA |
-| T104-C | IN_PROGRESS | T104-A/B | Код 7 МиБ PSRAM, host-векторы и тесты отказов в ветке `lab/t104-c-psram-patterns`; HIL не выполнен. [План](docs/T104C_PSRAM_TEST_PLAN.md) |
+| T-104 | IN_PROGRESS | T-101 | T104-A/B/C DONE: PSRAM 8 МиБ @40 МГц, memtest и два успешных HIL-прогона T104-C. Открыты T104-D/E/F/G: heap/стек, фрагментация, OTA-разметка, миграция/откат, итоговый review. [STATUS](STATUS.md), [план](docs/T104_PSRAM_MEMORY_OTA_PLAN.md) |
+| T104-C | DONE | T104-A/B | Прошивка `1c8eed0`: два HIL-запуска, каждый — 7 МиБ одновременно, 18 успешных проверок шаблонов, 140206080 сравнений, 0 ошибок и неожиданных OOM; heap восстановлен. [Протокол](docs/T104C_PSRAM_TEST_PLAN.md) |
 
 ## Этап 2 — безопасный read-only MVP
 | ID | Статус | Зависит от | Задача и критерий приёмки |
