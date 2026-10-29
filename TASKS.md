@@ -17,9 +17,9 @@
 | T-101 | DONE | T-004 | ESP-IDF v5.5.6/SHA 880a203; приложение собрано; резервирование Flash 16 МБ подтверждено, idf.py flash и esptool verify-flash успешны, два аппаратных запуска через UART с корректной диагностикой и без panic (2026-10-29; подробности в STATUS.md) |
 | T-102 | BLOCKED | T-004 | Статический read-only аудит C3 выполнен: [документ](docs/T102_C3_READONLY_AUDIT.md). Остаётся получить модель/firmware тестового Dahua и обезличенные реальные API-ответы для проверки контракта/авторизации; никаких destructive RPC до отдельного разрешения |
 | T-103 | TODO | T-101,T-102 | Утвердить контракты, обработку ошибок, тайм-ауты, состояния и лимиты памяти; тестовые фикстуры согласовать с реальными ответами |
-| T-104 | IN_PROGRESS | T-101 | T104-A/B/C DONE: PSRAM 8 МиБ @40 МГц, memtest и два успешных HIL-прогона T104-C. Открыты T104-D/E/F/G: heap/стек, фрагментация, OTA-разметка, миграция/откат, итоговый review. [STATUS](STATUS.md), [план](docs/T104_PSRAM_MEMORY_OTA_PLAN.md) |
+| T-104 | IN_PROGRESS | T-101 | T104-A/B/C и T104-D1 DONE: 8 МиБ PSRAM @40 МГц, два HIL T104-C, два HIL T104-D1 (internal heap/stack), все PASS. Открыты T104-D2 (Wi-Fi/TLS нагрузка), E/F/G (OTA-разметка, миграция/откат, review). [STATUS](STATUS.md), [план](docs/T104_PSRAM_MEMORY_OTA_PLAN.md) |
 | T104-C | DONE | T104-A/B | Прошивка `1c8eed0`: два HIL-запуска, каждый — 7 МиБ одновременно, 18 успешных проверок шаблонов, 140206080 сравнений, 0 ошибок и неожиданных OOM; heap восстановлен. [Протокол](docs/T104C_PSRAM_TEST_PLAN.md) |
-| T104-D | IN_PROGRESS | T104-C | D1 офлайн: тест internal heap/stack, 6 host-сценариев, регрессия T104-C, статический анализ и сборка ESP-IDF PASS. HIL D1 ещё не выполнялся; D2 зависит от появления Wi-Fi/TLS. [План](docs/T104D_INTERNAL_HEAP_PLAN.md) |
+| T104-D | IN_PROGRESS | T104-C | D1 DONE: два HIL-прогона internal heap/stack/fragmentation PASS после двух полных T104-C, 3 цикла каждый, восстановление heap, watermark 1840 байт. D2 (реальные Wi-Fi/TLS/Dahua/Telegram нагрузки) ещё не выполнен. [Протокол](docs/T104D_INTERNAL_HEAP_PLAN.md) |
 
 ## Этап 2 — безопасный read-only MVP
 | ID | Статус | Зависит от | Задача и критерий приёмки |
