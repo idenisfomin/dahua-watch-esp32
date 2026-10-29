@@ -52,3 +52,22 @@ HTTP Dahua допускается только как документирова
 https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/flash_psram_config.html
 https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/security/secure-boot-v2.html
 https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/storage/nvs_flash.html
+
+
+## ADR-009 — зафиксирован ESP-IDF v5.5.6 для лабораторного S3
+
+Дата: 2026-10-29. Статус: принят для лабораторной сборки; HIL тест ещё отсутствует.
+
+Решение: использовать официальный ESP-IDF tag `v5.5.6` (bugfix release
+от 2026-10-16), SHA SDK `880a203ae603d08a94d06aa01e0d6761958e5e9e`, отдельно от основного Git-репозитория, с Python 3.11
+и только target esp32s3. Тег и SHA сверены на Mac после загрузки 23 submodules. Это выбранная baseline-версия, не обещание отсутствия уязвимостей.
+
+Альтернатива: v6.1 — более новый релиз с изменениями API и маршрута установки
+(EIM). Для первой миграции C3 → S3 приоритет у консервативной версии v5.5.6;
+переход на новую major-line потребуется отдельно оценить перед production.
+
+Текущая тестовая прошивка только выводит диагностические метрики; PSRAM,
+eFuse, Secure Boot, Flash Encryption, OTA и GPIO не активируются.
+Источники:
+- https://github.com/espressif/esp-idf/releases/tag/v5.5.6
+- https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/get-started/linux-macos-setup.html

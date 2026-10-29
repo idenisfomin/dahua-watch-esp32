@@ -1,0 +1,5 @@
+# Hardware-specific settings for initial compile-only smoke test.
+# Actual ESP32-S3 chip and 16 MB flash were checked using esptool 5.6.0.
+# PSRAM integration will be configured and tested separately in T-104.
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
