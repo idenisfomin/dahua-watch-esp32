@@ -86,3 +86,13 @@ dual-core, heap 405812 total / 388200 free байт, PSRAM 0 (поскольку
 `firmware/esp32s3/tests/host/run_t104d.sh`.
 Host-тесты (6 сценариев) PASS, статический анализ 0 diagnostics, сборка ESP-IDF v5.5.6 и size PASS, образ 204720 байт. После отдельного разрешения прошито только приложение `e352dea`; `verify-flash` PASS, два HIL-прогона (с RTS-reset) завершились `T104D_RESULT PASS`. Каждый прогон: три раунда фрагментации; internal heap 384880 → min 335632 → 384880 байт; largest free block 319488 → 319488 байт; минимум свободного стека 1840 байт. Сетевой этап D2 не выполнен.
 [План](../../docs/T104D_INTERNAL_HEAP_PLAN.md).
+
+
+## T201/T202 — read-only фундамент (без аппаратной прошивки)
+
+Ветка `lab/t201-t202-readonly-foundation`: добавлены строгая валидация
+синтетического ответа `userManager.getUserInfoAll` и политика Wi-Fi retry.
+Host-тесты: `tests/host/run_snapshot.sh`,
+`tests/host/run_wifi_retry.sh`. Компоненты не активируют сеть; реальный
+Dahua RPC, Telegram, secure provisioning и auto-delete отсутствуют.
+[План/ограничения](../../docs/T201_T202_READONLY_FOUNDATION.md).
