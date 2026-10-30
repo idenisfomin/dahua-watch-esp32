@@ -326,6 +326,25 @@
 - app_main/C3 не менялись; Wi-Fi не активировался, HIL/Flash/eFuse/реальные
   credentials/Dahua/push/merge не выполнялись. Общая T-201 остаётся IN_PROGRESS.
 
+## T-201-C — STA lifecycle fault injection / ABA (2026-10-30)
+
+- Ветка lab/t201c-sta-lifecycle-offline: расширены host mocks
+  и fault-injection runner. Production STA, app_main и SDK не менялись.
+- Шесть сценариев на host проверяют start/stop partial failure,
+  DHCP already stopped/IF_NOT_READY, события при stop,
+  поздний IP с другим netif. ASan/UBSan PASS.
+  Дополнительно регрессии Wi-Fi state/retry,
+  Dahua RPC2/HTTPS/MD5/snapshot, T104-C/D1 PASS,
+  Clang analyzer 0 замечаний,
+  ESP-IDF v5.5.6 reconfigure/build/size выполнены:
+  диагностический образ 204720 байт; app_main прежний.
+- **Открытый блокер:** stale GOT_IP со старым, но повторно
+  выделенным адресом netif в mock ошибочно переводит
+  новую попытку Wi-Fi в ONLINE. Это не аппаратно
+  подтверждённый инцидент, но проверка корреляции
+  недостаточна. T-201 не готов к production activation.
+  Документ: docs/T201C_STA_LIFECYCLE_FAULTS.md.
+
 ## Основные риски
 1. Текущие исходники C3 не соответствуют производственному профилю безопасности.
 2. Нет подтверждённого API-контракта конкретного Dahua и доказательств отсутствия пропусков событий.

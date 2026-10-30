@@ -24,7 +24,7 @@
 ## Этап 2 — безопасный read-only MVP
 | ID | Статус | Зависит от | Задача и критерий приёмки |
 | --- | --- | --- | --- |
-| T-201 | IN_PROGRESS | T-103 | T201-A offline state machine и T201-B ESP-IDF STA adapter созданы. RAM config, bounded queue, serialized reconnect/fail-stop. Host mock, ASan/UBSan, Clang и ESP-IDF v5.5.6 сборка — PASS. Но реальный Wi-Fi HIL, secure provisioning и boot activation не реализованы. Secure provisioning, SNTP, DNS, реальная Wi-Fi сеть всё ещё не реализованы. [T201-B](docs/T201B_STA_DRIVER_OFFLINE.md) |
+| T-201 | IN_PROGRESS | T-103 | T201-A state machine, T201-B RAM-only STA adapter; T201-C host fault-injection: 6 подтверждённых сценариев отказов, но воспроизведён ABA-риск позднего GOT_IP при повторном адресе netif. Реальный STA HIL, исправление ABA, secure provisioning, SNTP/DNS и boot activation остаются блокерами. [T201-C](docs/T201C_STA_LIFECYCLE_FAULTS.md) |
 | T-202 | BLOCKED | T-103,T-102,T-201 | Офлайн подготовлены RPC2 read-only state machine и HTTPS-only adapter с обязательным CA/hostname, ограничением 16 КиБ, logout cleanup и fail-closed. Host-тесты с негативными сценариями, но реальный XVR/NVR API, Wi-Fi STA, provisioning, TLS HIL не проверены. [Отчёт](docs/T202_READONLY_RPC2_OFFLINE.md) |
 | T-203 | TODO | T-202 | Детектор изменений пользователей: baseline, dedup, fail-closed, unit/integration tests |
 | T-204 | TODO | T-103 | HTTPS Telegram и ограниченная очередь с backoff; тесты TLS/timeout/reboot/переполнения |

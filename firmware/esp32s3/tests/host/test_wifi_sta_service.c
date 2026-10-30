@@ -23,6 +23,8 @@ static unsigned unregistration_calls, fail_unregistration_at;
 static bool fail_new, fail_attach, fail_defaults, fail_init, fail_mode;
 static bool fail_queue;
 static bool fail_stop, fail_clear, fail_dhcp, fail_deinit;
+static bool stop_reports_not_started, dhcp_reports_already_stopped;
+static bool dhcp_reports_if_not_ready, inject_late_events_during_stop;
 static bool netif_live, attached, defaults_live, driver_live, dhcp_stopped;
 static unsigned destroy_calls, clear_calls, dhcp_calls;
 static wifi_config_t last_cfg;
@@ -53,6 +55,8 @@ static void reset_mock(void)
  fail_new=fail_attach=fail_defaults=fail_init=fail_mode=false;
  fail_queue=false;
  fail_stop=fail_clear=fail_dhcp=fail_deinit=false;
+ stop_reports_not_started=dhcp_reports_already_stopped=false;
+ dhcp_reports_if_not_ready=inject_late_events_during_stop=false;
  unregistration_calls=fail_unregistration_at=0;
  destroy_calls=clear_calls=dhcp_calls=0;
  dhcp_stopped=false;
@@ -133,13 +137,34 @@ esp_err_t esp_wifi_clear_default_wifi_driver_and_handlers(void *p)
  return fail_clear?ESP_FAIL:ESP_OK;}
 esp_err_t esp_netif_dhcpc_stop(esp_netif_t *p)
 {assert(p==&netif && netif_live && !attached && !defaults_live);++dhcp_calls;
- if(fail_dhcp)return ESP_FAIL;dhcp_stopped=true;return ESP_OK;}
+ if(fail_dhcp)return ESP_FAIL;
+ if(dhcp_reports_if_not_ready)return ESP_ERR_ESP_NETIF_IF_NOT_READY;
+ dhcp_stopped=true;
+ return dhcp_reports_already_stopped?ESP_ERR_ESP_NETIF_DHCP_ALREADY_STOPPED:ESP_OK;}
 void esp_netif_destroy(esp_netif_t *p)
 {assert(p==&netif && netif_live && !attached && !defaults_live && !driver_live);
  for(unsigned i=0;i<3U;++i)assert(!registrations[i].active);
  assert(dhcp_stopped);netif_live=false;++destroy_calls;}
 esp_err_t esp_wifi_start(void){++start_calls;return fail_start?ESP_FAIL:ESP_OK;}
-esp_err_t esp_wifi_stop(void){++stop_calls;return fail_stop?ESP_FAIL:ESP_OK;}
+esp_err_t esp_wifi_stop(void)
+{
+ ++stop_calls;
+ if(inject_late_events_during_stop) {
+     for(unsigned i=0;i<3U;++i)
+         if(registrations[i].active && registrations[i].base==WIFI_EVENT)
+             registrations[i].handler(registrations[i].argument,WIFI_EVENT,
+                                       WIFI_EVENT_STA_STOP,NULL);
+     for(unsigned i=0;i<3U;++i)
+         if(registrations[i].active && registrations[i].base==IP_EVENT &&
+            registrations[i].id==IP_EVENT_STA_GOT_IP) {
+             ip_event_got_ip_t got={.esp_netif=&netif,.ip_changed=false};
+             registrations[i].handler(registrations[i].argument,IP_EVENT,
+                                       IP_EVENT_STA_GOT_IP,&got);
+         }
+ }
+ if(fail_stop)return ESP_FAIL;
+ return stop_reports_not_started?ESP_ERR_WIFI_NOT_STARTED:ESP_OK;
+}
 esp_err_t esp_wifi_connect(void){++connect_calls;return fail_connect?ESP_FAIL:ESP_OK;}
 esp_err_t esp_wifi_disconnect(void){++disconnect_calls;return ESP_OK;}
 
@@ -352,10 +377,132 @@ static void cleanup_fault(unsigned stage)
  assert(queues_created==queues_deleted+1 && netif_live);
  puts("STA_CLEANUP_FAILURE_QUARANTINE_NO_RETRY_PASS");
 }
+/* T-201-C: predeclared safety invariants for life-cycle failures. */
+static void lifecycle_start_failure_stop_not_started(void)
+{
+ reset_mock();
+ fail_start=true;stop_reports_not_started=true;
+ assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+                                       false,notice,&netif)==ESP_FAIL);
+ assert(start_calls==1 && stop_calls==1);
+ assert(wifi_sta_service_faulted());
+ assert(wifi_sta_service_cleanup_error()==ESP_ERR_WIFI_NOT_STARTED);
+ assert(queues_created==queues_deleted+1 && netif_live && attached);
+ assert(driver_live && destroy_calls==0);
+ assert(wifi_sta_service_pump()==ESP_ERR_INVALID_STATE);
+ unsigned count=stop_calls+clear_calls+destroy_calls+deinit_calls;
+ assert(wifi_sta_service_stop()==ESP_ERR_WIFI_NOT_STARTED);
+ assert(stop_calls+clear_calls+destroy_calls+deinit_calls==count);
+ assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+                                       false,notice,&netif)==ESP_ERR_INVALID_STATE);
+ puts("T201C_EARLY_START_FAILURE_STOP_NOT_STARTED_QUARANTINED");
+}
+static void lifecycle_start_failure_stop_succeeds(void)
+{
+ reset_mock();
+ fail_start=true;
+ assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+                                       false,notice,&netif)==ESP_FAIL);
+ assert(start_calls==1 && stop_calls==1);
+ assert(wifi_sta_service_cleanup_error()==ESP_OK);
+ assert(!netif_live && !driver_live && !attached && !defaults_live);
+ assert(queues_created==queues_deleted);
+ /* A mock cannot prove SDK-internal post-failure rollback correctness. */
+ puts("T201C_START_FAILURE_STOP_SUCCESS_CLEANUP_CONTRACT_PASS");
+}
+static void lifecycle_dhcp_already_stopped(void)
+{
+ reset_mock();start_valid(true);
+ dhcp_reports_already_stopped=true;
+ assert(wifi_sta_service_stop()==ESP_OK);
+ assert(dhcp_calls==1 && destroy_calls==1);
+ assert(!wifi_sta_service_faulted());
+ assert(wifi_sta_service_cleanup_error()==ESP_OK);
+ assert(queues_created==queues_deleted);
+ puts("T201C_DHCP_ALREADY_STOPPED_ACCEPTED");
+}
+static void lifecycle_dhcp_if_not_ready(void)
+{
+ reset_mock();start_valid(true);
+ dhcp_reports_if_not_ready=true;
+ assert(wifi_sta_service_stop()==ESP_ERR_ESP_NETIF_IF_NOT_READY);
+ assert(wifi_sta_service_faulted());
+ assert(wifi_sta_service_cleanup_error()==ESP_ERR_ESP_NETIF_IF_NOT_READY);
+ assert(dhcp_calls==1 && destroy_calls==0 && netif_live);
+ assert(driver_live && queues_created==queues_deleted+1);
+ assert(wifi_sta_service_stop()==ESP_ERR_ESP_NETIF_IF_NOT_READY);
+ assert(dhcp_calls==1); /* quarantine is sticky */
+ puts("T201C_DHCP_IF_NOT_READY_QUARANTINE");
+}
+static void lifecycle_events_during_stop(void)
+{
+ reset_mock();start_valid(true);
+ emit(WIFI_EVENT,WIFI_EVENT_STA_START,NULL);
+ assert(wifi_sta_service_pump()==ESP_OK);
+ ip_event_got_ip_t got={.esp_netif=&netif};
+ emit(IP_EVENT,IP_EVENT_STA_GOT_IP,&got);
+ assert(wifi_sta_service_pump()==ESP_OK && wifi_sta_service_has_ip());
+ inject_late_events_during_stop=true;
+ assert(wifi_sta_service_stop()==ESP_OK);
+ assert(notifications[WIFI_LINK_CLOSE_SOCKETS]==1);
+ assert(notifications[WIFI_LINK_IP_READY]==1);
+ assert(!wifi_sta_service_has_ip() && !wifi_sta_service_faulted());
+ assert(queues_created==queues_deleted && destroy_calls==1);
+ assert(wifi_sta_service_pump()==ESP_ERR_INVALID_STATE);
+ puts("T201C_EVENTS_DURING_STOP_IGNORED");
+}
+static void lifecycle_late_ip_on_new_netif(void)
+{
+ reset_mock();start_valid(false);
+ assert(wifi_sta_service_stop()==ESP_OK);
+ assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+                                       false,notice,&netif)==ESP_OK);
+ assert(storage_calls==2U && config_calls==2U);
+ emit(WIFI_EVENT,WIFI_EVENT_STA_START,NULL);
+ assert(wifi_sta_service_pump()==ESP_OK);
+ esp_netif_t other={0};
+ ip_event_got_ip_t old={.esp_netif=&other};
+ emit(IP_EVENT,IP_EVENT_STA_GOT_IP,&old);
+ assert(wifi_sta_service_pump()==ESP_OK);
+ assert(!wifi_sta_service_has_ip());
+ assert(notifications[WIFI_LINK_IP_READY]==0);
+ assert(wifi_sta_service_stop()==ESP_OK);
+ puts("T201C_LATE_IP_DIFFERENT_NETIF_IGNORED");
+}
+
+/* Characterization of an unresolved ABA hazard, NOT a passing safety
+ * assertion. A stale GOT_IP event with the same recycled esp_netif pointer
+ * cannot be distinguished from a current event by this adapter.
+ * Keep as a reproducible known risk until SDK/HIL evidence supports a fix. */
+static void lifecycle_same_netif_aba_risk(void)
+{
+ reset_mock();start_valid(false);
+ assert(wifi_sta_service_stop()==ESP_OK);
+ assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
+                                       false,notice,&netif)==ESP_OK);
+ emit(WIFI_EVENT,WIFI_EVENT_STA_START,NULL);
+ assert(wifi_sta_service_pump()==ESP_OK && !wifi_sta_service_has_ip());
+ ip_event_got_ip_t stale={.esp_netif=&netif,.ip_changed=false};
+ emit(IP_EVENT,IP_EVENT_STA_GOT_IP,&stale);
+ assert(wifi_sta_service_pump()==ESP_OK);
+ /* This is the unsafe current behavior: it is a reproduction of risk. */
+ assert(wifi_sta_service_has_ip());
+ assert(notifications[WIFI_LINK_IP_READY]==1);
+ assert(wifi_sta_service_stop()==ESP_OK);
+ puts("T201C_KNOWN_RISK_REPRODUCED_STALE_SAME_NETIF_GOT_IP_ACCEPTED");
+}
+
 int main(int argc, char **argv)
 {
  if(argc==2) {
-  if(!strcmp(argv[1],"init")) {
+  if(!strcmp(argv[1],"t201c-early")) lifecycle_start_failure_stop_not_started();
+  else if(!strcmp(argv[1],"t201c-start")) lifecycle_start_failure_stop_succeeds();
+  else if(!strcmp(argv[1],"t201c-dhcp-stopped")) lifecycle_dhcp_already_stopped();
+  else if(!strcmp(argv[1],"t201c-dhcp-unready")) lifecycle_dhcp_if_not_ready();
+  else if(!strcmp(argv[1],"t201c-stop-events")) lifecycle_events_during_stop();
+  else if(!strcmp(argv[1],"t201c-old-netif")) lifecycle_late_ip_on_new_netif();
+  else if(!strcmp(argv[1],"t201c-aba")) lifecycle_same_netif_aba_risk();
+  else if(!strcmp(argv[1],"init")) {
    reset_mock();fail_init=true;
    assert(wifi_sta_service_start_ram_only("lab-network","fixture-only-password",
               false,notice,&netif)==ESP_FAIL);

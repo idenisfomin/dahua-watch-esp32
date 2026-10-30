@@ -139,3 +139,14 @@ tests/host/run_wifi_sta_service.sh
 (флаг WIFI_STA_SANITIZERS=1). Дальнейшие ограничения:
 [Wi-Fi adapter](../../docs/T201B_STA_DRIVER_OFFLINE.md),
 [provisioning gate](../../docs/T301_SECURE_PROVISIONING_GATE.md).
+
+
+## T-201-C — офлайн fault-injection lifecycle STA
+
+Host runner: tests/host/run_t201c.sh,
+опционально T201C_SANITIZERS=1. Проверены
+start/stop, DHCP и отложенные события.
+Известный непроверенный аппаратно ABA/stale GOT_IP
+воспроизведён на host; блокер не исправлен.
+Документ: docs/T201C_STA_LIFECYCLE_FAULTS.md.
+Wi-Fi не запускается из app_main.
