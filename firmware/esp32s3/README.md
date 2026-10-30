@@ -150,3 +150,12 @@ start/stop, DHCP и отложенные события.
 воспроизведён на host; блокер не исправлен.
 Документ: docs/T201C_STA_LIFECYCLE_FAULTS.md.
 Wi-Fi не запускается из app_main.
+
+
+## T-201-D — временная блокировка повторного STA сеанса
+
+После исследования SDK выбран fail-closed вариант C: один lifecycle и один
+connect за boot. Stop и срок второй попытки оставляют FAULTED; автоматического
+reconnect/reboot нет. Backoff/DHCP автомат сохранён, но безопасное восстановление
+и production activation BLOCKED. Офлайн ASan/UBSan, регрессии, analyzer и
+IDF build прошли. [Отчёт](../../docs/T201D_STA_EVENT_CORRELATION.md).

@@ -360,3 +360,32 @@
 
 ## Формат будущего отчёта о проверке
 Дата / версия платы и SDK / команда / стенд / ожидаемый результат / фактический результат / логи без секретов / вывод / остаточный риск.
+
+
+## T-201-D — корреляция событий и fail-closed ограничение (2026-10-30)
+
+- От чистого `2c1c855331671f8643954f06df235a767c094e3b` создана
+  `lab/t201d-sta-event-correlation`. SDK v5.5.6/880a203 проверен локально.
+- Исходники подтверждают: unregister ждёт in-flight callback из owner task,
+  но не очищает FIFO; payload не содержит поколения. Доставка queued event
+  новой регистрации возможна по dispatcher; достижимость ложного ONLINE
+  после реального stop/start не доказана (нужно учитывать FIFO и STA_START).
+- Выбран вариант C: один опубликованный STA lifecycle и один connect за boot;
+  stop делает FAULTED sticky даже при успешном cleanup. Вторая попытка connect
+  блокируется до вызова драйвера. Счётчик поколения не имитируется.
+- Сохранены RAM-only/nvs_enable=0, bounded queue, owner pump, WPA2/PMF,
+  DHCP timeout и код backoff. **Автоматический reconnect теперь запрещён**;
+  FR-01 не выполнено, это временное containment, не готовое восстановление.
+- ASan/UBSan: T201-C/D 9 сценариев и STA 25 изолированных сценариев PASS;
+  Wi-Fi state machine (20 000 событий), retry, snapshot, MD5, RPC2/HTTPS,
+  T104-C/D1 регрессии PASS. Clang Analyzer STA: 0 диагностик.
+- `idf.py reconfigure build size`: PASS; объект STA пересобран, bin 204720 bytes,
+  size image 204601 bytes, DIRAM 59843 bytes, 80% app partition свободно.
+  Первый reconfigure заблокирован sandbox sysctl/psutil; разрешённый повтор
+  вне sandbox успешен. Прошивка/плата не запускались.
+- Выполнен отдельный code/security проход тем же Codex; это не внешний аудит.
+  Не сняты блокеры ownership/HIL/SDK quiescence/FR-01.
+- app_main/C3/SDK/Flash/NVS/eFuse не изменены; настоящие credentials,
+  Wi-Fi/Dahua, push и merge не использовались. T-201-D BLOCKED для безопасного
+  restart и production; офлайн containment завершён, общая T-201 IN_PROGRESS.
+- [Полный отчёт, таблица переходов, SDK references, тесты и HIL](docs/T201D_STA_EVENT_CORRELATION.md).

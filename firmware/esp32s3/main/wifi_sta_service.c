@@ -42,6 +42,8 @@ static struct {
     void *notify_ctx;
     atomic_bool overflowed;
     atomic_bool accept_events;
+    bool lifecycle_used; /* sticky once STA is published to SDK; no restart */
+    bool connect_used; /* no source-correlated attempt ID exists in GOT_IP */
     bool driver_initialized;
     bool driver_started;
     bool attach_attempted;
@@ -131,6 +133,7 @@ esp_err_t wifi_sta_service_stop(void)
 
     /* Stop receiving new events before deleting the queue. */
     service.active = false;
+    if (service.lifecycle_used) service.faulted = true;
     atomic_store(&service.accept_events, false);
     wifi_link_action_t action = wifi_link_on_sta_stop(&service.link);
     if (action == WIFI_LINK_CLOSE_SOCKETS) send_notice(action);
@@ -207,7 +210,7 @@ esp_err_t wifi_sta_service_start_ram_only(const char *ssid,
                                            void *notify_ctx)
 {
     if (service.active || service.driver_initialized || service.events ||
-        service.faulted) return ESP_ERR_INVALID_STATE;
+        service.faulted || service.lifecycle_used) return ESP_ERR_INVALID_STATE;
     size_t ssid_len = 0U, password_len = 0U;
     if (!notify || !valid_ssid(ssid, &ssid_len) ||
         !valid_password(password, &password_len)) return ESP_ERR_INVALID_ARG;
@@ -236,6 +239,8 @@ esp_err_t wifi_sta_service_start_ram_only(const char *ssid,
         (void)wifi_sta_service_stop();
         return ESP_ERR_NO_MEM;
     }
+    /* Even a failed attach can publish SDK state. Never reopen this lifecycle. */
+    service.lifecycle_used = true;
     service.attach_attempted = true;
     esp_err_t rc = esp_netif_attach_wifi_station(service.netif);
     if (rc != ESP_OK) goto fail;
@@ -330,6 +335,10 @@ esp_err_t wifi_sta_service_pump(void)
 
     wifi_link_action_t action = wifi_link_poll(&service.link, monotonic_ms());
     if (action == WIFI_LINK_CONNECT) {
+        /* A callback-time generation would relabel old events as new. Keep
+         * the backoff policy, but fail closed before any second attempt. */
+        if (service.connect_used) goto fault;
+        service.connect_used = true;
         if (esp_wifi_connect() != ESP_OK)
             wifi_link_on_connect_call_error(&service.link, monotonic_ms());
     } else if (action == WIFI_LINK_DISCONNECT) {

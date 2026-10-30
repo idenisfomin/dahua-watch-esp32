@@ -24,7 +24,8 @@
 ## Этап 2 — безопасный read-only MVP
 | ID | Статус | Зависит от | Задача и критерий приёмки |
 | --- | --- | --- | --- |
-| T-201 | IN_PROGRESS | T-103 | T201-A state machine, T201-B RAM-only STA adapter; T201-C host fault-injection: 6 подтверждённых сценариев отказов, но воспроизведён ABA-риск позднего GOT_IP при повторном адресе netif. Реальный STA HIL, исправление ABA, secure provisioning, SNTP/DNS и boot activation остаются блокерами. [T201-C](docs/T201C_STA_LIFECYCLE_FAULTS.md) |
+| T-201 | IN_PROGRESS | T-103 | T201-A state machine, T201-B RAM-only STA adapter; T201-C host fault-injection: 6 подтверждённых сценариев отказов, но воспроизведён ABA-риск позднего GOT_IP при повторном адресе netif. T201-D блокирует повторный lifecycle/connect (вариант C); реальный STA HIL, безопасный reconnect, secure provisioning, SNTP/DNS и boot activation остаются блокерами. [T201-C](docs/T201C_STA_LIFECYCLE_FAULTS.md) |
+| T-201-D | BLOCKED | T-201-C | Офлайн исследование и containment C выполнены: один lifecycle/connect за boot, stale не создаёт второй ONLINE; ASan/UBSan, analyzer, регрессии и IDF build PASS. Безопасный restart/reconnect, FR-01 и production activation BLOCKED до доказанного барьера и HIL. [Отчёт](docs/T201D_STA_EVENT_CORRELATION.md) |
 | T-202 | BLOCKED | T-103,T-102,T-201 | Офлайн подготовлены RPC2 read-only state machine и HTTPS-only adapter с обязательным CA/hostname, ограничением 16 КиБ, logout cleanup и fail-closed. Host-тесты с негативными сценариями, но реальный XVR/NVR API, Wi-Fi STA, provisioning, TLS HIL не проверены. [Отчёт](docs/T202_READONLY_RPC2_OFFLINE.md) |
 | T-203 | TODO | T-202 | Детектор изменений пользователей: baseline, dedup, fail-closed, unit/integration tests |
 | T-204 | TODO | T-103 | HTTPS Telegram и ограниченная очередь с backoff; тесты TLS/timeout/reboot/переполнения |

@@ -10,7 +10,11 @@
  * ESP-IDF v5.5.6 STA adapter. Single owner task only.
  * NOT started from app_main; requires prior initialization of esp_netif
  * and default esp_event loop by the application owner.
- * Exclusive ownership of the Wi-Fi driver/default STA is required; the
+ * T-201-D containment: one published lifecycle and one connect call per boot.
+ * Retry deadlines enter FAULTED; successful stop also forbids restart.
+ * Recovery requires a controlled full reboot, never a service reset.
+ * Exclusive ownership from boot of the Wi-Fi driver/default STA is required;
+ * no earlier STA use or external WIFI/IP event producers are permitted; the
  * caller must keep the global event loop and lwIP alive through cleanup.
  * No service API may be called from event callbacks or notification callbacks.
  *
@@ -37,7 +41,8 @@ esp_err_t wifi_sta_service_pump(void);
 
 /* Owner task only. On cleanup failure, remaining resources are quarantined,
  * FAULTED is sticky, and repeated stop returns the same error without retry.
- * No automatic reboot is performed. Successful stop is idempotent.
+ * No automatic reboot is performed. Successful stop is idempotent, but
+ * FAULTED remains set after a published lifecycle even when cleanup succeeds.
  */
 esp_err_t wifi_sta_service_stop(void);
 /* Separate from the original start error; ESP_OK means no reported cleanup

@@ -162,3 +162,20 @@ asserting helper отклонены. [Аудит и проверяемый пл�
 а не маскировка теста либо недоказанное исправление.
 Нужны анализ событий ESP-IDF и физическая HIL проверка.
 Детали: docs/T201C_STA_LIFECYCLE_FAULTS.md.
+
+
+## ADR-T201-D — один lifecycle и одна попытка подключения до доказанной корреляции
+
+2026-10-30. Принято как временное лабораторное fail-closed ограничение (вариант C).
+ESP-IDF v5.5.6 unregister синхронизирует текущий callback, но не очищает FIFO;
+GOT_IP не несёт source generation. Локальный epoch не является исправлением.
+FIFO/порядок STA_START не позволяют считать mock ABA доказанным на железе.
+Полный барьер производителей/таймеров пока не доказан.
+
+Сервис разрешает один опубликованный lifecycle и один esp_wifi_connect за boot;
+после stop или при наступлении второй попытки — FAULTED, без автоматического
+reboot. Backoff/DHCP state machine не изменена, но FR-01 reconnect намеренно
+заблокировано. Ранний queue/netif allocation failure до публикации STA допускает
+повтор по исходному контракту SDK. Реальные SDK cleanup/HIL остаются блокерами.
+[Доказательства и альтернативы](docs/T201D_STA_EVENT_CORRELATION.md),
+[отдельный code/security review](docs/T201D_STA_EVENT_CORRELATION_REVIEW.md).
