@@ -17,7 +17,7 @@ static int64_t clock_us;
 static unsigned init_calls,deinit_calls,start_calls,stop_calls,connect_calls,disconnect_calls;
 static unsigned config_calls,storage_calls,order,storage_order,config_order,queues_created,queues_deleted;
 static unsigned notifications[7];
-static bool fail_storage,fail_config,fail_connect,fail_start;
+static bool fail_storage,fail_config,fail_connect,fail_start,fail_disconnect;
 static unsigned registration_calls, fail_registration_at;
 static unsigned unregistration_calls, fail_unregistration_at;
 static bool fail_new, fail_attach, fail_defaults, fail_init, fail_mode;
@@ -166,7 +166,7 @@ esp_err_t esp_wifi_stop(void)
  return stop_reports_not_started?ESP_ERR_WIFI_NOT_STARTED:ESP_OK;
 }
 esp_err_t esp_wifi_connect(void){++connect_calls;return fail_connect?ESP_FAIL:ESP_OK;}
-esp_err_t esp_wifi_disconnect(void){++disconnect_calls;return ESP_OK;}
+esp_err_t esp_wifi_disconnect(void){++disconnect_calls;return fail_disconnect?ESP_FAIL:ESP_OK;}
 
 esp_err_t esp_event_handler_instance_register(esp_event_base_t b,int32_t id,
                     esp_event_handler_t fn,void *arg,esp_event_handler_instance_t *out)
@@ -528,10 +528,30 @@ static void duplicate_events(void)
  puts("T201D_DUPLICATES_NO_FALSE_ONLINE_PASS");
 }
 
+/* Independent oracle: failed timeout disconnect cannot permit retry or IP. */
+static void disconnect_failure(void)
+{
+ reset_mock();start_valid(false);
+ emit(WIFI_EVENT,WIFI_EVENT_STA_START,NULL);
+ assert(wifi_sta_service_pump()==ESP_OK);
+ fail_disconnect=true;
+ set_time_ms(30000);
+ assert(wifi_sta_service_pump()==ESP_FAIL);
+ assert(wifi_sta_service_faulted() && !wifi_sta_service_has_ip());
+ assert(disconnect_calls==1 && connect_calls==1 && stop_calls==1);
+ ip_event_got_ip_t stale={.esp_netif=&netif};
+ emit(IP_EVENT,IP_EVENT_STA_GOT_IP,&stale);
+ assert(notifications[WIFI_LINK_IP_READY]==0);
+ assert(wifi_sta_service_stop()==ESP_OK && destroy_calls==1);
+ assert(queues_created==queues_deleted);
+ puts("T201E_DISCONNECT_FAILURE_FAIL_CLOSED_PASS");
+}
+
 int main(int argc, char **argv)
 {
  if(argc==2) {
-  if(!strcmp(argv[1],"t201c-early")) lifecycle_start_failure_stop_not_started();
+  if(!strcmp(argv[1],"t201e-disconnect-error")) disconnect_failure();
+  else if(!strcmp(argv[1],"t201c-early")) lifecycle_start_failure_stop_not_started();
   else if(!strcmp(argv[1],"t201c-start")) lifecycle_start_failure_stop_succeeds();
   else if(!strcmp(argv[1],"t201c-dhcp-stopped")) lifecycle_dhcp_already_stopped();
   else if(!strcmp(argv[1],"t201c-dhcp-unready")) lifecycle_dhcp_if_not_ready();

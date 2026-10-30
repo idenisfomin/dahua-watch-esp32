@@ -389,3 +389,27 @@
   Wi-Fi/Dahua, push и merge не использовались. T-201-D BLOCKED для безопасного
   restart и production; офлайн containment завершён, общая T-201 IN_PROGRESS.
 - [Полный отчёт, таблица переходов, SDK references, тесты и HIL](docs/T201D_STA_EVENT_CORRELATION.md).
+
+
+## T-201-E — частичная приёмка, reconnect BLOCKED (2026-10-30)
+
+Исследован reconnect без пересоздания netif: esp_netif_down_api останавливает
+DHCP и сбрасывает IPv4, но полного доказательства прекращения старых producers
+до барьера нет. Выбран вариант D: сохранить T201-D; production source не менялся.
+Добавлен негативный host-тест ошибки disconnect на DHCP deadline.
+Все host runners (T201-C/D/E, STA, state machine 20000 событий, retry,
+snapshot, MD5, RPC2 с ASan/UBSan, HTTPS, T104-C/D1) завершились успешно.
+T201-C/D/E и STA проверены ASan/UBSan. Clang Analyzer: 0 диагностик.
+idf.py reconfigure/build/size: exit 0, bin 204720 bytes, DIRAM 59843 bytes,
+80% app partition свободно. Логи /tmp/t201e-host.log, /tmp/t201e-build.log;
+новый disconnect-error тест дополнительно выполнен в T201-C runner.
+
+FR-01, immediate transport gate, post OOM и безопасный reconnect остаются
+блокерами. Восстановление после возвращения AP не проверено и не реализовано.
+Матрица 36 критериев отделяет host evidence от невыполненных HIL сценариев.
+Следующий этап — изолированный prototype A+B с доказательством quiescence;
+SDK patch только в отдельной копии, если public API окажутся недостаточными.
+[Исследование и HIL-план](docs/T201E_STA_SAFE_RECONNECT.md),
+[самопроверка code/security](docs/T201E_STA_SAFE_RECONNECT_REVIEW.md).
+T-201 остаётся IN_PROGRESS. Плата, Wi-Fi, Dahua, app_main, C3, SDK,
+Flash/NVS/eFuse не затрагивались; push/merge не выполнялись.
