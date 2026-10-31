@@ -119,14 +119,14 @@ static void execute(command *c){
   ++state.attempt;state.ip=state.validated=false;connect_at=esp_timer_get_time();connecting=true;
   checked("connect",esp_wifi_connect());
  }else if(!strcmp(c->line,"DISCONNECT\n")&&started&&!disconnecting&&(connecting||state.ip||state.link)){
-  connecting=false;disconnecting=true;state.ip=state.validated=false;checked("disconnect",esp_wifi_disconnect());
+  connecting=false;disconnecting=true;state.link=state.ip=state.validated=false;checked("disconnect",esp_wifi_disconnect());
  }else if(!strcmp(c->line,"MARK\n")&&!marker_pending&&started){
   marker_at=esp_timer_get_time();marker_pending=true;
   checked("marker_post_NOT_quiescence",esp_event_post(DIAG_MARKER,0,NULL,0,0));
  }else if(!strcmp(c->line,"DHCP_STOP\n")&&netif&&started){
   connecting=false;state.ip=state.validated=false;checked("dhcp_stop",esp_netif_dhcpc_stop(netif));
  }else if(!strcmp(c->line,"STOP\n")&&started){
-  connecting=false;disconnecting=false;state.ip=state.validated=false;
+  connecting=false;disconnecting=false;state.link=state.ip=state.validated=false;
   if(checked("stop",esp_wifi_stop()))started=false;
   /* No destroy/unregister: targets live until reboot, avoid partial free. */
  }
@@ -147,23 +147,35 @@ bool controller_boot(void){
  if(xTaskCreate(input,"diag_input",4096,NULL,3,NULL)!=pdPASS){checked("input_task_create",ESP_ERR_NO_MEM);return false;}
  return true;
 }
+/* Owner-only phase filter. Eligibility is NOT event source correlation.
+ * initialized is never reset: started=false after STOP cannot be restarted.
+ * Keep duplicate CONNECTED in a permitted session, including after LOST_IP. */
+static bool phase_allows(obs_event event){
+ if(state.fault)return false;
+ if(event==O_CONNECTED)
+  return started&&!disconnecting&&(connecting||state.link||state.validated);
+ if(event==O_IP)
+  return started&&!disconnecting&&(connecting||state.validated);
+ return true;
+}
 void controller_pump(void){
   if(marker_pending&&esp_timer_get_time()-marker_at>=5000000){checked("ACK_TIMEOUT",ESP_ERR_TIMEOUT);marker_pending=false;}
   if(connecting&&esp_timer_get_time()-connect_at>=30000000){checked("DHCP_TIMEOUT",ESP_ERR_TIMEOUT);connecting=false;}
   unsigned lost=atomic_load(&dropped);if(lost&&!state.fault){observe(&state,O_ERROR);printf("lost=%u FAULTED\n",lost);}
   record r;
   for(unsigned n=0;n<32&&xQueueReceive(eq,&r,0)==pdPASS;++n){
-   observe(&state,r.event);
+   bool allowed=phase_allows(r.event);
+   /* Count every observation, but mutate flags only for eligible events. */
+   observe(&state,allowed?r.event:O_IGNORED);
    if(r.event==O_ACK)marker_pending=false;
    if(r.event==O_DISCONNECTED){connecting=false;disconnecting=false;}
    if(r.event==O_STOP){started=false;connecting=false;disconnecting=false;}
-   if(r.event==O_IP&&(!started||disconnecting||(!connecting&&!state.validated))){state.ip=false;state.validated=false;}
-   if(r.event==O_IP&&state.ip&&netif&&!state.fault){esp_netif_ip_info_t ip;
+   if(r.event==O_IP&&allowed&&state.ip&&netif&&!state.fault){esp_netif_ip_info_t ip;
     esp_err_t rc=esp_netif_get_ip_info(netif,&ip);
     checked("get_ip_snapshot",rc);connecting=false;state.validated=!state.fault&&rc==ESP_OK&&esp_netif_is_netif_up(netif)&&ip.ip.addr!=0;
    }
-   printf("seq=%" PRIu32 " cb_us=%" PRId64 " base=%d id=%" PRId32 " core=%d task=%p attempt_at_delivery=%" PRIu32 " link=%d ip_observed=%d ip_snapshot_valid=%d state=%s gate=CLOSED source=UNKNOWN producer=UNKNOWN dropped=%u error_records_lost=%u dhcp_elapsed_us=%" PRId64 "\n",
-   state.seq,r.at,r.base,r.id,r.core,(void*)r.task,state.attempt,state.link,state.ip,state.validated,state.fault?"FAULTED":"NETWORK_UNVERIFIED",atomic_load(&dropped),error_lost,connect_at?r.at-connect_at:0);
+   printf("seq=%" PRIu32 " cb_us=%" PRId64 " base=%d id=%" PRId32 " core=%d task=%p event=%d phase_allowed=%d attempt_at_delivery=%" PRIu32 " link=%d ip_observed=%d ip_snapshot_valid=%d state=%s gate=CLOSED source=UNKNOWN producer=UNKNOWN dropped=%u error_records_lost=%u dhcp_elapsed_us=%" PRId64 "\n",
+   state.seq,r.at,r.base,r.id,r.core,(void*)r.task,(int)r.event,allowed,state.attempt,state.link,state.ip,state.validated,state.fault?"FAULTED":"NETWORK_UNVERIFIED",atomic_load(&dropped),error_lost,connect_at?r.at-connect_at:0);
   }
   command c;if(xQueueReceive(cq,&c,0)==pdPASS){execute(&c);wipe(&c,sizeof(c));}
 }

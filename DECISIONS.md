@@ -240,3 +240,13 @@ Nullable new/attach/default handlers вместо assertion-prone helper; пос
 CAS dropped, deadline-first обработка, strict UART framing/parser. Bounded error
 buffer вместо включения всех SDK logs. Transport постоянно CLOSED; snapshot не
 source identity. Hardware activation и production reconnect не разрешены.
+
+## ADR-T201-G1.1 — проверка фазы до изменения диагностических flags
+
+2026-10-31. Недопустимые CONNECTED/GOT учитываются как наблюдение O_IGNORED,
+но original record логируется с phase_allowed=0. STOP/DISCONNECT очищают link/IP
+до SDK. Новое TERMINAL_STOPPED не вводится: initialized необратим в lifecycle,
+started=false после успешного STOP блокирует CONNECT; FAULTED sticky.
+Дубликаты активной сессии допустимы. Phase filter не source epoch, новый явный
+CONNECT не доказывает происхождение последующего GOT. Gate CLOSED, SDK/C3/
+production без изменений. [Обоснование и тест-first evidence](docs/T201G11_LATE_WIFI_EVENTS.md).

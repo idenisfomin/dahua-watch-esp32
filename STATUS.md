@@ -469,3 +469,21 @@ Offline acceptance ограничена public API/retention policy; скрыт�
 и аппаратные свойства не доказаны. HIL BLOCKED до отдельного разрешения.
 [Отчёт](docs/T201G1_CONTROLLER_FAULT_INJECTION.md),
 [самопроверка](docs/T201G1_CONTROLLER_SECURITY_REVIEW.md).
+
+## T201-G1.1 — DONE (офлайн коррекция), HIL BLOCKED (2026-10-31)
+
+От чистого 4655ef789a0a712422a0fa64241d461999ea1aae создана ветка
+lab/t201g11-late-wifi-event-guards. S50 до fix воспроизвёл started=0/link=1,
+assert exit134; после fix PASS с link=0. Phase filter перед observer сохраняет
+исходное событие в журнале (phase_allowed); STOP/DISCONNECT сразу очищают flags.
+15 новых +34 прежних controller scenarios, observer120000, gate10000:
+ASan/UBSan, отдельный TSan, Clang Analyzer PASS. Production host regressions
+T201-C/D/E/F, STA/state/retry, snapshot/auth/RPC2/HTTPS/T104-C/D1 PASS.
+Оба IDF reconfigure/build/size PASS: diagnostic bin739152 (+160), image739041,
+DIRAM111299; production bin204720 (без изменения), image204601, DIRAM59843.
+Production compile_commands (976 units)/build.ninja/ELF без diagnostic code;
+production/C3 diff пуст, SDK чист. Transport CLOSED, source UNKNOWN;
+поздний GOT после нового CONNECT не коррелируется этим фильтром.
+USB/прошивка/сети/Dahua/Flash/eFuse не затрагивались. T-201 не завершена.
+[Отчёт и команды](docs/T201G11_LATE_WIFI_EVENTS.md),
+[самопроверка](docs/T201G11_SECURITY_REVIEW.md).

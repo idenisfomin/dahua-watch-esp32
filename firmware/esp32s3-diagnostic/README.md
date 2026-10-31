@@ -59,3 +59,16 @@ CONNECT во время текущей попытки/ожидания DISCONNEC
 Временные buffers очищаются, но SDK/libc/queue копии в RAM полностью не гарантированы.
 PHY persistence по-прежнему off, gate CLOSED, hardware security state UNKNOWN.
 [Отчёт G1](../../docs/T201G1_CONTROLLER_FAULT_INJECTION.md).
+
+## T201-G1.1: поздние события после STOP/DISCONNECT
+
+Controller runner теперь содержит 49 сценариев (34 прежних +15 новых).
+STOP/DISCONNECT сразу очищают link/IP; поздний CONNECTED не восстанавливает
+flags вне разрешённой фазы. Событие остаётся в журнале: original base/id/event,
+sequence, callback time и `phase_allowed=0`. `phase_allowed=1` — только допуск
+по текущей фазе, не source correlation, физическое подтверждение или доступность
+сети. При FAULTED состояние не восстанавливается; повторного JOIN/start после
+STOP нет. Gate всегда CLOSED. Первое разрешённое подключение и его дубликаты
+проверены; ACK не доказывает quiescence. Команды сборки/тестов выше неизменны.
+[Отчёт G1.1](../../docs/T201G11_LATE_WIFI_EVENTS.md),
+[security review](../../docs/T201G11_SECURITY_REVIEW.md).

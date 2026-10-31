@@ -113,3 +113,12 @@ ASan/UBSan/TSan/Clang PASS, diagnostic IDF build и production regressions PASS.
 а не внутренний SDK rollback. Hardware/SDK-private свойства UNKNOWN.
 T-201 в целом не завершена; следующий этап — отдельно разрешённый diagnostic HIL.
 [Матрица всех 40 требований](docs/T201G1_CONTROLLER_FAULT_INJECTION.md).
+
+## T201-G1.1 — DONE (офлайн scope), HIL BLOCKED
+
+Зависимость T201-G1. Test-first S50 FAIL→PASS, phase guards late CONNECTED/GOT,
+синхронный сброс flags STOP/DISCONNECT. 49 controller scenarios и все прежние
+host regressions PASS; ASan/UBSan/TSan/Clang, обе IDF сборки и production isolation
+проверены. Source correlation, physical radio-off и безопасный production
+reconnect не подтверждены. T-201 остаётся открытой; hardware требует отдельного
+разрешения и HIL-плана. [Результаты](docs/T201G11_LATE_WIFI_EVENTS.md).

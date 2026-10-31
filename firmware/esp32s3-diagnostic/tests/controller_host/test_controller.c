@@ -26,6 +26,67 @@ int main(int argc,char **argv){assert(argc==2);unsigned n=(unsigned)strtoul(argv
  command c;memset(&c,'x',sizeof(c));submit(&c);controller_pump();assert(calls==base&&!initialized);
  send("JOIN fixture-test fixture-password\n");base=calls;send("JOIN fixture-test fixture-password\n");assert(calls==base);send("CONNECT\n");base=calls;send("CONNECT\n");assert(calls==base);send("STOP\n");base=calls;send("STOP\n");send("CONNECT\n");assert(calls==base&&stop_calls==1);return 0;}
  setup();
+ /* G1.1 oracle: flags are logical observations, never radio/source proof. */
+ if(n>=50&&n<=64){
+  unsigned base=calls,seq=state.seq;
+  if(n==50){
+   send("STOP\n");event(O_CONNECTED);
+   fprintf(stderr,"G11_S50 started=%d link=%d ip=%d validated=%d fault=%d\n",started,state.link,state.ip,state.validated,state.fault);
+   assert(!started&&!state.link&&!state.ip&&!state.validated&&!state.fault);
+   assert(calls==base+1&&stop_calls==1&&connect_calls==0&&state.seq==seq+1);
+  }else if(n==51||n==52||n==62||n==63||n==64){
+   send("CONNECT\n");event(O_CONNECTED);event(O_IP);
+   assert(state.link&&state.ip&&state.validated);
+   send("STOP\n");assert(!started&&!state.link&&!state.ip&&!state.validated);
+   unsigned after=calls,observed=state.seq;
+   if(n==51)event(O_IP);
+   if(n==52){event(O_CONNECTED);event(O_IP);}
+   if(n==62){event(O_STOP);event(O_STOP);}
+   if(n==63)event(O_LOST);
+   if(n==64){send("CONNECT\n");send("JOIN fixture-test fixture-password\n");send("STOP\n");}
+   assert(!started&&!state.link&&!state.ip&&!state.validated&&!state.fault);
+   assert(calls==after&&calls==base+3&&stop_calls==1&&connect_calls==1);
+   assert(state.seq==observed+(n==64?0:n==52||n==62?2:1));
+  }else if(n==53||n==54){
+   send("CONNECT\n");event(O_CONNECTED);event(O_IP);send("DISCONNECT\n");
+   assert(!state.link&&!state.ip&&!state.validated&&disconnecting);
+   unsigned after=calls,observed=state.seq;
+   event(n==53?O_CONNECTED:O_IP);
+   assert(!state.link&&!state.ip&&!state.validated&&!state.fault&&started);
+   send("CONNECT\n");assert(calls==after&&calls==base+3&&connect_calls==1);
+   event(O_DISCONNECTED);event(O_CONNECTED);event(O_IP);
+   assert(!state.link&&!state.ip&&!state.validated&&calls==after&&state.seq==observed+4);
+   /* Only an explicit newly allowed CONNECT restores phase eligibility. */
+   send("CONNECT\n");event(O_CONNECTED);event(O_IP);
+   assert(state.link&&state.ip&&state.validated&&!state.fault&&connect_calls==2&&calls==after+2);
+  }else if(n>=55&&n<=57){
+   send("CONNECT\n");event(O_CONNECTED);event(O_IP);
+   fail_at=calls+1;send("MARK\n");assert(state.fault);
+   unsigned after=calls,observed=state.seq;
+   event(n==55?O_CONNECTED:n==56?O_IP:O_ACK);
+   assert(state.fault&&!state.link&&!state.ip&&!state.validated&&state.seq==observed+1);
+   no_resume();assert(calls==after&&calls==base+3&&connect_calls==1&&stop_calls==0);
+  }else if(n==58||n==59){
+   send("CONNECT\n");event(O_CONNECTED);
+   assert(state.link&&!state.ip&&!state.validated&&!state.fault&&connecting);
+   if(n==58)event(O_CONNECTED);
+   event(O_IP);assert(started&&state.link&&state.ip&&state.validated&&!state.fault);
+   if(n==58)event(O_CONNECTED);
+   assert(calls==base+2&&connect_calls==1&&stop_calls==0&&state.seq==seq+(n==58?4:2));
+   assert(state.link&&state.ip&&state.validated&&!state.fault);
+  }else if(n==60){
+   send("CONNECT\n");assert(connecting);send("STOP\n");event(O_CONNECTED);event(O_IP);
+   assert(!started&&!connecting&&!state.link&&!state.ip&&!state.validated&&!state.fault);
+   assert(calls==base+2&&connect_calls==1&&stop_calls==1&&state.seq==seq+2);
+  }else if(n==61){
+   send("CONNECT\n");event(O_CONNECTED);event(O_IP);fail_at=calls+1;send("STOP\n");
+   assert(state.fault&&started); /* Failed stop does not prove radio-off. */
+   unsigned after=calls,observed=state.seq;event(O_CONNECTED);event(O_IP);
+   assert(state.fault&&!state.link&&!state.ip&&!state.validated&&state.seq==observed+2);
+   no_resume();assert(calls==after&&calls==base+3&&connect_calls==1&&stop_calls==1);
+  }
+  return 0;
+ }
  if(n==31){send("CONNECT\n");send("DISCONNECT\n");event(O_IP);assert(!state.ip&&!state.validated);send("CONNECT\n");assert(connect_calls==1);event(O_DISCONNECTED);send("CONNECT\n");assert(connect_calls==2);event(O_IP);assert(state.validated);send("STOP\n");event(O_IP);assert(!state.ip&&!state.validated);return 0;}
  if(n==32){send("CONNECT\n");mock_time=29999999;controller_pump();assert(!state.fault);mock_time=30000000;event(O_IP);assert(state.fault);no_resume();return 0;}
  if(n==33){send("MARK\n");mock_time=4999999;controller_pump();assert(!state.fault);mock_time=5000000;event(O_ACK);assert(state.fault);no_resume();return 0;}
