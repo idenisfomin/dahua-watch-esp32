@@ -94,3 +94,12 @@ SDK lifetime и часть отдельных fault сценариев оста�
 затем отдельно разрешённый diagnostic HIL. SDK/app_main/C3 не изменены.
 [Отчёт](docs/T201F_STA_EVENT_BARRIER_PROTOTYPE.md),
 [самопроверка](docs/T201F_STA_EVENT_BARRIER_REVIEW.md).
+
+
+## T201-G — IN_PROGRESS
+
+Зависимости T201-F. Standalone S3 diagnostic target создан и собран,
+production изолирован. Host observer/gate ASan/UBSan/TSan/Clang и регрессии PASS.
+Критерии остатка: полный controller SDK fault harness для всех 20 сценариев;
+затем отдельное аппаратное разрешение и HIL. Никакого снятия production guards.
+[Матрица](docs/T201G_S3_WIFI_DIAGNOSTIC.md).

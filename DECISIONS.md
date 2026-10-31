@@ -217,3 +217,14 @@ SDK lifetime и часть отдельных fault сценариев оста�
 затем отдельно разрешённый diagnostic HIL. SDK/app_main/C3 не изменены.
 [Отчёт](docs/T201F_STA_EVENT_BARRIER_PROTOTYPE.md),
 [самопроверка](docs/T201F_STA_EVENT_BARRIER_REVIEW.md).
+
+
+## ADR-T201-G — отдельный проект, постоянно закрытый diagnostic transport
+
+2026-10-31. Отдельный ESP-IDF project вместо флага в production. Наблюдение
+Wi-Fi/IP не разрешает RPC2/Telegram. Controller attempt не source epoch.
+Host mutex gate проверен TSan, но не переносится в event callback: он может ждать.
+Firmware gate остаётся отключённым до FreeRTOS admission/cancel доказательства.
+Callbacks/driver resources удерживаются до reboot, повторный init не разрешён;
+это diagnostic инструмент, не production cleanup. PHY calibration NVS storage
+выключено дополнительно к RAM-only Wi-Fi. Подробности в T201G отчёте.

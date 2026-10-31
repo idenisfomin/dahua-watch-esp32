@@ -427,3 +427,21 @@ SDK lifetime и часть отдельных fault сценариев оста�
 затем отдельно разрешённый diagnostic HIL. SDK/app_main/C3 не изменены.
 [Отчёт](docs/T201F_STA_EVENT_BARRIER_PROTOTYPE.md),
 [самопроверка](docs/T201F_STA_EVENT_BARRIER_REVIEW.md).
+
+
+## T201-G — самостоятельный diagnostic target (2026-10-31)
+
+От 4cb1878 создан lab/t201g-s3-wifi-diagnostic. Новый firmware/esp32s3-diagnostic
+компилируется ESP-IDF v5.5.6 под S3. При boot радио не запускается;
+ARM TEST/JOIN/CONNECT требуют явных команд оператора. Только synthetic test AP.
+Gate firmware постоянно закрыт; source time/producer UNKNOWN, IP snapshot не
+означает корреляцию. WIFI_STORAGE_RAM/nvs_enable=0, PHY NVS persistence off.
+Observer 120000 событий, host mutex gate 10000 concurrency итераций:
+ASan/UBSan, отдельный ThreadSanitizer и Clang Analyzer PASS.
+T201-C/D/E/F и все production host regressions PASS. Финальный bin 756896 bytes,
+DIRAM 110779; IDF reconfigure/build/size PASS. Single-app factory 1MiB, free 28%.
+Production граф/ELF не включают diagnostic code. SDK, app_main/C3 не изменены.
+Полный новый controller host harness и HIL открыты; T201-G IN_PROGRESS,
+аппаратная приёмка BLOCKED. Прошивки/USB/сети/Flash/eFuse/push/merge не было.
+[Отчёт](docs/T201G_S3_WIFI_DIAGNOSTIC.md), [review](docs/T201G_S3_WIFI_DIAGNOSTIC_REVIEW.md),
+[HIL-план](docs/T201G_HIL_EXECUTION_PLAN.md).
