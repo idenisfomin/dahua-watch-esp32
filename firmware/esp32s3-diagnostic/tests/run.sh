@@ -15,3 +15,7 @@ if [ "${T201G_TSAN:-0}" = 1 ]; then
  cc -std=c11 -pthread -fsanitize=thread "$ROOT/tests/gate.c" -o "$OUT/tsan"
  "$OUT/tsan"
 fi
+sh "$ROOT/tests/controller_host/run.sh"
+if [ "${T201G_TSAN:-0}" = 1 ]; then
+ CONTROLLER_TSAN=1 sh "$ROOT/tests/controller_host/run.sh"
+fi

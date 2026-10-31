@@ -445,3 +445,27 @@ Production граф/ELF не включают diagnostic code. SDK, app_main/C3 
 аппаратная приёмка BLOCKED. Прошивки/USB/сети/Flash/eFuse/push/merge не было.
 [Отчёт](docs/T201G_S3_WIFI_DIAGNOSTIC.md), [review](docs/T201G_S3_WIFI_DIAGNOSTIC_REVIEW.md),
 [HIL-план](docs/T201G_HIL_EXECUTION_PLAN.md).
+
+
+## T201-G1 — офлайн проверка реального diagnostic controller (2026-10-31)
+
+От чистого 12f9e272bbe1c70f782636eb78274ff2cc8af99f создана ветка
+lab/t201g1-controller-fault-injection. Выделен общий controller.c/.h;
+production STA/main/C3/SDK не менялись. Host включает тот же controller TU.
+34 изолированных сценария ASan/UBSan и отдельно TSan PASS; Clang Analyzer
+controller/observer/gate без диагностик. Исправлены dropped CAS saturation,
+UART partial/overlong framing, повторный CONNECT, нулевые таймеры, late ACK,
+late IP после stop/disconnect, command overflow и assertion-helper create.
+Очереди/callback targets и partial resources удерживаются до reboot, gate CLOSED.
+Все production host regressions (T201-C/D/E/F, STA/state/retry, snapshot,
+auth/RPC2/HTTPS, T104-C/D1) exit 0. Диагностические observer/gate также PASS.
+IDF v5.5.6 reconfigure/build/size exit 0; финальный bin 738992 bytes (0xb46b0),
+size image738877, DIRAM111299, factory1MiB free30%. Map: event queue1024,
+command queue448, error buffer384 bytes; input/owner stacks4096/3584 configured.
+PSRAM off, PHY calibration persistence off; actual heap/stack/WDT HIL UNKNOWN.
+Production compile graph/ELF не включают diagnostic code, SDK git status чист.
+Никаких USB/flash/Wi-Fi/Dahua/real credentials/eFuse/push/merge действий.
+Offline acceptance ограничена public API/retention policy; скрытые SDK ошибки
+и аппаратные свойства не доказаны. HIL BLOCKED до отдельного разрешения.
+[Отчёт](docs/T201G1_CONTROLLER_FAULT_INJECTION.md),
+[самопроверка](docs/T201G1_CONTROLLER_SECURITY_REVIEW.md).

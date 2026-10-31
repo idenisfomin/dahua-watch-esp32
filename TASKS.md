@@ -103,3 +103,13 @@ production изолирован. Host observer/gate ASan/UBSan/TSan/Clang и р�
 Критерии остатка: полный controller SDK fault harness для всех 20 сценариев;
 затем отдельное аппаратное разрешение и HIL. Никакого снятия production guards.
 [Матрица](docs/T201G_S3_WIFI_DIAGNOSTIC.md).
+
+
+## T201-G1 — DONE (офлайн scope), HIL BLOCKED
+
+Общий firmware controller покрыт 34 process-isolated host сценариями,
+ASan/UBSan/TSan/Clang PASS, diagnostic IDF build и production regressions PASS.
+Тестируются public return errors и retained-resource fail-closed policy,
+а не внутренний SDK rollback. Hardware/SDK-private свойства UNKNOWN.
+T-201 в целом не завершена; следующий этап — отдельно разрешённый diagnostic HIL.
+[Матрица всех 40 требований](docs/T201G1_CONTROLLER_FAULT_INJECTION.md).

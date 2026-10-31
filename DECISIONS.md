@@ -228,3 +228,15 @@ Firmware gate остаётся отключённым до FreeRTOS admission/ca
 Callbacks/driver resources удерживаются до reboot, повторный init не разрешён;
 это diagnostic инструмент, не production cleanup. PHY calibration NVS storage
 выключено дополнительно к RAM-only Wi-Fi. Подробности в T201G отчёте.
+
+
+## ADR-T201-G1 — общий controller TU, проверяемая инициализация и retention
+
+2026-10-31. Firmware/host используют один controller.c. SDK stubs воспроизводят
+публичный контракт и ошибки; private state проверяется включением реального TU
+в host test, без второй реализации автомата. Каждый сценарий отдельный процесс.
+Nullable new/attach/default handlers вместо assertion-prone helper; после
+частичного отказа запрещён retry, resources retained, никаких недоказанных free.
+CAS dropped, deadline-first обработка, strict UART framing/parser. Bounded error
+buffer вместо включения всех SDK logs. Transport постоянно CLOSED; snapshot не
+source identity. Hardware activation и production reconnect не разрешены.

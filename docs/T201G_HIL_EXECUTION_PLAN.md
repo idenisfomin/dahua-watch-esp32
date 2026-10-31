@@ -54,3 +54,22 @@ queue loss/FAULTED, недостатка heap/stack, потери питания
 state/layout: вернуть проверенный прежний образ и конфигурацию, проверить boot
 и штатную функцию с владельцем. До этого не возвращать плату в мониторинг.
 Безопасность ACK-only не подтверждать даже длительным отсутствием контрпримеров.
+
+## Дополнение G1 — preflight checklist без выполнения
+
+Hardware revision, текущий USB/UART, существующий образ/partition layout,
+Secure Boot/Flash Encryption state сейчас UNKNOWN: локальная сборка их не сообщает.
+После отдельного разрешения согласовать read-only identification/security queries,
+учитывая, что открытие serial/ROM tools может сбросить плату. До flash согласовать
+backup, проверить hash/размер и реальный restore-путь для найденного security state.
+Логи/backup вне Git, каталоги0700/файлы0600; terminal echo/history off.
+
+Для G1 проверить UART split/oversized input, command/event overflow, synthetic
+wrong password, DHCP silence и same-IP reconnect; ошибки → FAULTED без retry.
+При start/stop error не считать радио остановленным. Проверять heap free/min,
+largest block, input/owner stack high-watermark и WDT на отдельном диагностическом
+стенде; эти runtime metrics в текущей сборке не измерены. Для hidden post failure
+нужна отдельная инструментированная копия SDK, не включение всех SDK logs.
+Возврат к прежней прошивке — только согласованная процедура с верификацией
+образа и подтверждением штатной функции владельцем. Никаких действий по этому
+чек-листу в G1 не выполнено.

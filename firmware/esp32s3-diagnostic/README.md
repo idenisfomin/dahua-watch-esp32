@@ -36,3 +36,26 @@ MODE D реализован на host; аппаратной автоматиче
 SDK logging отключается после входа app_main; boot logs могут содержать служебные
 данные устройства, поэтому сырые HIL логи не публиковать без проверки.
 [Отчёт](../../docs/T201G_S3_WIFI_DIAGNOSTIC.md).
+
+## T201-G1: общий controller и fault injection
+
+app_main теперь только вызывает controller_boot/pump. Host runner компилирует
+тот же controller.c с SDK stubs, а не копию автомата:
+
+```sh
+sh tests/controller_host/run.sh
+CONTROLLER_TSAN=1 sh tests/controller_host/run.sh
+T201G_TSAN=1 sh tests/run.sh
+```
+
+Общий tests/run.sh включает observer, gate и controller. 34 изолированных
+controller сценария: ошибки boot/SDK, очереди, UART framing/parser, тайм-ауты,
+late events, saturation и конкурентные producers. SDK-helper с assert заменён
+new/attach/default handlers; ресурсы сохраняются до reboot при отказе.
+CONNECT во время текущей попытки/ожидания DISCONNECTED отвергается.
+Тайм-ауты считаются от нулевой отметки и проверяются до очереди событий;
+после FAULTED ARM и прочие команды не возобновляют SDK операции.
+Строка длиннее лимита отбрасывается до newline, даже при частичных UART reads.
+Временные buffers очищаются, но SDK/libc/queue копии в RAM полностью не гарантированы.
+PHY persistence по-прежнему off, gate CLOSED, hardware security state UNKNOWN.
+[Отчёт G1](../../docs/T201G1_CONTROLLER_FAULT_INJECTION.md).
