@@ -183,3 +183,17 @@ SDK patch только в отдельной копии, если public API о�
 [самопроверка code/security](../../docs/T201E_STA_SAFE_RECONNECT_REVIEW.md).
 T-201 остаётся IN_PROGRESS. Плата, Wi-Fi, Dahua, app_main, C3, SDK,
 Flash/NVS/eFuse не затрагивались; push/merge не выполнялись.
+
+
+## T-201-F — исследовательский прототип, IN_PROGRESS (2026-10-31)
+
+Marker-only отвергнут: delayed old GOT после ACK/new connect даёт false ONLINE.
+Изолированная tagged/quiescent модель выполнила 3000 reconnect и >30000 событий;
+это условная liveness модели, не public SDK guarantee. Production guards сохранены.
+ASan/UBSan/Clang и все запущенные регрессии PASS; IDF reconfigure/build/size exit 0,
+bin 204720 bytes. HIL не выполнялся. Настоящая concurrent admission транспорта,
+SDK lifetime и часть отдельных fault сценариев остаются BLOCKED.
+Не отмечать T-201 завершённой. Следующий этап — закрытие этих пробелов модели,
+затем отдельно разрешённый diagnostic HIL. SDK/app_main/C3 не изменены.
+[Отчёт](../../docs/T201F_STA_EVENT_BARRIER_PROTOTYPE.md),
+[самопроверка](../../docs/T201F_STA_EVENT_BARRIER_REVIEW.md).
