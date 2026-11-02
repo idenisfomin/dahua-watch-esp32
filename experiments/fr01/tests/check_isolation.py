@@ -25,6 +25,10 @@ for rel, name, experimental in [
                    for u in units) == 1, 'P3 must be isolated to experimental target'
         assert re.search(r'\bp3_init$', symbols, re.M)
         assert re.search(r'\bp3_probe_result$', symbols, re.M)
+        assert sum(Path(u['file']).name == 'coordinator.c' and '/p4/' in u['file']
+                   for u in units) == 1, 'P4 must compile once in experiment'
+        assert re.search(r'\bp4_init$', symbols, re.M), 'P4 init linked'
+        assert re.search(r'\bp4_admit$', symbols, re.M), 'P4 admission linked'
         assert len(policy_units) == 1, 'new target must compile the real policy'
         assert re.search(r'\bfr01_policy_init$', symbols, re.M)
         assert re.search(r'\bfr01_policy_step$', symbols, re.M)
@@ -32,6 +36,8 @@ for rel, name, experimental in [
         assert not re.search(r'\b(p2_\w+|d_init|d_revoke|d_admit|d_complete)\b', symbols)
         assert not re.search(r'\bp3_\w+', symbols), 'P3 leaked to other targets'
         assert not any('/p3/' in u['file'] for u in units)
+        assert not re.search(r'\bp4_\w+', symbols), 'P4 leaked to firmware'
+        assert not any('/p4/' in u['file'] for u in units)
         assert not policy_units
         assert 'experiments/fr01' not in (build / 'build.ninja').read_text()
         assert not re.search(r'\bfr01_\w+', symbols)
