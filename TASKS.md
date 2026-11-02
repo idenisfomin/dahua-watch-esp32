@@ -133,3 +133,15 @@ NETWORK_VALIDATED/gate-open, reset/ledger/credentials/transport adapters отс�
 bounded cancel/shutdown, затем подтвердить AP off/on recovery на отдельной S3.
 Не закрывать T-201 или FR-01 по результату запрета повторов либо успешной сборки.
 [Матрица20 сценариев](docs/FR01_RECOVERY_VERIFICATION.md).
+
+## FR-01/P2 — PARTIAL / isolated contracts verified
+
+Зависимость FR-01 proof stage. Выполнены: исправление runner без rg, длительная
+slow-slot policy без permanent AP-outage budget stop, ledger serialization и
+crash oracle, transport drain contract, pinned SDK storage/restart research,
+отдельный review, sanitizers/analyzer,3 builds и production regressions.
+Локальные контракты проверены; storage/network/reset adapters и их композиция
+не реализованы. Критерии остатка: durable backend+power-cut tests, credential
+continuity/security, bounded I/O retirement/shutdown, source validation и
+восстановление без reboot по PRD. После этого отдельное разрешение на HIL.
+FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/FR01_P2_VERIFICATION.md).

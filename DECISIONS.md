@@ -265,3 +265,25 @@ backoff5..160s+jitter<=25%, максимум300s; missing/corrupt ledger fail-cl
 Изолированный compile target использует ту же policy C; существующие controllers
 и production guards не меняются. Нет NETWORK_VALIDATED/open transport до отдельного
 доказательства и integration decision. [Обоснование](docs/FR01_RECOVERY_ARCHITECTURE.md).
+
+## ADR-FR01-P2 — возобновляемый slow budget и раздельные proof obligations
+
+2026-11-02. Пожизненный budget6 P1 оставлен историческим экспериментом; новый
+P2 выдаёт один slot после30min+jitter0..5min непрерывного uptime каждого boot,
+после successful reserve/readback. Отсутствие AP не исчерпывает бюджет навсегда;
+время выключенного питания не учитывается, fast burst не возобновляется от GOT.
+Storage corruption/cleanup failure отделены от временного cooldown и требуют
+maintenance. Частые resets могут отложить recovery; SLA не утверждён.
+
+Один versioned blob — кандидат ledger backend; не multi-key transaction.
+Host two-slot journal не копирует NVS internals. CRC/sequence не anti-rollback;
+в этой версии nvs_commit no-op, failed set может уже сохранить новый blob.
+Новые credentials/NVS mechanisms не включать без provisioning/security решения.
+
+Drain — single owner,8 slots и epoch/serial ticket; revoke/admit/completion
+линеаризуются у owner. Cancellation intent не retirement; BLOCKED sticky.
+Ни DRAINED, ни ledger PERMIT не разрешают реальный reboot: adapters и композиция
+отсутствуют, esp_restart handlers имеют недоказанный WCET. Не заменять это WDT.
+PRD FR-01 требует recovery без reboot: fallback reboot не считается выполнением.
+[Контракты и инварианты](docs/FR01_P2_CONTRACTS.md),
+[SDK evidence](docs/FR01_P2_SDK_STORAGE_RESTART.md).

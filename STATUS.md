@@ -513,3 +513,30 @@ Production/diagnostic/C3 исходники и SDK не менялись. HIL re
 [Architecture](docs/FR01_RECOVERY_ARCHITECTURE.md),
 [матрица и команды](docs/FR01_RECOVERY_VERIFICATION.md),
 [review](docs/FR01_RECOVERY_SECURITY_REVIEW.md), [HIL](docs/FR01_RECOVERY_HIL_PLAN.md).
+
+## FR-01/P2 — library contracts PASS, FR-01 PARTIAL (2026-11-02)
+
+От чистого6489edf468f3b435eca2fb138509cf3019c2a3d5 создана
+lab/fr01-p2-recovery-contracts. Старый runner работает без rg (POSIX grep,
+ошибки scan fail closed). Изолированы 32-byte ledger/slow retry и owner drain
+с8 slots, без SDK/storage/reset/network executor. Один permit после30–35min
+непрерывного uptime каждого настоящего boot; failures6 больше не permanent
+budget stop. Maintenance storage/cleanup faults остаются запретами.
+
+P2 ASan/UBSan/TSan/Clang PASS:33 torn prefixes,32 corruption positions,
+10000 simulated boots; drain10000 повторений3 порядков и pthread2x10000.
+Отдельный reviewer выявил pre-init BLOCKED reset: regression RED→fix→PASS;
+его сохранённый harness проверяет597870 prefixes. Это не внешний аудит.
+Прежние FR01/controller/production runners PASS. Три IDF reconfigure/build/size
+PASS: experimental bin193360/image193245/DIRAM56371, production204720/204601/59843,
+diagnostic739152/739041/111299. Graph+ELF isolation PASS; SDK/source production,
+diagnostic,C3 без изменений. HIL/USB/device/network actions NOT RUN.
+
+NVS commit этой версии no-op; set_blob может сохранить до ошибки; CRC/NVS
+не anti-rollback. esp_restart shutdown handlers не имеют доказанного общего
+WCET. Credentials/backend/retirement/executor/source validation BLOCKED.
+PRD требует восстановления без reboot; запасная reboot policy FR-01 не закрывает.
+[Архитектура](docs/FR01_P2_CONTRACTS.md),
+[проверки и команды](docs/FR01_P2_VERIFICATION.md),
+[SDK](docs/FR01_P2_SDK_STORAGE_RESTART.md),
+[review](docs/FR01_P2_INDEPENDENT_REVIEW.md).
