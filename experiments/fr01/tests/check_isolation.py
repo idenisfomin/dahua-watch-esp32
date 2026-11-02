@@ -17,10 +17,15 @@ for rel, name, experimental in [
         ['xtensa-esp32s3-elf-nm', str(build / f'{name}.elf')],
         check=True, capture_output=True, text=True).stdout
     if experimental:
+        for module in ('ledger.c', 'drain.c'):
+            assert sum(Path(u['file']).name == module and '/p2/' in u['file'] for u in units) == 1
+        assert re.search(r'\bp2_retry_init$', symbols, re.M)
+        assert re.search(r'\bd_init$', symbols, re.M)
         assert len(policy_units) == 1, 'new target must compile the real policy'
         assert re.search(r'\bfr01_policy_init$', symbols, re.M)
         assert re.search(r'\bfr01_policy_step$', symbols, re.M)
     else:
+        assert not re.search(r'\b(p2_\w+|d_init|d_revoke|d_admit|d_complete)\b', symbols)
         assert not policy_units
         assert 'experiments/fr01' not in (build / 'build.ninja').read_text()
         assert not re.search(r'\bfr01_\w+', symbols)
