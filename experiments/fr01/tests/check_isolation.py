@@ -1,0 +1,30 @@
+"""Inspect existing offline build artifacts; never connect to hardware."""
+import json
+from pathlib import Path
+import re
+import subprocess
+
+repo = Path(__file__).resolve().parents[3]
+for rel, name, experimental in [
+    ('firmware/esp32s3', 'dahua_guard_s3_lab', False),
+    ('firmware/esp32s3-diagnostic', 'dahua_wifi_diagnostic', False),
+    ('experiments/fr01/idf', 'fr01_policy_compile_check', True),
+]:
+    build = repo / rel / 'build'
+    units = json.loads((build / 'compile_commands.json').read_text())
+    policy_units = [u for u in units if Path(u['file']).name == 'recovery_policy.c']
+    symbols = subprocess.run(
+        ['xtensa-esp32s3-elf-nm', str(build / f'{name}.elf')],
+        check=True, capture_output=True, text=True).stdout
+    if experimental:
+        assert len(policy_units) == 1, 'new target must compile the real policy'
+        assert re.search(r'\bfr01_policy_init$', symbols, re.M)
+        assert re.search(r'\bfr01_policy_step$', symbols, re.M)
+    else:
+        assert not policy_units
+        assert 'experiments/fr01' not in (build / 'build.ninja').read_text()
+        assert not re.search(r'\bfr01_\w+', symbols)
+        if rel == 'firmware/esp32s3':
+            assert 'esp32s3-diagnostic' not in json.dumps(units)
+            assert not re.search(r'\b(controller_boot|controller_pump|DIAG_MARKER|observe)\b', symbols)
+    print(f'ISOLATION_PASS {rel} units={len(units)} bin_bytes={(build / (name + ".bin")).stat().st_size}')
