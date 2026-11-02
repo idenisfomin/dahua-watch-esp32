@@ -540,3 +540,24 @@ PRD требует восстановления без reboot; запасная 
 [проверки и команды](docs/FR01_P2_VERIFICATION.md),
 [SDK](docs/FR01_P2_SDK_STORAGE_RESTART.md),
 [review](docs/FR01_P2_INDEPENDENT_REVIEW.md).
+
+## FR-01/P3 — independent freshness hypothesis (2026-11-02)
+
+Base: 1ae98c1, new branch lab/fr01-p3-fresh-attestation. Pre-code
+oracle and SDK analysis recorded in docs/FR01_P3_ARCHITECTURE.md.
+Isolated host owner model uses Wi-Fi/IP events only as wakeup hints;
+fresh per-attempt probe ticket and authenticated-challenge flags
+represent NOT IMPLEMENTED network adapter obligations. Any loss
+revokes, stale completions cannot revive model proof, no SDK
+transport calls or real gate opening. Model silent loss without
+delivered event can leave an unexpired lease true: NOT safe as
+continuous proof of physical network. Test-only state != ONLINE.
+
+ASan/UBSan and Clang Analyzer PASS; 300000 randomized model
+transitions and P2 drain composition PASS. ESP-IDF experiment
+compile-only .bin 193888 bytes PASS, ELF/compile graph isolation
+PASS for existing S3, diagnostic and experimental projects.
+Production/diagnostic/C3 code unchanged; HIL not performed.
+FR-01 remains BLOCKED / PARTIAL until real no-reboot SDK path,
+authenticator, cancellation, concurrency and independent HIL
+are proven. See docs/FR01_P3_VERIFICATION.md.
