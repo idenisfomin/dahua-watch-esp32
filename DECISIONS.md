@@ -287,3 +287,20 @@ Drain — single owner,8 slots и epoch/serial ticket; revoke/admit/completion
 PRD FR-01 требует recovery без reboot: fallback reboot не считается выполнением.
 [Контракты и инварианты](docs/FR01_P2_CONTRACTS.md),
 [SDK evidence](docs/FR01_P2_SDK_STORAGE_RESTART.md).
+
+## ADR-FR01-P4 — P3 lease и P2 drain под единым owner (2026-11-03)
+
+Решение для экспериментальной модели: запретить независимые вызовы
+P3/P2 в реальном будущем adapter и сериализовать выдачу допуска
+через P4. До каждого admission проверить P3 lease deadline и
+синхронно перевести P2 OPEN в DRAINING, если freshness исчезла.
+После loss/hint отказать в новых операциях, не освобождать старые
+tickets до подтверждённого actual resource retirement.
+
+Альтернативы: ручной d_revoke после p3_tick (риск пропуска);
+атомарный Boolean gate без владельца I/O (не закрывает гонки).
+P4 host-only, без сетевого адаптера, FreeRTOS и TLS proof;
+не изменяет защищённый connect_used в S3 production.
+Срок подтверждения может истечь без вызова owner, поэтому
+отсутствует гарантия немедленной остановки реального TCP/TLS.
+Состояние FR-01 — PARTIAL; см. docs/FR01_P4_VERIFICATION.md.

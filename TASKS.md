@@ -145,3 +145,10 @@ crash oracle, transport drain contract, pinned SDK storage/restart research,
 continuity/security, bounded I/O retirement/shutdown, source validation и
 восстановление без reboot по PRD. После этого отдельное разрешение на HIL.
 FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/FR01_P2_VERIFICATION.md).
+
+## FR-01/P4 — host-only owner coordinator (2026-11-03)
+
+| ID | Статус | Критерий и доказательство |
+|---|---|---|
+| FR01-P4-OFFLINE | DONE (модель), HIL NOT RUN | Предварительный oracle, sync P3 expiry -> revoke P2, stale ticket, sticky fault; ASan/UBSan/Clang, independent enum/TSan, compile-only ESP-IDF и isolation — PASS; docs/FR01_P4_VERIFICATION.md |
+| FR01-P5-REAL-ADAPTERS | BLOCKED | Реальные ESP-IDF reconnect без reboot, FreeRTOS owner, runtime retries, TLS verification, TCP/TLS/RPC cancellation, HIL на отдельной ESP32-S3. Код production нельзя менять без отдельного review |

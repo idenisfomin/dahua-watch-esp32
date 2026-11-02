@@ -561,3 +561,28 @@ Production/diagnostic/C3 code unchanged; HIL not performed.
 FR-01 remains BLOCKED / PARTIAL until real no-reboot SDK path,
 authenticator, cancellation, concurrency and independent HIL
 are proven. See docs/FR01_P3_VERIFICATION.md.
+
+## FR-01/P4 — isolated owner coordinator PASS / FR-01 PARTIAL (2026-11-03)
+
+В ветке lab/fr01-p4-coordinator-offline до кода записаны
+FR01_P4_DESIGN.md и p4/tests/ORACLE.md. Host-only P4 coordinator
+синхронизирует P3 proof lease и P2 drain до любых model admission:
+после expiry/revoke новые операции запрещены, а уже запущенные
+tickets учитываются до подтверждённого completion либо BLOCKED.
+Host retry после DRAINED моделируется без reboot, без вызовов
+esp_wifi_connect / TLS / RPC / NVS.
+
+P4 ASan/UBSan+Clang Analyzer PASS, 300000 модельных переходов;
+независимо 177155 коротких interleavings и 4000 mutex-protected
+pthread operations с TSan PASS. Mutation-тест показал RED без
+expiry revoke; P1/P2/P3 и STA/Wi-Fi host регрессии PASS.
+Экспериментальный ESP-IDF build и ELF/graph isolation PASS:
+experimental bin194816, production204720, diagnostic739152.
+Ни один из production/diagnostic/C3 исходников не изменён.
+
+Полное восстановление Wi-Fi на устройстве и целостность реальных
+TCP/TLS/RPC НЕ проверены. proof_ok и challenge_ok остаются внешними
+модельными флагами, а отсутствие loss callback не гарантирует
+закрытый сетевой допуск. P4 не подключается к рабочему transport.
+FR-01 остаётся PARTIAL/BLOCKED. Подробности:
+docs/FR01_P4_VERIFICATION.md.
