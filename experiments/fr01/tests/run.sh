@@ -13,6 +13,12 @@ cc -std=c11 -D_DARWIN_C_SOURCE -Wall -Wextra -Werror -pedantic -g -O1 -pthread \
  -fsanitize=address,undefined -fno-omit-frame-pointer -I"$SDK_STUBS/stubs" \
  "$ROOT/tests/controller_counterexample.c" "$SDK_STUBS/sdk_stubs.c" \
  "$REPO/firmware/esp32s3-diagnostic/main/observer.c" -o "$OUT/counterexample"
-"$OUT/counterexample" > "$OUT/result"
-if rg 'fixture-test|fixture-password' "$OUT/result"; then exit 1; fi
-rg 'COUNTEREXAMPLE|FR01_' "$OUT/result"
+"$OUT/counterexample" > "$OUT/result" 2>&1
+# POSIX grep is part of the host baseline; a tool/read error must fail closed.
+if grep -qE 'fixture-test|fixture-password' "$OUT/result"; then
+ exit 1
+else
+ status=$?
+ [ "$status" -eq 1 ] || exit "$status"
+fi
+grep -E 'COUNTEREXAMPLE|FR01_' "$OUT/result"
