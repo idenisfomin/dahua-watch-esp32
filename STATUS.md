@@ -487,3 +487,29 @@ production/C3 diff пуст, SDK чист. Transport CLOSED, source UNKNOWN;
 USB/прошивка/сети/Dahua/Flash/eFuse не затрагивались. T-201 не завершена.
 [Отчёт и команды](docs/T201G11_LATE_WIFI_EVENTS.md),
 [самопроверка](docs/T201G11_SECURITY_REVIEW.md).
+
+## FR-01 — PARTIAL: proof/oracle и изолированная policy (2026-11-02)
+
+Исходный чистый f2a260c269ec8188c6d743013bdcfe44cbc71e2b; ветка
+lab/fr01-recovery-proof. Architecture/oracle отдельным коммитом до кода.
+Новый тест настоящего G1.1 controller воспроизводит old GOT после ACK/CONNECT2:
+snapshot validated=1, source UNKNOWN, gate CLOSED. Это ограничение корреляции,
+не доказанная аппаратная последовательность и не false ONLINE текущей диагностики.
+
+Сравнены один lifecycle, полная reinit и controlled reboot. Production алгоритм
+не выбран без proof; для альтернативы C реализован изолированный owner-only
+coordinator бюджета6, persist-before-connect, jitter/backoff и deadlines.
+Он выдаёт intents, не выполняет reboot/Wi-Fi/storage и не имеет validated/gate-open
+пути. Ledger/credentials/reset/transport adapters отсутствуют; FR-01 не завершена.
+
+Новые ASan/UBSan/Clang PASS:9 групп,6 interleavings,20000 simulated policy boots;
+actual-controller counterexample PASS. Прежние49 controller tests, observer120000,
+gate10000 и их TSan/Clang PASS; production C/D/E/F, STA/state/retry,
+snapshot/auth/RPC2/HTTPS/T104-C/D1 runners exit0. Три IDF reconfigure/build/size PASS:
+policy compile target bin192496/DIRAM56371, diagnostic739152/111299,
+прежний S3 bin204720/59843. Graph/ELF проверка подтверждает изоляцию.
+Production/diagnostic/C3 исходники и SDK не менялись. HIL recovery NOT RUN;
+рабочая S3/USB/сети/Dahua/Flash/NVS/eFuse не затрагивались, push/merge нет.
+[Architecture](docs/FR01_RECOVERY_ARCHITECTURE.md),
+[матрица и команды](docs/FR01_RECOVERY_VERIFICATION.md),
+[review](docs/FR01_RECOVERY_SECURITY_REVIEW.md), [HIL](docs/FR01_RECOVERY_HIL_PLAN.md).

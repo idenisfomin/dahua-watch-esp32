@@ -122,3 +122,14 @@ host regressions PASS; ASan/UBSan/TSan/Clang, обе IDF сборки и product
 проверены. Source correlation, physical radio-off и безопасный production
 reconnect не подтверждены. T-201 остаётся открытой; hardware требует отдельного
 разрешения и HIL-плана. [Результаты](docs/T201G11_LATE_WIFI_EVENTS.md).
+
+## FR-01 — PARTIAL / hardware recovery NOT VERIFIED
+
+Зависимости T201-C/D/E/F/G1.1/H. Выполнены Architecture & Proof, предварительный
+oracle, контрпример на реальном controller, ограниченная policy варианта C,
+host/sanitizer/analyzer и три compile checks. Это не production recovery:
+NETWORK_VALIDATED/gate-open, reset/ledger/credentials/transport adapters отсутствуют.
+Критерии остатка: доказать source/reset boundary, durable budget и конфигурацию,
+bounded cancel/shutdown, затем подтвердить AP off/on recovery на отдельной S3.
+Не закрывать T-201 или FR-01 по результату запрета повторов либо успешной сборки.
+[Матрица20 сценариев](docs/FR01_RECOVERY_VERIFICATION.md).

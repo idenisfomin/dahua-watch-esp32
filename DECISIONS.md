@@ -250,3 +250,18 @@ started=false после успешного STOP блокирует CONNECT; FAU
 Дубликаты активной сессии допустимы. Phase filter не source epoch, новый явный
 CONNECT не доказывает происхождение последующего GOT. Gate CLOSED, SDK/C3/
 production без изменений. [Обоснование и тест-first evidence](docs/T201G11_LATE_WIFI_EVENTS.md).
+
+## ADR-FR01 — отделить proof, bounded recovery policy и сетевую готовность
+
+2026-11-02. A/B не включаются без source/producer proof; ACK/phase/IP snapshot
+недостаточны (контрпример на настоящем G1.1 controller). C выбран лишь запасным
+кандидатом для offline policy: full reset прерывает старые software execution roots,
+но не решает credentials continuity, ledger crash consistency, shutdown hang или
+transport cancellation. Эти предпосылки нельзя заменить bool mock и назвать HIL PASS.
+
+Один расходуемый permit на boot, максимум6 в доверенной серии, запись до connect,
+backoff5..160s+jitter<=25%, максимум300s; missing/corrupt ledger fail-closed,
+никакого refill от GOT/ACK/boot. Конечный budget явно ограничивает liveness.
+Изолированный compile target использует ту же policy C; существующие controllers
+и production guards не меняются. Нет NETWORK_VALIDATED/open transport до отдельного
+доказательства и integration decision. [Обоснование](docs/FR01_RECOVERY_ARCHITECTURE.md).
