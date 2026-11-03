@@ -98,3 +98,10 @@ cd ~/Projects/dahua-watch-esp32
 
 Это план будущей разработки, **не утверждение**, что сетевой мониторинг
 на ESP32-S3 реализован или запущен. C3 остаётся отдельным прототипом.
+
+## Автопроверка S3 на Mac (2026-11-03)
+
+- Скрипт: tools/s3_autopilot.py — безопасный offline-прогон 19 host tests и ESP-IDF build.
+- Инструкция: tools/S3_AUTOPILOT_README.md.
+- Результаты: docs/S3_AUTOPILOT_VERIFICATION.md.
+- Режимы чтения состояния ESP32 и TCP-доступности Dahua требуют отдельной явно выбранной цели; eFuse/Flash writes и изменение Dahua отсутствуют.

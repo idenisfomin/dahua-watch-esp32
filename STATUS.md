@@ -826,3 +826,7 @@ N6 E2E, N7 production hardening — NOT IMPLEMENTED/BLOCKED.
 См. docs/S3_N1A_PROVISIONING_POLICY_VERIFICATION.md,
 docs/S3_N1B_PROVISIONING_BACKEND_DECISION.md,
 docs/S3_N2A_CHECKPOINT_TRANSACTION_VERIFICATION.md.
+
+## S3 Autopilot — безопасный автоматический прогон (2026-11-03)
+
+Скрипт tools/s3_autopilot.py, спецификация docs/S3_AUTOPILOT_SPEC.md, отчёт docs/S3_AUTOPILOT_VERIFICATION.md. После двух диагностированных ошибок окружения Python 3.9/ESP-IDF 3.11 и отсутствующего /usr/local/bin в PATH исправлен build-wrapper. Реальный итоговый прогон: 19 host runners PASS, 1 ESP-IDF v5.5.6 build PASS, .bin 204720 байт; всего 20 PASS. 19 unit-тестов скрипта PASS. JSON отчёт локально в build/s3-autopilot/; HIL NOT RUN. Режимы inspect-esp и probe-dahua не запускались на реальных устройствах. Секреты, C3, Dahua accounts, Flash/eFuse/NVS не затрагивались. Все N1..N7 release gates остаются BLOCKED/NOT VERIFIED.

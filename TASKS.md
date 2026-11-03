@@ -247,3 +247,12 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-N3..N7 | PLANNED/BLOCKED | Без hardware security/network-owner/Dahua completeness пока только offline design/test возможен; реальные испытания НЕ ЗАПУСКАЛИСЬ |
 
 [Master instructions](docs/S3_UNIFIED_MASTER_PROMPT.md).
+
+## S3 Autopilot CI-like runner (2026-11-03)
+
+| ID | Факт. статус | Evidence |
+| --- | --- | --- |
+| S3-AUTO-01-OFFLINE | DONE HOST/BUILD | tools/s3_autopilot.py, 19 host PASS + build PASS; 19 unit PASS, docs/S3_AUTOPILOT_VERIFICATION.md |
+| S3-AUTO-02-INSPECT-S3 | UNIT-TESTED / HIL NOT RUN | Read-only esptool chip-id/get-security-info; explicit serial port/reset gate |
+| S3-AUTO-03-DAHUA-TCP-PROBE | UNIT-TESTED / NETWORK NOT RUN | Private IPv4, single TCP connect; not Dahua RPC/API |
+| S3-AUTO-04-SECURITY-RELEASE | BLOCKED | No eFuse/Flash writes, no Dahua mutation, N1–N7 release gates remain open |

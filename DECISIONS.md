@@ -461,3 +461,7 @@ publish. При ambiguous persist blocked until trusted recovery,
 в исходниках/USB без криптографической авторизации.
 См. docs/S3_N1A_PROVISIONING_POLICY_SPEC.md и
 S3_N2A_CHECKPOINT_TRANSACTION_SPEC.md.
+
+## ADR-S3-AUTOPILOT — автоматизация только проверяемо безопасных действий (2026-11-03)
+
+Создан Python 3.9 CLI runner с фиксированными host-тестами, сборкой ESP-IDF, machine-readable JSON 0600, git-preflight, lock и bounded timeouts. Поддерживает opt-in read-only inspection S3 и приватный TCP reachability probe Dahua. Не делает irreversible eFuse/Flash writes, Dahua user mutations, скрытые фоновые задания или Git push. Общее разрешение на автономную работу не заменяет идентификацию конкретной платы, проверенный backup/rollback и отдельный action gate для опасных операций. Подробности docs/S3_AUTOPILOT_SPEC.md и docs/S3_AUTOPILOT_VERIFICATION.md.
