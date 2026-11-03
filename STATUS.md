@@ -586,3 +586,24 @@ TCP/TLS/RPC НЕ проверены. proof_ok и challenge_ok остаются �
 закрытый сетевой допуск. P4 не подключается к рабочему transport.
 FR-01 остаётся PARTIAL/BLOCKED. Подробности:
 docs/FR01_P4_VERIFICATION.md.
+
+## FR-01/P5 — OFFLINE network-owner intents и FreeRTOS queue (2026-11-03)
+
+Основа deaea5d. В отдельной ветке lab/fr01-p5-offline-rtos-owner
+созданы независимые ТЗ и oracle до реализации (3554fa5).
+Экспериментальные p5_owner и p5_rtos: 16-entry static FreeRTOS
+queue, non-blocking event hints, sticky overflow, Connect ACK
+deadline 2s, модельные CONNECT/CANCEL intents, capped 1–60s retry,
+P4 model gate/drain. Нет реального Wi-Fi/TLS/RPC/HTTP и закрытия
+сокетов. FreeRTOS owner task не создаётся.
+
+ASan/UBSan/Clang, TSan host queue (2 producers + owner), 30000
+model recovery cycles, 20000 queue posts, mutation RED, P1-P4
+и STA host regressions PASS. ESP-IDF v5.5.6 experimental build
+PASS: .bin196928, image196813. ELF/compile-graph isolation:
+production .bin204720, diagnostic739152 unchanged.
+Firmware/C3, устройства, USB, Flash, NVS/eFuse и сети не затрагивались.
+
+Production FR-01 = PARTIAL/BLOCKED: callback-to-owner bounded
+latency, true connection proof, actual socket cancel, real SDK
+reconnect/HIL всё ещё НЕ доказаны. См. docs/FR01_P5_VERIFICATION.md.

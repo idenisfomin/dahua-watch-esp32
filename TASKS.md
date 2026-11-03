@@ -152,3 +152,11 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 |---|---|---|
 | FR01-P4-OFFLINE | DONE (модель), HIL NOT RUN | Предварительный oracle, sync P3 expiry -> revoke P2, stale ticket, sticky fault; ASan/UBSan/Clang, independent enum/TSan, compile-only ESP-IDF и isolation — PASS; docs/FR01_P4_VERIFICATION.md |
 | FR01-P5-REAL-ADAPTERS | BLOCKED | Реальные ESP-IDF reconnect без reboot, FreeRTOS owner, runtime retries, TLS verification, TCP/TLS/RPC cancellation, HIL на отдельной ESP32-S3. Код production нельзя менять без отдельного review |
+
+## FR-01/P5 — OFFLINE FreeRTOS owner intent bridge (2026-11-03)
+
+| ID | Статус | Проверка |
+|---|---|---|
+| FR01-P5-SPEC | DONE | ТЗ docs/FR01_P5_TECHNICAL_SPEC.md и P5 oracle, коммит ДО реализации |
+| FR01-P5-OFFLINE | PARTIAL: model/build PASS, HIL NOT RUN | Pure-C owner, xQueueCreateStatic bridge, sticky overflow, ACK timeout, retry intents, cancellation tickets; ASan/UBSan/TSan/Clang, ESP-IDF compile-only build, graph/ELF isolation; docs/FR01_P5_VERIFICATION.md |
+| FR01-P5-PRODUCTION | BLOCKED | Не реализованы FreeRTOS scheduling proof, реальный esp_wifi_connect, аутентифицированный TLS, подтверждённый TCP/TLS/RPC cleanup, HIL |

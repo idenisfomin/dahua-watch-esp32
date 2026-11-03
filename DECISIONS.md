@@ -304,3 +304,21 @@ P4 host-only, без сетевого адаптера, FreeRTOS и TLS proof;
 Срок подтверждения может истечь без вызова owner, поэтому
 отсутствует гарантия немедленной остановки реального TCP/TLS.
 Состояние FR-01 — PARTIAL; см. docs/FR01_P4_VERIFICATION.md.
+
+## ADR-FR01-P5 — отдельная очередь и network-owner intents, не сетевой executor (2026-11-03)
+
+Экспериментально выбрать статическую очередь FreeRTOS на 16 событий
+для task-context callbacks. Производители отправляют только hints
+через неблокирующую операцию, все P4/P5 mutations делает один
+owner pump. Queue overflow — sticky fault, а не безусловное ONLINE.
+Выходы P5 — CONNECT_INTENT и CANCEL_INTENT без сетевых эффектов.
+ACK на connect за 2 секунды, иначе fail-stop; bounded backoff
+1/2/4/8/16/32/60 секунд, максимум 60 секунд.
+
+Альтернатива — непосредственные вызовы SDK из event callbacks и
+изменение P4 из разных задач — отклонена: гонки/старые события и
+блокировка event-loop. Сама очередь/атомарный флаг НЕ подтверждают
+recovery без reboot и не обеспечивают мгновенную отмену I/O.
+До реальной FreeRTOS task, SDK connect adapter, проверки TLS и HIL
+FR-01 остаётся PARTIAL, production connect_used не изменяется.
+См. docs/FR01_P5_TECHNICAL_SPEC.md и FR01_P5_VERIFICATION.md.
