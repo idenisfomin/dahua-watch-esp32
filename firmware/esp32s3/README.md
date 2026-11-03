@@ -229,3 +229,18 @@ Evidence/review: ../../docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md.
 Проверки: `sh tests/host/run_telegram_m2a.sh` (моки ESP HTTP,
 ASan/UBSan, 4000 malformed cases, clang analyzer, unsafe DEBUG
 compile rejection). Подробности: docs/S3_M2A_TELEGRAM_VERIFICATION.md.
+
+## S3-M2B-1 — bounded retry over M1 pending (offline, 2026-11-03)
+
+`main/s3_alert_outbox.{c,h}` — чистая C11 single-owner модель,
+НЕ отдельная копия очереди. Уже существующие 128 M1 pending
+сохраняются до verified Telegram ACK. Backoff 1/2/4/8/16/32/60s,
+после 8 failures — EXHAUSTED (без удаления события).
+Unique ticket+M1 token и обособленный revoke/retire предотвращают
+ложный ACK при late callback. Никаких sockets, Wi-Fi/Telegram/NVS
+и интеграции в app_main, **power-loss persistence отсутствует**.
+
+Host проверки: `sh tests/host/run_alert_outbox.sh` (65 536
+independent model patterns, ASan/UBSan, Clang Analyzer).
+ТЗ: ../../docs/S3_M2B1_RAM_OUTBOX_SPEC.md.
+Отчёт: ../../docs/S3_M2B1_RAM_OUTBOX_VERIFICATION.md.

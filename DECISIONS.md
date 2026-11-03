@@ -385,3 +385,20 @@ HTTP_CLIENT пишет request-line при DEBUG. Добавлен compile-time 
 Из-за отсутствия secure provisioning, полноценного Dahua snapshot
 и live network owner код compile-only, не активирован в app_main.
 Docs: docs/S3_M2A_TELEGRAM_VERIFICATION.md.
+
+## ADR-S3-M2B1 — один M1 pending FIFO + bounded retry, без дублирующей очереди (2026-11-03)
+
+M1 уже хранит до 128 pending событий; второй независимый FIFO
+мог бы рассинхронизироваться с baseline. M2B-1 поэтому только
+single-owner контроллер над M1: one in-flight ticket, strict
+correlation, revoked != retired, post-failure exponential backoff,
+8 attempts then retained pending + explicit EXHAUSTED.
+Нельзя использовать retry после cancel до реального I/O retirement.
+Устройство UNPROVISIONED/NOT_READY отдельно от IDLE; состояния
+FAULT/STALLED/EXHAUSTED должны вести к DEGRADED, не к ONLINE.
+Не использовать модельный io_retired без real transport proof.
+RAM-only не решает FR-09, сброс теряет очередь; следующий этап —
+secure atomic persistent outbox с отдельным fault-injection oracle.
+До этого app_main, C3, устройства и настоящие сети не менялись.
+Docs: docs/S3_M2B1_RAM_OUTBOX_SPEC.md и
+S3_M2B1_RAM_OUTBOX_VERIFICATION.md.

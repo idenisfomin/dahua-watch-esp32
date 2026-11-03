@@ -203,3 +203,16 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-M2B-LIVE-INTEGRATION | BLOCKED | Secure provisioning, actual Dahua complete snapshot, durable outbox, network cancellation/FR-01, real Telegram TLS and security HIL |
 
 [Ревью и evidence](docs/S3_M2A_TELEGRAM_VERIFICATION.md).
+
+## S3-M2B-1 — очередь уведомлений, RAM-модель (2026-11-03)
+
+| ID | Статус | Критерий / фактический результат |
+| --- | --- | --- |
+| S3-M2B1-ORACLE | DONE | ТЗ+independent oracle коммит 0b2d102 до кода |
+| S3-M2B1-BOUNDED-RETRY | DONE host-only | 8 попыток, backoff 1/2/4/8/16/32/60s, EXHAUSTED retains pending; ASan/UBSan/Clang PASS |
+| S3-M2B1-STALE/REVOKE | DONE model-only | ID/token matching, io_retired=required, STALLED blocks retries, clock/overflow fail closed |
+| S3-M2B1-INDEPENDENT-MATRIX | DONE host-only | 65536 patterns (58975 ACK, 6561 retained), existing 13 regression runners PASS |
+| S3-M2B1-IDF | DONE compile-only | ESP-IDF v5.5.6 S3 .bin 204720; no app_main linkage, no HIL |
+| S3-M2B2-DURABILITY | BLOCKED / next | Authenticated provisioning, encrypted atomic persistent backend, crash/power-cut oracle, real network-owner+HIL; no plain NVS fallback |
+
+[Evidence/review](docs/S3_M2B1_RAM_OUTBOX_VERIFICATION.md).

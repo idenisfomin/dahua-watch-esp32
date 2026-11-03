@@ -719,3 +719,29 @@ provisioning, NVS encryption, durable outbox, real safe network executor
 или FR-01 no-reboot Wi-Fi HIL. C3/прошивки/Flash/секреты не затронуты.
 **M2A OFFLINE PASS / PRODUCTION BLOCKED**.
 См. docs/S3_M2A_TELEGRAM_VERIFICATION.md.
+
+## S3-M2B-1 — RAM outbox / bounded retry controller (2026-11-03)
+
+В отдельной ветке `lab/s3-m2b1-ram-outbox` сначала зафиксировано ТЗ
+и independent oracle (`0b2d102`), затем реализован offline C11
+`main/s3_alert_outbox.{c,h}` (`78b9665`). Он использует M1
+pending FIFO до 128 событий без повторного копирования, выдаёт
+уникальные ticket для отправки, защищает от неверного/stale ACK,
+revoke и late completion, ограничивает backoff 1/2/4/8/16/32/60 s,
+останавливает новые попытки после 8 failures без потери pending.
+Отдельно различаются NOT_READY, IDLE, STALLED, EXHAUSTED и FAULT.
+Отмена I/O **не** равна освобождению TCP/TLS: до явного
+`io_retired=true` повтор невозможен; настоящий executor отсутствует.
+
+Host ASan/UBSan, Clang Analyzer PASS; independent matrix 65 536 patterns
+(58 975 success, 6 561 terminal retained), S3/M1/M2A/FR01
+regressions 13 runner PASS. ESP-IDF v5.5.6 S3 build/size PASS:
+.bin 204720 bytes, M2B-1 object compiled. ELF runtime symbol
+не включён, т.к. app_main не вызывает модуль. C3/реальная S3/Flash,
+Wi-Fi/Dahua/Telegram не затронуты.
+
+НЕ реализовано: durable encrypted storage, recovery after reboot/power
+loss, authenticated provisioning, actual socket retirement,
+real read-only Dahua completeness и FR-01 no-reboot HIL.
+**M2B-1 RAM scheduler PASS; durable outbox / production BLOCKED.**
+Подробности: docs/S3_M2B1_RAM_OUTBOX_VERIFICATION.md.
