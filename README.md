@@ -87,3 +87,11 @@ cd ~/Projects/dahua-watch-esp32
 cd ~/Projects/dahua-watch-esp32
 .venv311/bin/python -m esptool --port /dev/cu.usbmodem14301 write-flash 0x0 esp32c3-backup-original-20261024.bin
 ```
+
+## План следующих этапов ESP32-S3 (2026-11-03)
+
+- [Семь этапов S3-N1...N7: цели, зависимости, критерии приёмки и запреты](docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md).
+- [Рабочий пошаговый чек-лист этапов N1–N4: provisioning, durable outbox, Wi-Fi owner, Telegram с S3](docs/S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md).
+
+Это план будущей разработки, **не утверждение**, что сетевой мониторинг
+на ESP32-S3 реализован или запущен. C3 остаётся отдельным прототипом.

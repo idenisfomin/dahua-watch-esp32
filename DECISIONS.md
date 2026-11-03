@@ -402,3 +402,22 @@ secure atomic persistent outbox с отдельным fault-injection oracle.
 До этого app_main, C3, устройства и настоящие сети не менялись.
 Docs: docs/S3_M2B1_RAM_OUTBOX_SPEC.md и
 S3_M2B1_RAM_OUTBOX_VERIFICATION.md.
+
+## ADR-S3-N1..N7 — порядок безопасной интеграции (2026-11-03; план)
+
+Выбрана дорожная карта: N1 authenticated provisioning,
+N2 durable ACK/atomic outbox, N3 no-reboot Wi-Fi и cancel-safe
+network owner, N4 Telegram smoke на **физической S3**,
+N5 Dahua read-only completeness, N6 full alert pipeline,
+N7 hardening/security/OTA release gates. N4 smoke не
+должен зависеть от настоящих Dahua аккаунтов, но требует
+готовых N1+N3; N2 обязателен для рабочих account alerts.
+
+Это последовательность предполагаемой разработки, не
+архитектурное доказательство состоявшегося HIL. Для N2
+необходимо отдельно спроектировать durable ACK + baseline
+commit, поскольку M1 сейчас изменяет RAM baseline при
+завершении transaction. Альтернативный быстрый путь с
+plaintext USB/SoftAP и токеном в прошивке отклонён.
+Автоматическое удаление Dahua исключено.
+Подробности docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md.

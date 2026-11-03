@@ -216,3 +216,19 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-M2B2-DURABILITY | BLOCKED / next | Authenticated provisioning, encrypted atomic persistent backend, crash/power-cut oracle, real network-owner+HIL; no plain NVS fallback |
 
 [Evidence/review](docs/S3_M2B1_RAM_OUTBOX_VERIFICATION.md).
+
+## План S3-N1..N7 — документация и future gates (2026-11-03)
+
+Статусы ниже **PLANNED/BLOCKED**, не DONE. Главный план:
+[семь этапов](docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md),
+[чек-лист первых четырёх](docs/S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md).
+
+| ID | Статус | Зависимость / критерий приёмки |
+| --- | --- | --- |
+| S3-N1-SECURE-PROVISIONING | PLANNED / BLOCKED | T-301/302; authenticated pairing, validated schema, защищённый store, ротация; HIL безопасности отдельно |
+| S3-N2-DURABLE-OUTBOX | PLANNED / BLOCKED | M1/M2B-1 + N1; durable staged/ACK/baseline и power-cut oracle; текущий M1 ACK меняет baseline в RAM немедленно |
+| S3-N3-WIFI-OWNER | PLANNED / BLOCKED | FR-01/P3–P6 + N1; реальный socket/TLS retirement и AP off/on recovery без reboot |
+| S3-N4-S3-TELEGRAM-HIL | PLANNED / BLOCKED | N1+N3, N2 для account alerts; тестовое сообщение *с S3*, TLS rejection и no false ACK |
+| S3-N5-DAHUA-READONLY | PLANNED / BLOCKED | N1+N3; реальная Dahua модель/firmware, read-only, доказанная полнота snapshot |
+| S3-N6-ALERT-E2E | PLANNED / BLOCKED | N2+N4+N5; owner-approved baseline, test account detection, retained pending, Telegram ACK |
+| S3-N7-RELEASE-HARDENING | PLANNED / BLOCKED | N1–N6; независимый security/HIL, signed OTA/rollback, irreversible eFuse только после согласования |

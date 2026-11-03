@@ -745,3 +745,21 @@ loss, authenticated provisioning, actual socket retirement,
 real read-only Dahua completeness и FR-01 no-reboot HIL.
 **M2B-1 RAM scheduler PASS; durable outbox / production BLOCKED.**
 Подробности: docs/S3_M2B1_RAM_OUTBOX_VERIFICATION.md.
+
+## Документация следующих семи S3 этапов (2026-11-03)
+
+В отдельной ветке `docs/s3-seven-stage-implementation-plan` составлен
+план N1..N7 по существующим PRD/SEC/T301/FR01/M1/M2A/M2B-1,
+с подробными шагами N1–N4, негативной матрицей тестов, gates
+HOST/HIL/PRODUCTION, разграничением разрешённых и запрещённых
+операций и evidence template. Документация-only, исходники,
+Flash, eFuse, UART, C3, Dahua и Telegram не затрагиваются.
+
+Отдельно отмечен blocker N2: текущий M1 ACK немедленно
+продвигает RAM baseline; перед durable storage понадобится
+проверенный commit protocol/минимальная ревизия контракта.
+Фактическая отправка с Mac доказана только снимком экрана
+владельца, отправка непосредственно с S3 не проверена.
+Ни один из этапов N1–N7 из-за этого документа не DONE.
+См. docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md и
+S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md.

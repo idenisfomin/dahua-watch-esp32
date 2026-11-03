@@ -244,3 +244,13 @@ Host проверки: `sh tests/host/run_alert_outbox.sh` (65 536
 independent model patterns, ASan/UBSan, Clang Analyzer).
 ТЗ: ../../docs/S3_M2B1_RAM_OUTBOX_SPEC.md.
 Отчёт: ../../docs/S3_M2B1_RAM_OUTBOX_VERIFICATION.md.
+
+## Roadmap N1–N7: утверждённый порядок дальнейшей разработки
+
+- [7 этапов, зависимости и приёмочные ворота](../../docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md).
+- [Чек-лист реализации первых четырёх этапов](../../docs/S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md).
+
+Первое сообщение тестового Telegram-бота подтверждено **с Mac**, а не
+с ESP32-S3. Никакой protected provisioning, durable outbox, реальный
+Wi-Fi recovery или Dahua/Telegram HIL из-за создания этих документов
+не активируется.
