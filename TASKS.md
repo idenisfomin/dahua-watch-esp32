@@ -223,6 +223,7 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 [master prompt N1–N7](docs/S3_UNIFIED_MASTER_PROMPT.md). Исходный детальный план:
 [семь этапов](docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md),
 [чек-лист первых четырёх](docs/S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md).
+[чек-лист N5–N7](docs/S3_STAGES_5_7_IMPLEMENTATION_GUIDE.md).
 
 | ID | Статус | Зависимость / критерий приёмки |
 | --- | --- | --- |

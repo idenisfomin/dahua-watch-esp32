@@ -185,6 +185,7 @@
 | Безопасность | Нет токена в UART/logs/dumps/Git | NOT RUN |
 | Rollback | Прежнее приложение и partition table восстановлены | NOT RUN |
 
+**Gate N4-HOST:** независимые тесты Telegram JSON, CA/hostname error, отмены, stale ticket, bounded memory и sdkconfig logging guard; ESP-IDF сборка без токена.
 **Gate N4-HIL:** все подтверждённые результаты и недоказанные требования разделены. Следующий этап N5 допускается только при документированных рисках и известных отказах.
 
 ## Общий шаблон отчёта по каждой задаче

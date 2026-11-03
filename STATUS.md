@@ -768,8 +768,16 @@ S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md.
 
 Ветка docs/s3-unified-master-prompt. В
 `docs/S3_UNIFIED_MASTER_PROMPT.md` объединены единый запрос агента,
-полный текст плана N1–N7 и подробные чек-листы N1–N4.
+полный текст плана N1–N7 и подробные чек-листы всех N1–N7.
 Исходные документы сохранены для истории/трассировки.
 Это **только документ**: никаких действий с firmware, Flash,
 NVS, eFuse, реальной S3, C3 или Dahua не выполнено.
 Один запрос не позволяет обходить независимые gates и отдельные разрешения.
+
+## Уточнение единого промпта — полная детализация N5–N7 (2026-11-03)
+
+В docs/S3_UNIFIED_MASTER_PROMPT.md добавлен полный детальный B3
+с N5 (Dahua read-only/complete snapshot), N6 (E2E monitoring/durable ACK)
+и N7 (hardware security/OTA/release gates). N5–N7 получают
+равноправные проверяемые подзадачи, HOST/HIL/release критерии.
+Это документационный этап: проверки реальных устройств НЕ проводились.
