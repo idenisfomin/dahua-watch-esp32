@@ -256,3 +256,16 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-AUTO-02-INSPECT-S3 | UNIT-TESTED / HIL NOT RUN | Read-only esptool chip-id/get-security-info; explicit serial port/reset gate |
 | S3-AUTO-03-DAHUA-TCP-PROBE | UNIT-TESTED / NETWORK NOT RUN | Private IPv4, single TCP connect; not Dahua RPC/API |
 | S3-AUTO-04-SECURITY-RELEASE | BLOCKED | No eFuse/Flash writes, no Dahua mutation, N1–N7 release gates remain open |
+
+## S3-N1B0 — аппаратный security-preflight (2026-11-03)
+
+| ID | Статус | Результат / следующее условие |
+| --- | --- | --- |
+| S3-N1B0-ORACLE | DONE | ТЗ и независимая матрица в docs/S3_N1B0_SECURITY_POSTURE_TECHNICAL_SPEC.md; коммит a52de76 до кода |
+| S3-N1B0-FAIL-CLOSED | DONE HOST | 7 evidence-полей, точные deny reasons, 4096 corruption tests; ASan/UBSan/Clang PASS |
+| S3-N1B0-IDF-PROBE | DONE COMPILE-ONLY | ESP-IDF runtime API и compile flags; при NVS/config off не допускает активацию; ELF runtime не связан |
+| S3-N1B0-REGRESSION | DONE HOST/BUILD | 20/20 host scripts + IDF build = 21/21; Python autopilot unit 19/19; .bin 204720 B |
+| S3-N1B1-SECURE-STORE | BLOCKED | Hardware-protected keys, encrypted NVS init/write/readback, owner identity + HIL/rollback не реализованы |
+| S3-N1-N7-PRODUCTION | BLOCKED | Вся S3 сеть, Dahua/Telegram HIL, durable outbox, OTA/fuses требуют отдельных gates |
+
+[Verification](docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md).

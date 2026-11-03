@@ -830,3 +830,28 @@ docs/S3_N2A_CHECKPOINT_TRANSACTION_VERIFICATION.md.
 ## S3 Autopilot — безопасный автоматический прогон (2026-11-03)
 
 Скрипт tools/s3_autopilot.py, спецификация docs/S3_AUTOPILOT_SPEC.md, отчёт docs/S3_AUTOPILOT_VERIFICATION.md. После двух диагностированных ошибок окружения Python 3.9/ESP-IDF 3.11 и отсутствующего /usr/local/bin в PATH исправлен build-wrapper. Реальный итоговый прогон: 19 host runners PASS, 1 ESP-IDF v5.5.6 build PASS, .bin 204720 байт; всего 20 PASS. 19 unit-тестов скрипта PASS. JSON отчёт локально в build/s3-autopilot/; HIL NOT RUN. Режимы inspect-esp и probe-dahua не запускались на реальных устройствах. Секреты, C3, Dahua accounts, Flash/eFuse/NVS не затрагивались. Все N1..N7 release gates остаются BLOCKED/NOT VERIFIED.
+
+## S3-N1B0 — fail-closed аппаратный security-preflight, host/build (2026-11-03)
+
+В ветке `lab/s3-n1b-hw-posture-gate` на базе lab/s3-safe-autopilot
+предварительно зафиксированы ТЗ и oracle (a52de76).
+Pure C11 `s3_n1b_security_gate` требует семь независимых подтверждений;
+отсутствие/неверное значение запрещает доступ. Compile-only
+ESP-IDF adapter использует esp_secure_boot_enabled() и состояние Flash
+Encryption Release из SDK v5.5.6; пока CONFIG_NVS_ENCRYPTION не включён,
+NVS=NO, а ключи/владелец/readback=UNKNOWN.
+
+ASan/UBSan/Clang, 4096 corruptions, host-config ON/OFF PASS.
+Python autopilot unit 19 PASS; full regression 20 host + IDF build = 21 PASS,
+0 FAIL, .bin 204720 B. Отчёт на Mac:
+build/s3-autopilot/report-20261103T063047Z-57518.json.
+Один промежуточный unit FAIL из-за расширения quick runner 2→3
+проверен и исправлен обновлением контракта теста (4 вызова с build);
+итоговый повтор 19 PASS.
+
+C3, S3 app_main, sdkconfig, Flash/eFuse/NVS, сеть, Dahua и Telegram
+не изменялись; N1B0 объект компилируется, но не связан с ELF runtime.
+Secure Boot/Flash/NVS реально НЕ активированы. HIL, external crypto
+owner identity, encrypted durable storage, power-cut/OTA не проверены.
+**N1B0 HOST+BUILD PASS; весь N1–N7 остаётся BLOCKED.**
+[Доказательства](docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md).

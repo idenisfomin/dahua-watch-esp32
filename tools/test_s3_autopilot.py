@@ -24,8 +24,8 @@ class AutopilotUnitTests(unittest.TestCase):
         return autopilot.build_parser().parse_args(list(args))
 
     def test_all_test_runners_exist_and_exact_allowlist(self):
-        self.assertEqual(len(autopilot.TEST_RUNNERS), 19)
-        self.assertEqual(len(set(autopilot.TEST_RUNNERS)), 19)
+        self.assertEqual(len(autopilot.TEST_RUNNERS), 20)
+        self.assertEqual(len(set(autopilot.TEST_RUNNERS)), 20)
         for relative in autopilot.TEST_RUNNERS:
             self.assertTrue((autopilot.REPO / relative).is_file(), relative)
             self.assertNotIn("..", relative)
@@ -221,7 +221,12 @@ class AutopilotUnitTests(unittest.TestCase):
              mock.patch.object(Path, "is_file", return_value=True):
             report = {"results": []}
             autopilot.run_offline(args, report)
-        self.assertEqual(len(captured), 3)
+        self.assertEqual(len(captured), 4)  # N1A + N2A + N1B0 + build
+        self.assertEqual(
+            [entry[0] for entry in captured[:-1]],
+            ["firmware/esp32s3/tests/host/run_provisioning_policy.sh",
+             "firmware/esp32s3/tests/host/run_n2_checkpoint.sh",
+             "firmware/esp32s3/tests/host/run_n1b_security_gate.sh"])
         label, argv, kwargs = captured[-1]
         self.assertEqual(label, "esp_idf_build")
         self.assertEqual(argv[:2], ["/bin/bash", "-c"])

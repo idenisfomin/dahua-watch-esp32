@@ -4,7 +4,7 @@
 
 ## Назначение
 
-Скрипт tools/s3_autopilot.py запускает 19 фиксированных host-тестов,
+Скрипт tools/s3_autopilot.py запускает 20 фиксированных host-тестов,
 сборку ESP-IDF v5.5.6 и создаёт проверяемый JSON-отчёт. Никаких
 реальных секретов, сетевых команд к Dahua, операций Flash/eFuse
 или прошивки устройства в основном режиме нет.
@@ -98,3 +98,11 @@ ESP-IDF build PASS, без аппаратных действий.
 
 Документация: docs/S3_AUTOPILOT_SPEC.md;
 отчёт исходной разработки: docs/S3_AUTOPILOT_VERIFICATION.md.
+
+
+## Обновление 2026-11-03: N1B0 runner
+В текущем `tools/s3_autopilot.py` уже **20** host-runners;
+полный запуск вместе с ESP-IDF build: 21 проверка.
+Подтверждённый результат 21/21:
+`docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md`.
+Ранние 19/20 числа выше относятся к предыдущей версии runner.

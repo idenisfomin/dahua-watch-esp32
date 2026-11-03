@@ -104,3 +104,11 @@ A15: безо всех разрешений никаких efuse/Flash writes/Da
   README/STATUS/TASKS/DECISIONS и чистое Git дерево.
 - Реальный `inspect-esp` и `probe-dahua` **не выполнять**,
   пока не подтверждены конкретные безопасные цели.
+
+
+## Amendement N1B0 — 2026-11-03
+Изначальное ТЗ фиксировало 19 host runner. После N1B0
+явный список расширен до 20 runner; quick включает N1A, N2A, N1B0
+(3 scripts) + build. Это контролируемое изменение allowlist,
+а не поиск исполняемых файлов через glob.
+См. docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md.

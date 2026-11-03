@@ -48,6 +48,7 @@ TEST_RUNNERS = (
     "firmware/esp32s3/tests/host/run_alert_outbox.sh",
     "firmware/esp32s3/tests/host/run_provisioning_policy.sh",
     "firmware/esp32s3/tests/host/run_n2_checkpoint.sh",
+    "firmware/esp32s3/tests/host/run_n1b_security_gate.sh",
     "firmware/esp32s3/tests/host/run_t104d.sh",
     "firmware/esp32s3/tests/host/run_t201c.sh",
     "firmware/esp32s3/tests/host/run_t201f.sh",
@@ -259,6 +260,7 @@ def run_offline(args: argparse.Namespace, report: Dict[str, Any]) -> None:
         selected = (
             "firmware/esp32s3/tests/host/run_provisioning_policy.sh",
             "firmware/esp32s3/tests/host/run_n2_checkpoint.sh",
+            "firmware/esp32s3/tests/host/run_n1b_security_gate.sh",
         )
     for relative in selected:
         path = REPO / relative

@@ -465,3 +465,18 @@ S3_N2A_CHECKPOINT_TRANSACTION_SPEC.md.
 ## ADR-S3-AUTOPILOT — автоматизация только проверяемо безопасных действий (2026-11-03)
 
 Создан Python 3.9 CLI runner с фиксированными host-тестами, сборкой ESP-IDF, machine-readable JSON 0600, git-preflight, lock и bounded timeouts. Поддерживает opt-in read-only inspection S3 и приватный TCP reachability probe Dahua. Не делает irreversible eFuse/Flash writes, Dahua user mutations, скрытые фоновые задания или Git push. Общее разрешение на автономную работу не заменяет идентификацию конкретной платы, проверенный backup/rollback и отдельный action gate для опасных операций. Подробности docs/S3_AUTOPILOT_SPEC.md и docs/S3_AUTOPILOT_VERIFICATION.md.
+
+## ADR-S3-N1B0 — security evidence не равна trust root (2026-11-03)
+
+Решение: перед любым подключением секретов добавить явный fail-closed
+security-preflight с семью предпосылками. Использовать SDK status только
+как частичное наблюдение, а не как достоверное подтверждение secure NVS:
+сам факт CONFIG_NVS_ENCRYPTION не доказывает работающий encrypted
+store, аппаратный источник ключа или успешный readback.
+Host synthetic ALLOW_MODEL_ONLY никогда не означает разрешение
+production network. До реальной криптографически подтверждённой
+идентичности владельца/хранилища и HIL приложение S3 остаётся
+offline диагностическим. Отклонён shortcut: plaintext NVS
+либо активация сети по одним SDK-флагам. См.
+docs/S3_N1B0_SECURITY_POSTURE_TECHNICAL_SPEC.md,
+docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md.
