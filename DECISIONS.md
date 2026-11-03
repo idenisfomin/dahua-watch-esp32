@@ -569,3 +569,16 @@ production admission или безопасный durable ACK.
 HIL и отдельной авторизации. Auto-delete не активировать.
 Подробнее: docs/S3_N2B2_AESGCM_HOST_ADR.md,
 docs/S3_N2B2_AESGCM_OFFLINE_VERIFICATION.md.
+
+## ADR-T202-H1 — HTTPS-only interactive Mac probe вместо небезопасного HTTP (2026-11-03)
+
+Реальный XVR остаётся без подтверждённого HTTPS/CA, версии firmware и
+маршрута с Mac. Чтобы не передавать пароли по HTTP в общей сети, принято
+сначала сделать только Mac diagnostic runner с обязательными
+--allow-live, локальным TTY, pinned host-to-RFC1918 private IPv4,
+CA/hostname TLS validation, без proxy/redirect/retry/HTTP fallback,
+с использованием существующего `dahua_rpc2_read_users_once`.
+Ни одного live запроса пока не проводилось. Даже SUCCESS RPC2 остаётся
+UNVERIFIED completeness; ни baseline, ни auto-delete не активировать.
+См. docs/T202_READONLY_AUTH_HOST_PREFLIGHT_SPEC.md,
+docs/T202_READONLY_AUTH_HOST_PREFLIGHT_VERIFICATION.md.

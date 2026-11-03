@@ -39,6 +39,7 @@ TEST_RUNNERS = (
     "firmware/esp32s3/tests/host/run_snapshot.sh",
     "firmware/esp32s3/tests/host/run_default_auth.sh",
     "firmware/esp32s3/tests/host/run_rpc2.sh",
+    "firmware/esp32s3/tests/host/run_t202_readonly_probe.sh",
     "firmware/esp32s3/tests/host/run_https_adapter.sh",
     "firmware/esp32s3/tests/host/run_wifi_retry.sh",
     "firmware/esp32s3/tests/host/run_wifi_link_state.sh",

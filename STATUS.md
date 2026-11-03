@@ -977,3 +977,32 @@ trusted nonrollback floor, M2B retry ledger и HIL. Полный релиз
 не выполнен; auto-delete OFF. Авторизация Dahua — следующий
 отдельный read-only этап только после безопасного доступа,
 без записи секретов. [Отчёт](docs/S3_N2B2_AESGCM_OFFLINE_VERIFICATION.md).
+
+## T-202-H1 — HTTPS-only Mac read-only RPC2 probe, OFFLINE PASS (2026-11-03)
+
+Исходный HEAD ef7e727 (clean), новая ветка
+lab/t202-readonly-auth-preflight-20261103. ТЗ/oracle до кода
+commit 1e68ef1. Native Mac утилита только для read-only HTTPS
+использует существующий C RPC2 engine, без переписывания методов.
+Bounded libcurl POST, cert chain+hostname validation, CA PEM,
+fixed RFC1918 IPv4, CURLOPT_RESOLVE, no proxy/redirect/HTTP fallback,
+5s request/3s connect; --allow-live требует local interactive TTY,
+секреты не передаются в argv/env/Git, transient buffers wiped.
+Реальная XVR HTTPS и доступность НЕ подтверждены.
+
+Первый negative runner обнаружил, что macOS inet_pton принимает
+'010.1.1.1' (неканонический IPv4): RED. Добавлен строгий
+decimal-octet parser + leading-zero reject, исходный тест сохранён;
+повторный host ASan/UBSan+Clang Analyzer 8/8 PASS.
+`sh tools/build_t202_readonly_probe.sh` PASS:
+`build/t202-readonly-probe` 90224 bytes, chmod 700, в Git игнорируется.
+19 Python autopilot unit tests PASS.
+Full `/usr/bin/python3 tools/s3_autopilot.py --mode offline --allow-dirty`:
+26/26 PASS (25 host + ESP-IDF v5.5.6 build),
+report `build/s3-autopilot/report-20261103T173042Z-19439.json`,
+diag .bin 204720 bytes, hardware_hil NOT_RUN.
+Реальные Dahua requests, Telegram, Wi-Fi, Flash, eFuse, UART и HIL
+НЕ выполнялись; app_main/C3/sdkconfig не менялись.
+T202-H1 host-only DONE; LIVE AUTH, реальная проверка firmware/API/CA,
+полнота users и безопасный Dahua маршрут всё ещё BLOCKED.
+[Подробности](docs/T202_READONLY_AUTH_HOST_PREFLIGHT_VERIFICATION.md).

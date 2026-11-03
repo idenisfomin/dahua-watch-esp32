@@ -348,3 +348,20 @@ Evidence: docs/S3_N2B1_OFFLINE_VERIFICATION.md.
 [отчёт](docs/S3_N2B2_AESGCM_OFFLINE_VERIFICATION.md).
 S3-N1..N7 в целом НЕ завершены. Реальной защищённой Flash
 и production monitoring всё ещё нет.
+
+## T-202-H1 — Mac-only HTTPS read-only auth preflight (2026-11-03)
+
+| ID | Статус | Подтверждение и блокеры |
+| --- | --- | --- |
+| T202-H1-SPEC | DONE | Документ с критериями до кода, commit 1e68ef1; только read-only HTTPS |
+| T202-H1-CLI | HOST PASS | Mac native TLS-only tool, private IPv4, cert-host, CA, local TTY + explicit --allow-live; не производит live действий без подтверждённого запуска |
+| T202-H1-NEGATIVES | HOST PASS | 8 Python test groups, ASan/UBSan/Clang; сохранён RED→GREEN тест неканонического IPv4 |
+| T202-H1-REGRESSION | PASS | Full autopilot 25 host runners + ESP-IDF build = 26/26 PASS, Python autopilot 19/19, .bin 204720 B |
+| T202-H1-LIVE-XVR | BLOCKED/NOT RUN | Не проверены XVR HTTPS/CA/firmware, реальный маршрут, тестовый read-only аккаунт; не передавать credentials через LAN HTTP |
+| T202-H1-S3-AUTH | NOT RUN | Прототип ESP32-S3 app_main по-прежнему PSRAM diagnostic; работа с Dahua не активирована |
+| T202-H1-SAFE-ROLE | BLOCKED | Реальные права чтения userManager.getUserInfoAll и полнота ответа конкретной firmware не проверены |
+
+[Отчёт](docs/T202_READONLY_AUTH_HOST_PREFLIGHT_VERIFICATION.md).
+Следующий шаг: отдельный контролируемый live read-only HTTPS тест
+после подтверждения CA/hostname/routes и безопасной учётной записи.
+В рабочие регистраторы/ESP32 не вносились изменения.
