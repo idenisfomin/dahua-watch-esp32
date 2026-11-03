@@ -781,3 +781,48 @@ NVS, eFuse, реальной S3, C3 или Dahua не выполнено.
 и N7 (hardware security/OTA/release gates). N5–N7 получают
 равноправные проверяемые подзадачи, HOST/HIL/release критерии.
 Это документационный этап: проверки реальных устройств НЕ проводились.
+
+## Выполнение единого S3 N1–N7 мастер-плана: N1A/N2A offline (2026-11-03)
+
+Ветка `lab/s3-n1-provisioning-model` создана от `c2c9279`
+(чистое дерево перед началом). N1A: ТЗ/oracle `d39c2fe`,
+реализация pure C11 `s3_provisioning_policy.c/h` `f97c1d6`.
+Валидация versioned Config **только с ссылками на секреты**,
+контроль короткого maintenance, внешнего verifier callback,
+nonce/epoch, max 3 auth attempts и ошибок secure-store mock.
+4000 malformed config fuzz, negative TTL/rollback/overflow,
+ASan/UBSan/Clang Analyzer PASS; ESP-IDF v5.5.6 build PASS.
+
+N2A: до кода ТЗ/oracle `6afc9c4`, затем `646897b`
+checkpoint transaction над M1. Approve/observe/ACK сначала
+применяются к отдельной static scratch M1, потом внешняя
+`persist` с generation; live продвигается только после
+`persist=true`. В случае неопределённого результата запись
+не повторяется вслепую: STORE_AMBIGUOUS+BLOCKED.
+Дополнен shape validator recovered pending/count/token/strings,
+выполнены host ASan/UBSan/Clang, corruption+two-event+reboot
+mock tests. Это НЕ настоящий durable outbox/NVS/power-loss HIL.
+
+ESP-IDF v5.5.6 S3 `idf.py -DIDF_TARGET=esp32s3 reconfigure build size`
+PASS: `dahua_guard_s3_lab.bin` 0x31fb0 bytes, image size 204601B;
+19 host regression runners S3/FR01 PASS, 0 FAIL, включая T104D/T201C/T201F/FR01, после финального review.
+Исходный `app_main.c` не существует: действительный файл
+`main/main.c` НЕ изменён и по-прежнему запускает только
+PSRAM diagnostics; модули N1/N2 не активируются. Рабочая C3,
+ESP32-S3, Flash/NVS/eFuse/UART, Wi-Fi, Dahua, Telegram не
+затрагивались ни одним новым live действием.
+
+Верифицировано в sdkconfig: `CONFIG_NVS_ENCRYPTION`,
+`CONFIG_SECURE_BOOT`, `CONFIG_SECURE_FLASH_ENC_ENABLED`
+не включены. N1B архитектурная рекомендация использовать
+поддерживаемый защищённый Espressif provisioning protocol
+и реальный аппаратно подтверждённый key source;
+выбор транспорта и аппаратная проверка пока BLOCKED.
+
+**Статус:** N1A HOST/BUILD PASS; N2A HOST/BUILD PASS;
+N1 whole/BLE-USB owner authentication/real NVS, N2 whole/durable
+backend, N3 no-reboot HIL, N4 S3 Telegram HIL, N5 real Dahua,
+N6 E2E, N7 production hardening — NOT IMPLEMENTED/BLOCKED.
+См. docs/S3_N1A_PROVISIONING_POLICY_VERIFICATION.md,
+docs/S3_N1B_PROVISIONING_BACKEND_DECISION.md,
+docs/S3_N2A_CHECKPOINT_TRANSACTION_VERIFICATION.md.

@@ -91,6 +91,7 @@ cd ~/Projects/dahua-watch-esp32
 ## План следующих этапов ESP32-S3 (2026-11-03)
 
 - **[Единый мастер-промпт + объединённая документация N1–N7](docs/S3_UNIFIED_MASTER_PROMPT.md)** — основной вход в дальнейшую разработку.
+- [Фактические результаты начала N1/N2 и блокеры остальных этапов](docs/S3_MASTER_EXECUTION_2026_11_03.md).
 - [Семь этапов S3-N1...N7: цели, зависимости, критерии приёмки и запреты](docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md).
 - [Рабочий пошаговый чек-лист этапов N1–N4: provisioning, durable outbox, Wi-Fi owner, Telegram с S3](docs/S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md).
 - [Рабочий пошаговый чек-лист этапов N5–N7: Dahua, мониторинг, OTA и безопасность](docs/S3_STAGES_5_7_IMPLEMENTATION_GUIDE.md).

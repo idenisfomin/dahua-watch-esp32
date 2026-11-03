@@ -256,3 +256,24 @@ independent model patterns, ASan/UBSan, Clang Analyzer).
 с ESP32-S3. Никакой protected provisioning, durable outbox, реальный
 Wi-Fi recovery или Dahua/Telegram HIL из-за создания этих документов
 не активируется.
+
+## N1A/N2A — безопасная offline-разработка (2026-11-03)
+
+- `main/s3_provisioning_policy.{c,h}`: *модель* авторизованной
+  настройки и проверка несекретной схемы, не реальная криптография.
+- `main/s3_n2_checkpoint.{c,h}`: copy-on-write M1 state + внешний
+  checkpoint receipt до RAM publish, **не** durable Flash storage.
+- Host проверка: `sh tests/host/run_provisioning_policy.sh`,
+  `sh tests/host/run_n2_checkpoint.sh` (ASan/UBSan/Clang).
+
+**Не активировано в app_main.** SDK NVS/Flash/Secure Boot
+защита не включена. Никаких секретов и новых сетевых вызовов.
+До HIL и проверки cryptography/storage/network-owner production
+monitoring запрещён.
+
+ТЗ и evidence:
+- ../../docs/S3_N1A_PROVISIONING_POLICY_SPEC.md
+- ../../docs/S3_N1A_PROVISIONING_POLICY_VERIFICATION.md
+- ../../docs/S3_N1B_PROVISIONING_BACKEND_DECISION.md
+- ../../docs/S3_N2A_CHECKPOINT_TRANSACTION_SPEC.md
+- ../../docs/S3_N2A_CHECKPOINT_TRANSACTION_VERIFICATION.md

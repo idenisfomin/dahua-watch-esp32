@@ -45,6 +45,7 @@
 | UINT64 sequence overflow | PASS fail closed |
 | ASan / UBSan / Clang analyzer | PASS |
 | ESP-IDF v5.5.6 S3 build/size | PASS |
+| Полные host regressions S3/FR01 | 19 PASS, 0 FAIL |
 | Physical reset/power cut/encrypted NVS recovery | NOT RUN |
 | Real SDK NVS atomicity / tamper / anti-rollback | NOT IMPLEMENTED |
 

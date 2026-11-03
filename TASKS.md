@@ -234,3 +234,16 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-N5-DAHUA-READONLY | PLANNED / BLOCKED | N1+N3; реальная Dahua модель/firmware, read-only, доказанная полнота snapshot |
 | S3-N6-ALERT-E2E | PLANNED / BLOCKED | N2+N4+N5; owner-approved baseline, test account detection, retained pending, Telegram ACK |
 | S3-N7-RELEASE-HARDENING | PLANNED / BLOCKED | N1–N6; независимый security/HIL, signed OTA/rollback, irreversible eFuse только после согласования |
+
+## Автономная offline-реализация мастер-плана N1/N2 (2026-11-03)
+
+| ID | Факт. статус | Доказательство / что осталось |
+| --- | --- | --- |
+| S3-N1A-POLICY-MODEL | DONE HOST+BUILD ONLY | d39c2fe oracle, f97c1d6 код; auth/TTL/schema/clock/4000 fuzz, ASan/UBSan/Clang, ESP-IDF PASS; 19 regression runners PASS |
+| S3-N1B-BACKEND-DECISION | DESIGN ONLY | docs/S3_N1B_PROVISIONING_BACKEND_DECISION.md; vendor security2 research, NVS keys/eFuse NOT TESTED |
+| S3-N1-COMPLETE | BLOCKED | Реальная авторизация владельца, CSPRNG/device identity, hardware key store, secure provisioning, HIL, rotation/revoke |
+| S3-N2A-CHECKPOINT-ORDER | DONE HOST+BUILD ONLY | 6afc9c4 oracle, 646897b code; ACK only after mock persist, incomplete/corrupt/reboot tests PASS |
+| S3-N2-DURABILITY | BLOCKED | Encrypted atomic versioned NVS codec/backend, real power cut, secure recovery; outbox M2B пока вызывает M1 ACK напрямую |
+| S3-N3..N7 | PLANNED/BLOCKED | Без hardware security/network-owner/Dahua completeness пока только offline design/test возможен; реальные испытания НЕ ЗАПУСКАЛИСЬ |
+
+[Master instructions](docs/S3_UNIFIED_MASTER_PROMPT.md).

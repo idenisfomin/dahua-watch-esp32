@@ -439,3 +439,25 @@ B2 детализирует N1–N4, B3 — N5–N7. Ни один N5–N7 не 
 согласованным к реализации на физическом устройстве лишь из-за
 наличия подробного плана. Сохраняется отдельное разрешение на
 Flash/eFuse/реальный Dahua и неизменность C3.
+
+## ADR-S3-N1A-N2A — fail-closed модели до аппаратной активации (2026-11-03)
+
+N1A: независимая C11 policy с secret references, внешним
+cryptographic verifier и secure storage callback. Bool mock
+НЕ считается authentication/Flash encryption, а MODEL ACTIVE
+не является разрешением N3 на открытие сети. Выбор supported
+Espressif provisioning security2 исследован, но BLE/USB/SoftAP
+транспорт и hardware key source ещё не подтверждены.
+
+N2A: не менять работающий M1 и не дублировать pending FIFO,
+а реализовать copy-on-write M1 checkpoint с persist-before-live
+publish. При ambiguous persist blocked until trusted recovery,
+а модельный saved-state не называется подтверждённым NVS.
+Перед durable release нужно включить N2 через M2B ACK-owner,
+добавить secure atomic journal+anti-rollback и fault/power-cut
+испытания на отдельной плате.
+
+Запрещён быстрый путь со storage в обычной NVS и токеном
+в исходниках/USB без криптографической авторизации.
+См. docs/S3_N1A_PROVISIONING_POLICY_SPEC.md и
+S3_N2A_CHECKPOINT_TRANSACTION_SPEC.md.
