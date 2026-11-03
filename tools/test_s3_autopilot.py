@@ -24,8 +24,8 @@ class AutopilotUnitTests(unittest.TestCase):
         return autopilot.build_parser().parse_args(list(args))
 
     def test_all_test_runners_exist_and_exact_allowlist(self):
-        self.assertEqual(len(autopilot.TEST_RUNNERS), 21)
-        self.assertEqual(len(set(autopilot.TEST_RUNNERS)), 21)
+        self.assertEqual(len(autopilot.TEST_RUNNERS), 22)
+        self.assertEqual(len(set(autopilot.TEST_RUNNERS)), 22)
         for relative in autopilot.TEST_RUNNERS:
             self.assertTrue((autopilot.REPO / relative).is_file(), relative)
             self.assertNotIn("..", relative)

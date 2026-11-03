@@ -105,3 +105,15 @@ cd ~/Projects/dahua-watch-esp32
 - Инструкция: tools/S3_AUTOPILOT_README.md.
 - Результаты: docs/S3_AUTOPILOT_VERIFICATION.md.
 - Режимы чтения состояния ESP32 и TCP-доступности Dahua требуют отдельной явно выбранной цели; eFuse/Flash writes и изменение Dahua отсутствуют.
+
+## S3-N2B1 offline checkpoint codec (2026-11-03)
+
+- [Техническое задание, wire-формат и oracle из 25 сценариев](docs/S3_N2B1_OFFLINE_TECHNICAL_SPEC.md)
+- [Исполнительный prompt с явными границами разрешений](docs/S3_N2B1_EXECUTION_PROMPT.md)
+- [Фактическая проверка, RED→GREEN дефект и блокеры безопасности](docs/S3_N2B1_OFFLINE_VERIFICATION.md)
+
+S3-N2B1 реализован и проверен только offline: 22 host runner PASS +
+ESP-IDF v5.5.6 build PASS = 23/23. Кодек НЕ шифрует и не
+аутентифицирует checkpoint; отсутствуют real durable Flash/NVS,
+защищённый ключ, retry recovery и power-cut HIL. Прошивка остаётся
+диагностической; устройство и Dahua не затрагивались.

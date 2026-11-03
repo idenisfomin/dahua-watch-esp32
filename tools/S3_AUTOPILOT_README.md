@@ -112,3 +112,13 @@ ESP-IDF build PASS, без аппаратных действий.
 22 checks. 19 Python unittest. Старые цифры выше являются
 историей предыдущих версий и не относятся к новому runner.
 [Новая проверка](../docs/S3_N1B1_N2B0_OFFLINE_VERIFICATION.md).
+
+## S3-N2B1 2026-11-03 — текущий verified runner count
+
+Текущая explicit allowlist: 22 host runners (включён
+firmware/esp32s3/tests/host/run_n2b1_codec.sh);
+плюс compile-only ESP-IDF build = 23 checks.
+Полный повторный offline-прогон после последнего исправления: 23/23 PASS.
+Python unittest для Autopilot: 19/19 PASS.
+Результат: docs/S3_N2B1_OFFLINE_VERIFICATION.md.
+Цифры выше в документе относятся к предыдущим версиям.

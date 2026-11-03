@@ -45,6 +45,19 @@ void s3_alert_outbox_init(s3_alert_outbox_t *ctx,
     ctx->initialized=true;
 }
 
+bool s3_alert_outbox_set_ack_callback(s3_alert_outbox_t *ctx,
+                                      s3_outbox_ack_callback_t callback,
+                                      void *opaque)
+{
+    if (!ctx || !ctx->initialized || !ctx->monitor || !callback ||
+        ctx->ack_callback || ctx->inflight || ctx->tracked_event ||
+        ctx->failures || ctx->waiting || ctx->exhausted || ctx->fault)
+        return false;
+    ctx->ack_callback = callback;
+    ctx->ack_opaque = opaque;
+    return true;
+}
+
 s3_outbox_state_t s3_alert_outbox_poll(s3_alert_outbox_t *ctx,
                                       uint64_t now_ms)
 {
@@ -146,10 +159,27 @@ bool s3_alert_outbox_complete(s3_alert_outbox_t *ctx,
 
     const bool may_ack=delivered && !ctx->revoked &&
                        state==S3_OUTBOX_IN_FLIGHT;
-    if (may_ack && !s3_account_monitor_ack(ctx->monitor,
-                                           current.token,true)) {
-        ctx->fault=true;
-        return false;
+    if (may_ack) {
+        const bool callback_ok = ctx->ack_callback
+            ? ctx->ack_callback(ctx->ack_opaque, current.token)
+            : s3_account_monitor_ack(ctx->monitor, current.token, true);
+        /* A callback returning true is not evidence that M1 consumed the
+         * claimed head. Reject success without an observable head advance.
+         * This check is structural; it does not prove persistence. */
+        s3_account_alert_t after = {0};
+        const bool pending = ctx->monitor->pending_count >
+                             ctx->monitor->pending_head;
+        if (!callback_ok || !ctx->monitor->initialized ||
+            !ctx->monitor->approved || ctx->monitor->blocked ||
+            ctx->monitor->pending_count > S3_MONITOR_MAX_PENDING ||
+            ctx->monitor->pending_head > ctx->monitor->pending_count ||
+            (!pending && ctx->monitor->pending_count != 0) ||
+            (pending &&
+             (!s3_account_monitor_peek(ctx->monitor, &after) ||
+              after.token == current.token))) {
+            ctx->fault = true;
+            return false;
+        }
     }
 
     ctx->inflight=false;

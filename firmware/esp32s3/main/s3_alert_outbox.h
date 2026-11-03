@@ -29,8 +29,14 @@ typedef struct {
     uint64_t event_token;   /* must match the borrowed M1 head */
 } s3_outbox_ticket_t;
 
+/* Inject N2A persist-before-publish ACK. The callback MUST return true
+ * only after a verified durable commit; host mocks are NOT durability. */
+typedef bool (*s3_outbox_ack_callback_t)(void *opaque, uint64_t event_token);
+
 typedef struct {
     s3_account_monitor_t *monitor; /* owned elsewhere, lifetime required */
+    s3_outbox_ack_callback_t ack_callback; /* NULL: legacy RAM-only mode */
+    void *ack_opaque;
     uint64_t next_ticket;
     uint64_t tracked_event;
     uint64_t active_ticket;
@@ -52,6 +58,13 @@ typedef struct {
  * authorized recovery from EXHAUSTED or FAULT. Do not do so in production. */
 void s3_alert_outbox_init(s3_alert_outbox_t *ctx,
                           s3_account_monitor_t *monitor);
+
+/* Install a persist-before-publish ACK callback only while idle.
+ * Once configured, callback cannot be removed or replaced. Production
+ * MUST NOT use legacy direct M1 ACK (NULL callback). */
+bool s3_alert_outbox_set_ack_callback(s3_alert_outbox_t *ctx,
+                                      s3_outbox_ack_callback_t callback,
+                                      void *opaque);
 
 /* Poll revokes an overdue operation but CANNOT retire its socket/TLS.
  * A revoked operation must still complete with io_retired=true before retry.

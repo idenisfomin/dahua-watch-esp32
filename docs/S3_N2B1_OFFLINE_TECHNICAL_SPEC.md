@@ -1,7 +1,7 @@
 # S3-N2B1 — offline canonical checkpoint codec и безопасный M2B ACK bridge
 
 Дата: 2026-11-03. База: 6249ee7, ветка lab/s3-n2b1-codec-offline.
-Статус документа: независимые требования и тестовый oracle, созданные ДО реализации.
+Первоначальный независимый oracle O01–O23 сохранён ДО реализации (коммит 423457f). Сценарии O24–O25 добавлены после начала реализации: O24 — после RED failure, до исправления; O25 — дополнительный граничный тест. Итого 25 сценариев.
 
 ## 1. Источники и предмет задачи
 PRD FR-06/FR-09; AGENTS.md; SECURITY_PRODUCTION_PLAN.md;
@@ -94,6 +94,8 @@ reset, сетевых запросов, реальных ключей или har
 | O21 | Stale ticket/no io_retired/revoked | No ACK callback and no baseline advance |
 | O22 | Existing M1/N2A/M2B/N2B0 tests | Regression PASS; main.c untouched |
 | O23 | Build ESP-IDF S3 and static analyzer | Compile PASS; no HIL claim |
+| O24 | ACK callback возвращает true без продвижения головы M1 | FAULT, no false success (RED зафиксирован до исправления) |
+| O25 | Полностью заполненные 64+64 пользователей / 128 событий | Ровно 27816 bytes, bounded encode/decode |
 
 Отдельно: corrupt bytes, даже прошедшие shape decoder, НЕ считаются
 authentic без AEAD; отсутствие MAC/Flash и retry-state является P0 release blocker.

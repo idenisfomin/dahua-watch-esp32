@@ -877,3 +877,31 @@ N3 reboot-free Wi-Fi recovery, N4 Telegram HIL, N5 Dahua full snapshot,
 N6 end-to-end, N7 hardening NOT DONE.
 [Evidence](docs/S3_N1B1_N2B0_OFFLINE_VERIFICATION.md).
 [Future HIL gates](docs/S3_N3_N4_N5_HIL_GATES_2026_11_03.md).
+
+## S3-N2B1 — offline canonical checkpoint codec + M2B→N2A ACK (2026-11-03)
+
+Отдельная lab ветка lab/s3-n2b1-codec-offline на базе 6249ee7.
+ТЗ/oracle + scoped execution prompt зафиксированы ДО кода коммитом
+423457f. Реализованы pure C11 LE codec V1 (M1 baseline/candidate/pending,
+epoch/gen, bounded 27816 bytes, zero-padding), hostile input rejection
+и host-only M2B ACK callback через N2A, без app_main integration.
+
+Обнаружен реальный RED: callback возвращал true, не изменяя голову M1;
+M2B ошибочно принимал ACK (test exit 134). Исправлена проверка
+postcondition head advancement; повторные host-тесты PASS.
+2000 model bit corruptions: 1845 reject / 155 structurally valid —
+shape НЕ integrity. Mock persistence не означает durable Flash.
+
+Новые ASan/UBSan/Clang tests PASS, legacy outbox 65536 matrix PASS,
+Python autopilot 19/19 unit PASS, final full offline autopilot
+22 host runners + ESP-IDF v5.5.6 build = 23/23 PASS.
+Итоговый отчёт:
+build/s3-autopilot/report-20261103T151151Z-2785.json.
+Diagnostic .bin = 204720 bytes, no device flashing.
+C3, main/main.c, sdkconfig, partitions, Flash/NVS/eFuse,
+UART, live Dahua/Telegram и физический ESP32 не изменялись.
+
+Отсутствуют: authenticated/encrypted power-loss backend, anti-rollback,
+durable retry/ticket ledger, защищённое provision/key-store, N3 no-reboot HIL.
+Весь N2 durable и S3-N1..N7 release остаются BLOCKED/NOT VERIFIED.
+Подробности: docs/S3_N2B1_OFFLINE_VERIFICATION.md.

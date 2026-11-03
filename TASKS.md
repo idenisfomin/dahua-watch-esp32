@@ -283,3 +283,16 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-AUTOPILOT-N1B1-N2B0 | HOST+BUILD PASS | 21 host runners + ESP-IDF build = 22/22 PASS; 19 Python unit PASS |
 
 [Detailed evidence](docs/S3_N1B1_N2B0_OFFLINE_VERIFICATION.md).
+
+## S3-N2B1 — canonical checkpoint codec и host-only ACK bridge (2026-11-03)
+
+| ID | Статус | Подтверждение / ограничение |
+| --- | --- | --- |
+| S3-N2B1-SPEC | DONE | 23 исходных сценария до кода, commit 423457f; O24–O25 добавлены по RED/coverage; scoped prompt |
+| S3-N2B1-CODEC | HOST PASS | Canonical LE V1, <=27816 B, snapshots, pending, cursor, epoch/gen; shape-only, MAC/AEAD отсутствует |
+| S3-N2B1-M2B-BRIDGE | HOST PASS | Optional ACK callback routes to N2A; fail-closed on persist ambiguity and false callback; RED→GREEN regression |
+| S3-N2B1-REGRESSIONS | HOST+BUILD PASS | 22 host runners + ESP-IDF build 23/23; 19 autopilot Python unit tests; sanitizer/analyzer PASS |
+| S3-N2B2-DURABILITY | BLOCKED | Real encrypted/authenticated two-slot store, commit marker, trusted floor, N1 hardware credentials and physical power-cut HIL |
+| S3-N3..N7 | BLOCKED/NOT RUN | No active Wi-Fi, Dahua/Telegram, production monitoring or hardware security tests |
+
+Evidence: docs/S3_N2B1_OFFLINE_VERIFICATION.md.

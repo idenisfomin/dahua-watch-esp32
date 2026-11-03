@@ -498,3 +498,24 @@ real storage, M1/M2B integration and power-cut tests are mandatory.
 N3 owner model without proven network and TLS retirement cannot be
 marked as PRD FR-01 DONE. N4/N5 HIL are gated separately.
 See docs/S3_N1B1_N2B0_OFFLINE_VERIFICATION.md.
+
+## ADR-S3-N2B1 — canonical codec и persist-before-ACK без ложной надёжности (2026-11-03)
+
+Выбран ABI-independent deterministic LE wire record для M1 checkpoint
+с пределом 27816 bytes, canonical names/groups и fail-closed decoder
+для отдельно выделенного scratch. Данные epoch/gen сверяются с
+внешними параметрами, но это не аутентификация; MAC/AEAD, NVS,
+trusted anti-rollback, protected HMAC key остаются отдельным N1/N2B2 gate.
+
+Для сохранения M2B backward compatibility добавлен опциональный
+ACK callback через N2A; legacy direct M1 ACK оставлен только для
+RAM-host сценариев, production путь через него ЗАПРЕЩЁН.
+Результат callback=true не является достаточным — обнаруженная RED
+ошибка устранена обязательной проверкой head advancement.
+Memory mock persist и build не открывают сеть и не дают N2 durable.
+
+Отказано shortcut: подмена crypto структурным validator, запись
+пока открытого кодека в обычную NVS, сброс retry budget после reboot,
+включение app_main без N1/N3/security/HIL.
+См. docs/S3_N2B1_OFFLINE_TECHNICAL_SPEC.md и
+docs/S3_N2B1_OFFLINE_VERIFICATION.md.
