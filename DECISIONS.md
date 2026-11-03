@@ -369,3 +369,19 @@ persisted outbox. Лимит 2*64 events, RAM only, единственный own
 S3 активировать нельзя до проверенного реального API. Параметр
 owner_approved сам по себе не является authentication.
 C3 и физическая ESP32-S3 не менялись. См. docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md.
+
+## ADR-S3-M2A — Telegram success != HTTP 200; fail closed (2026-11-03)
+
+Для будущего S3 выбран один HTTPS POST `sendMessage` на операцию,
+с certificate bundle+hostname, без redirect/retries, фиксированным
+`api.telegram.org`, ограниченными payload/reply, строгим JSON envelope
+`ok=true`, валидным message_id и matching numeric chat.id.
+Только эта проверка может вызвать `s3_account_monitor_ack`.
+HTTP 200 при ложном/неполном ответе сохраняет pending. Это не
+гарантия прочтения пользователем и не exactly-once после timeout.
+Token по контракту Bot API входит в URL path: локальный ESP-IDF
+HTTP_CLIENT пишет request-line при DEBUG. Добавлен compile-time fail
+для MAXIMUM_LEVEL>3 в S3 Telegram adapter (профиль 3).
+Из-за отсутствия secure provisioning, полноценного Dahua snapshot
+и live network owner код compile-only, не активирован в app_main.
+Docs: docs/S3_M2A_TELEGRAM_VERIFICATION.md.

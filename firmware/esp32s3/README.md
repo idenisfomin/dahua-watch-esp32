@@ -213,3 +213,19 @@ Host/ASan/UBSan tests: `sh tests/host/run_account_monitor.sh`
 (1024 independently enumerated scenarios, 2432 mock alerts).
 Specification: ../../docs/S3_ACCOUNT_MONITOR_STAGE1_SPEC.md.
 Evidence/review: ../../docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md.
+
+## S3-M2A — Telegram ACK/HTTPS adapter (offline, 2026-11-03)
+
+`main/s3_telegram_delivery.{c,h}` формирует bounded UTF-8 JSON
+и проверяет Bot API `ok=true`/Message/chat ID. Только verified
+ответ позволяет вызвать S3-M1 ACK; отказ оставляет pending.
+`main/s3_telegram_https.{c,h}` компилируется с pinned ESP-IDF,
+использует `esp_crt_bundle_attach`, проверку hostname и HTTP POST,
+запрещает redirects; DEBUG SDK logging запрещено compile guard,
+поскольку request path включает token.
+Сборка успешно проходит, но `app_main` не вызывает adapter.
+**Это не действующий Telegram-бот и не S3 monitoring firmware.**
+
+Проверки: `sh tests/host/run_telegram_m2a.sh` (моки ESP HTTP,
+ASan/UBSan, 4000 malformed cases, clang analyzer, unsafe DEBUG
+compile rejection). Подробности: docs/S3_M2A_TELEGRAM_VERIFICATION.md.

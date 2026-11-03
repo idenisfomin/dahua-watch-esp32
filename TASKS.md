@@ -191,3 +191,15 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-M2-PRODUCTION | BLOCKED | Real complete Dahua snapshot, authenticated approval, Telegram HTTPS+Bot API ACK, secure provisioning, durable outbox, Wi-Fi no-reboot recovery/HIL |
 
 [Review](docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md).
+
+## S3-M2A — Telegram ACK/HTTPS compile-only (2026-11-03)
+
+| ID | Статус | Критерий и доказательство |
+| --- | --- | --- |
+| S3-M2A-ORACLE | DONE | ТЗ+независимый oracle в 525ff55 до реализации |
+| S3-M2A-REPLY-CODEC | DONE, host-only | JSON UTF-8/control escaping, strict matching chat.id/message_id/ok, 4000 malformed fuzz, ASan/UBSan/Clang PASS |
+| S3-M2A-HTTPS-ADAPTER | DONE, mock+compile-only | Certificate bundle/hostname, 5s I/O+15s budget checks, no redirects/retries, fault scenarios PASS, pinned ESP-IDF build PASS |
+| S3-M2A-LOGGING-GATE | DONE, conditional compile | Explicit reject SDK LOG_MAXIMUM_LEVEL>3 because HTTP_CLIENT DEBUG logs URI with token; negative compile test PASS |
+| S3-M2B-LIVE-INTEGRATION | BLOCKED | Secure provisioning, actual Dahua complete snapshot, durable outbox, network cancellation/FR-01, real Telegram TLS and security HIL |
+
+[Ревью и evidence](docs/S3_M2A_TELEGRAM_VERIFICATION.md).

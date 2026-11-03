@@ -694,3 +694,28 @@ secure provisioning, encrypted secret storage и durable outbox. S3 app_main
 Wi-Fi/Dahua/TG в этом этапе не затрагивались. Никаких production
 обещаний/мониторинга после сборки нет. См. docs/S3_ACCOUNT_MONITOR_STAGE1_SPEC.md,
 docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md.
+
+## S3-M2A — Telegram HTTPS adapter и verified Bot API ACK, offline PASS (2026-11-03)
+
+В ветке `lab/s3-m2-telegram-ack-contract` на базе S3-M1 до кода
+зафиксированы ТЗ/oracle (525ff55), затем созданы C11 Telegram codec,
+проверка `ok=true`+message_id+matching numeric chat.id, ограниченный
+POST adapter через ESP-IDF `esp_http_client` и certificate bundle.
+Интеграция с `s3_account_monitor_ack` срабатывает лишь после успешной
+проверки; ошибки транспорта и JSON оставляют прежнее событие pending.
+Ветка commit кода 47a1cc9, последующий bound shallow JSON allocations a2c0c54.
+
+12 host regression runners (S3/FR01) PASS, M2A ASan/UBSan/Clang,
+4000 malformed fuzz, injected HTTPS failures, negative compile guard
+для SDK DEBUG/VERBOSE PASS. ESP-IDF 5.5.6 S3 `reconfigure build size`
+PASS: .bin 204720 bytes; LOG_MAXIMUM_LEVEL=3. В pinned SDK
+ESP_LOGD может печатать HTTP request-line с Bot token в URL path:
+compile guard запрещает будущую DEBUG-сборку M2A.
+
+S3 app_main по-прежнему только диагностическая PSRAM, M2A в неё
+не запускается, тест с реальным Telegram/Dahua/ESP32 не проводился.
+Нет verified full Dahua snapshot (validated_complete=0), authenticated
+provisioning, NVS encryption, durable outbox, real safe network executor
+или FR-01 no-reboot Wi-Fi HIL. C3/прошивки/Flash/секреты не затронуты.
+**M2A OFFLINE PASS / PRODUCTION BLOCKED**.
+См. docs/S3_M2A_TELEGRAM_VERIFICATION.md.
