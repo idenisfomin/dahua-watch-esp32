@@ -354,3 +354,18 @@ source correlation, transport ownership, timeouts и отдельного Wi-Fi 
 никаких автоматических изменений NVS/eFuse и auto-delete.
 [ТЗ](docs/FR01_P6_HIL_TECHNICAL_SPEC.md),
 [проверки](docs/FR01_P6_HIL_VERIFICATION.md).
+
+## ADR-S3-M1 — snapshot не обновлять до подтверждения alert delivery (2026-11-03)
+
+В новом S3 (не C3) только после отдельного доказательства полноты
+Dahua snapshot и авторизованного одобрения baseline готовить
+bounded RAM-only транзакцию событий. Принятый Telegram API ответ
+должен ACK-нуть каждое событие отдельно; отказ/неверный token
+не меняет baseline, незаконченная транзакция запрещает overwrite.
+Выбор предотвращает ложный переход baseline после failed send,
+обнаруженный в логике C3, но **не решает reboot loss** без
+persisted outbox. Лимит 2*64 events, RAM only, единственный owner.
+Текущий parser выставляет validated_complete=0 всегда, следовательно
+S3 активировать нельзя до проверенного реального API. Параметр
+owner_approved сам по себе не является authentication.
+C3 и физическая ESP32-S3 не менялись. См. docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md.

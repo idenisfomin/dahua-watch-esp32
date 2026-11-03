@@ -180,3 +180,14 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | FR01-P6-HIL-PRODUCTION | BLOCKED | Heap trend, Wi-Fi/TLS/Dahua runtime, callback lifetime, I/O retirement, loss/rejoin HIL и end-to-end мониторинг после отката НЕ проверены; FR-01 PARTIAL |
 
 [Подробности](docs/FR01_P6_HIL_VERIFICATION.md).
+
+## S3-M1 — минимальный fail-closed account alert transaction (2026-11-03)
+
+| ID | Статус | Проверка |
+| --- | --- | --- |
+| S3-M1-ORACLE | DONE | ТЗ и независимый oracle записаны коммитом 642872c до реализации |
+| S3-M1-RAM-CONTROLLER | DONE, host-only | Изменения add/remove/group/case; commit после полного ACK; invalid snapshots не продвигают baseline; 1024 matrix/2432 notifications, ASan/UBSan/Clang PASS |
+| S3-M1-S3-COMPILE | DONE, compile-only | S3 IDF v5.5.6 .bin 204720 bytes; 11 host regression runners PASS; C3 не меняли |
+| S3-M2-PRODUCTION | BLOCKED | Real complete Dahua snapshot, authenticated approval, Telegram HTTPS+Bot API ACK, secure provisioning, durable outbox, Wi-Fi no-reboot recovery/HIL |
+
+[Review](docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md).

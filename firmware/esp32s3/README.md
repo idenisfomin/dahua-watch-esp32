@@ -197,3 +197,19 @@ SDK lifetime и часть отдельных fault сценариев оста�
 затем отдельно разрешённый diagnostic HIL. SDK/app_main/C3 не изменены.
 [Отчёт](../../docs/T201F_STA_EVENT_BARRIER_PROTOTYPE.md),
 [самопроверка](../../docs/T201F_STA_EVENT_BARRIER_REVIEW.md).
+
+## S3-M1 — transactional account alert model (offline, 2026-11-03)
+
+Добавлен `main/s3_account_monitor.c/h` — чистый C11 single-owner
+контракт для будущих уведомлений: обнаруживает изменения только
+между двумя независимо подтверждёнными **полными** snapshot,
+хранит pending события до verified ACK и только тогда коммитит
+baseline. Нет SDK network I/O, секретов, flash storage, удаления
+аккаунтов или вызова из app_main. Текущий parser не может доказать
+полноту ответа (validated_complete=0); real Dahua, Wi-Fi, Telegram
+и secure provisioning **не интегрированы**.
+
+Host/ASan/UBSan tests: `sh tests/host/run_account_monitor.sh`
+(1024 independently enumerated scenarios, 2432 mock alerts).
+Specification: ../../docs/S3_ACCOUNT_MONITOR_STAGE1_SPEC.md.
+Evidence/review: ../../docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md.

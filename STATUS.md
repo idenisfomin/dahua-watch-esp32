@@ -674,3 +674,23 @@ Heap telemetry численно не сохранена; steady-state heap trend
 network proof, HIL AP cycling отсутствуют. **FR-01 PARTIAL / BLOCKED**.
 [ТЗ](docs/FR01_P6_HIL_TECHNICAL_SPEC.md),
 [фактические результаты](docs/FR01_P6_HIL_VERIFICATION.md).
+
+## S3-M1 — транзакционный account alert monitor, offline PASS (2026-11-03)
+
+Ветка `lab/s3-account-alert-transaction`. До реализации зафиксирован
+контракт/независимый oracle (`642872c`). В `firmware/esp32s3/main/`
+добавлен чистый C11 компонент `s3_account_monitor`: принятие только
+externally validated_complete=1, явное approved baseline, отслеживание
+added/removed/changed и pending alerts. При неуспешном/неверном ACK
+baseline не продвигается; pending нельзя перезаписать. Test-driven
+host/ASan/UBSan/Clang PASS, независимая матрица 1024 случаев/2432
+события; 11 имеющихся S3/FR01 runner regression PASS. Сборка
+ESP-IDF 5.5.6 S3 PASS, .bin 204720 bytes. Работающая C3 не менялась.
+
+**Блокеры:** реальный Dahua parser всегда validated_complete=0,
+внешнее owner_approved не аутентифицировано, нет Telegram HTTPS sender,
+secure provisioning, encrypted secret storage и durable outbox. S3 app_main
+остаётся только диагностикой PSRAM; firmware, Flash, USB/UART,
+Wi-Fi/Dahua/TG в этом этапе не затрагивались. Никаких production
+обещаний/мониторинга после сборки нет. См. docs/S3_ACCOUNT_MONITOR_STAGE1_SPEC.md,
+docs/S3_ACCOUNT_MONITOR_STAGE1_VERIFICATION.md.
