@@ -6,6 +6,8 @@
 #include "p4/coordinator.h"
 #include "p5/owner.h"
 #include "p5/rtos_bridge.h"
+#include "p6/lifecycle.h"
+#include "p6/task_adapter.h"
 /* Compile check only. No credentials, SDK network, storage or restart adapter. */
 void app_main(void)
 {
@@ -32,6 +34,16 @@ void app_main(void)
     (void)p5_rtos_init(&offline_bridge,0);
     (void)p5_rtos_post(&offline_bridge,P3_HINT_GOT_IP);
     (void)p5_rtos_pump(&offline_bridge,0);
+    static p6_runtime p6_model;
+    (void)p6_init(&p6_model,0);
+    (void)p6_step(&p6_model,0);
+    /* Volatile false retains the real FreeRTOS task code in this
+     * compile-only image but never starts the task in app_main. */
+    static volatile bool p6_start_guard=false;
+    static p6_task_ctx p6_task_model;
+    if (p6_start_guard) (void)p6_task_start(&p6_task_model);
+    printf("P6 compile-only: owner=%u; no task/transport executor\\n",
+           (unsigned)p6_model.initialized);
     printf("P5 compile-only owner: status=%u, no Wi-Fi/TLS executor\n",
            (unsigned)p5_status(&offline_bridge.owner));
     printf("P4 offline owner: freshness=%u drain=%u; no network adapter\n",

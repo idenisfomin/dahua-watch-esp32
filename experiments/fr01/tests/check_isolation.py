@@ -35,6 +35,11 @@ for rel, name, experimental in [
         for symbol_name in ('p5_init','p5_poll','p5_rtos_init',
                             'p5_rtos_post','p5_rtos_pump'):
             assert re.search(r'\b'+symbol_name+r'$', symbols, re.M), symbol_name
+        for unit in ('lifecycle.c', 'task_adapter.c'):
+            assert sum(Path(u['file']).name == unit and '/p6/' in u['file']
+                       for u in units)==1, 'P6 only in compile-only target'
+        for symbol_name in ('p6_init','p6_step','p6_task_start'):
+            assert re.search(r'\b'+symbol_name+r'$', symbols, re.M)
         assert len(policy_units) == 1, 'new target must compile the real policy'
         assert re.search(r'\bfr01_policy_init$', symbols, re.M)
         assert re.search(r'\bfr01_policy_step$', symbols, re.M)
@@ -46,6 +51,8 @@ for rel, name, experimental in [
         assert not any('/p4/' in u['file'] for u in units)
         assert not re.search(r'\bp5_\w+',symbols), 'P5 leaked into firmware'
         assert not any('/p5/' in u['file'] for u in units)
+        assert not re.search(r'\bp6_\w+',symbols), 'P6 leaked into firmware'
+        assert not any('/p6/' in u['file'] for u in units)
         assert not policy_units
         assert 'experiments/fr01' not in (build / 'build.ninja').read_text()
         assert not re.search(r'\bfr01_\w+', symbols)
