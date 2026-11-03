@@ -607,3 +607,21 @@ Firmware/C3, устройства, USB, Flash, NVS/eFuse и сети не зат
 Production FR-01 = PARTIAL/BLOCKED: callback-to-owner bounded
 latency, true connection proof, actual socket cancel, real SDK
 reconnect/HIL всё ещё НЕ доказаны. См. docs/FR01_P5_VERIFICATION.md.
+
+## FR-01/P6 — OFFLINE periodic task and resource lifecycle (2026-11-03)
+
+Отдельная ветка lab/fr01-p6-periodic-owner-lifecycle от 74f2f03.
+Перед кодом документированы ТЗ и независимый oracle (5a26b3b).
+Host-only P6 runtime ограничивает интервал между owner observation
+250мс, 251мс приводит к sticky fault, 8 resource slots
+связывают P5 tickets с *mock* retire, отмена не равна завершению.
+FreeRTOS task на базе xTaskCreateStatic/xTaskDelayUntil компилируется
+с реальным ESP-IDF v5.5.6, но никогда не стартовала в этом проходе.
+Статический стек 4096 байт, период 100мс — не подтверждён WCET.
+
+P6 host ASan/UBSan, independent 4500 variants/13500 checks,
+host task-create error cases, mutation RED, прежние P1-P5/Wi-Fi
+регрессии — PASS. ESP-IDF experimental .bin 198256 байт,
+build/isolation PASS; production .bin204720, diagnostic739152
+артефакты не менялись. Real I/O/TLS/ESP32/HIL NOT RUN.
+FR-01 остаётся PARTIAL. docs/FR01_P6_VERIFICATION.md.

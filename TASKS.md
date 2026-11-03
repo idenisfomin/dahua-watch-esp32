@@ -160,3 +160,11 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | FR01-P5-SPEC | DONE | ТЗ docs/FR01_P5_TECHNICAL_SPEC.md и P5 oracle, коммит ДО реализации |
 | FR01-P5-OFFLINE | PARTIAL: model/build PASS, HIL NOT RUN | Pure-C owner, xQueueCreateStatic bridge, sticky overflow, ACK timeout, retry intents, cancellation tickets; ASan/UBSan/TSan/Clang, ESP-IDF compile-only build, graph/ELF isolation; docs/FR01_P5_VERIFICATION.md |
 | FR01-P5-PRODUCTION | BLOCKED | Не реализованы FreeRTOS scheduling proof, реальный esp_wifi_connect, аутентифицированный TLS, подтверждённый TCP/TLS/RPC cleanup, HIL |
+
+## FR-01/P6 — periodic owner task compile + mock lifecycle (2026-11-03)
+
+| ID | Статус | Приёмка |
+|---|---|---|
+| FR01-P6-SPEC | DONE | ТЗ docs/FR01_P6_TECHNICAL_SPEC.md и независимый P6 oracle зафиксированы до реализации |
+| FR01-P6-OFFLINE | DONE — только host+build | 250ms observation guard; mock resource retire; host ASan/UBSan, отдельный review harness, mutation RED, task SDK compilation, ELF isolation — PASS |
+| FR01-P6-HIL | NOT RUN / BLOCKED | Периодическая задача на ESP32, фактические задержки, stack HWM, реальное TCP/TLS cleanup, Wi-Fi recovery без reboot; требуется отдельное разрешение |

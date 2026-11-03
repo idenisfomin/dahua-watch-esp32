@@ -322,3 +322,19 @@ recovery без reboot и не обеспечивают мгновенную о�
 До реальной FreeRTOS task, SDK connect adapter, проверки TLS и HIL
 FR-01 остаётся PARTIAL, production connect_used не изменяется.
 См. docs/FR01_P5_TECHNICAL_SPEC.md и FR01_P5_VERIFICATION.md.
+
+## ADR-FR01-P6 — один периодический owner и mock-retirement (2026-11-03)
+
+В экспериментальном P6 разработана одна статическая task-функция
+FreeRTOS с номинальным периодом 100мс и host fail-stop, если
+последовательные наблюдения разделяют >250мс. Это не WCET proof.
+Владелец использует P5 queue; все external CONNECT/CANCEL intents
+в task без executor запрещены. Mock I/O ресурс не освобождается
+с получением CANCEL_INTENT, а только после matching ticket и явного
+флага released в unit-тесте. Real sockets не подключены.
+
+Причина: P5 и P4 сами по себе не гарантируют периодический tick,
+линейризованный отменяемый сетевой ресурс и bounded FreeRTOS latency.
+Реальный reconnect, TLS/cancellation и hardware требуют отдельного
+доказательства. Подробнее docs/FR01_P6_TECHNICAL_SPEC.md
+и docs/FR01_P6_VERIFICATION.md.
