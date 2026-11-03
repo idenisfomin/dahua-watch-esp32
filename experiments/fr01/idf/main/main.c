@@ -4,6 +4,8 @@
 #include "p2/drain.h"
 #include "p3/freshness.h"
 #include "p4/coordinator.h"
+#include "p5/owner.h"
+#include "p5/rtos_bridge.h"
 /* Compile check only. No credentials, SDK network, storage or restart adapter. */
 void app_main(void)
 {
@@ -24,6 +26,14 @@ void app_main(void)
     p4_init(&owner, 0);
     (void)p4_begin(&owner, 0);
     (void)p4_admit(&owner, false, false, 0, NULL);
+    /* Compile-only FreeRTOS queue exercise, no Wi-Fi/RTOS task.
+     * This target remains unflashed and cannot validate network readiness. */
+    static p5_rtos offline_bridge;
+    (void)p5_rtos_init(&offline_bridge,0);
+    (void)p5_rtos_post(&offline_bridge,P3_HINT_GOT_IP);
+    (void)p5_rtos_pump(&offline_bridge,0);
+    printf("P5 compile-only owner: status=%u, no Wi-Fi/TLS executor\n",
+           (unsigned)p5_status(&offline_bridge.owner));
     printf("P4 offline owner: freshness=%u drain=%u; no network adapter\n",
            (unsigned)owner.freshness.state, (unsigned)owner.drain.state);
     printf("P3 offline compile check: state=%u; no TLS/SDK adapter\\n",
