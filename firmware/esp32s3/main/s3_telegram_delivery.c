@@ -165,6 +165,9 @@ static bool bounded_json_shape(const char *s,size_t n)
         } else if(c=='}' || c==']') {
             if(!depth) return false;
             --depth;
+        } else if(c==':') {
+            /* An object can contain many scalar properties without nesting. */
+            if(++nodes>96U) return false;
         }
     }
     return !depth && !in_string;
