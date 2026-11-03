@@ -625,3 +625,14 @@ host task-create error cases, mutation RED, прежние P1-P5/Wi-Fi
 build/isolation PASS; production .bin204720, diagnostic739152
 артефакты не менялись. Real I/O/TLS/ESP32/HIL NOT RUN.
 FR-01 остаётся PARTIAL. docs/FR01_P6_VERIFICATION.md.
+
+## FR-01/P6 — повторная офлайн-проверка и USB preflight (2026-11-03)
+
+Повторно PASS: P6 ASan/UBSan/Clang и task-create mock, 4500 variants/
+13500 checks; FR01 P1–P5 host regressions; ESP-IDF v5.5.6
+reconfigure/build/size (experimental bin 198256 bytes); compile graph/ELF
+isolation. USB Serial обнаружен исключительно пассивно; UART не открывался,
+Flash/reboot/Wi-Fi/Dahua не затрагивались. Production и diagnostic исходники
+не менялись, их текущий runtime не проверен. P6 HIL NOT RUN,
+FR-01 остаётся PARTIAL/BLOCKED. Подробнее:
+[FR-01/P6 recheck](docs/FR01_P6_RECHECK_2026-11-03.md).
