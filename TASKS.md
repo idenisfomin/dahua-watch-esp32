@@ -219,7 +219,8 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 
 ## План S3-N1..N7 — документация и future gates (2026-11-03)
 
-Статусы ниже **PLANNED/BLOCKED**, не DONE. Главный план:
+Статусы ниже **PLANNED/BLOCKED**, не DONE. Основной единый запрос и документация:
+[master prompt N1–N7](docs/S3_UNIFIED_MASTER_PROMPT.md). Исходный детальный план:
 [семь этапов](docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md),
 [чек-лист первых четырёх](docs/S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md).
 

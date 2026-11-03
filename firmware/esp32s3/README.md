@@ -247,6 +247,7 @@ independent model patterns, ASan/UBSan, Clang Analyzer).
 
 ## Roadmap N1–N7: утверждённый порядок дальнейшей разработки
 
+- **[Единый мастер-промпт S3 N1–N7 с полным планом и чек-листом](../../docs/S3_UNIFIED_MASTER_PROMPT.md)** — основной документ для продолжения.
 - [7 этапов, зависимости и приёмочные ворота](../../docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md).
 - [Чек-лист реализации первых четырёх этапов](../../docs/S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md).
 

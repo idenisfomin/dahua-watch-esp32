@@ -763,3 +763,13 @@ Flash, eFuse, UART, C3, Dahua и Telegram не затрагиваются.
 Ни один из этапов N1–N7 из-за этого документа не DONE.
 См. docs/S3_SEVEN_STAGE_EXECUTION_PLAN.md и
 S3_STAGES_1_4_IMPLEMENTATION_GUIDE.md.
+
+## Объединённый мастер-промпт S3-N1–N7 (2026-11-03)
+
+Ветка docs/s3-unified-master-prompt. В
+`docs/S3_UNIFIED_MASTER_PROMPT.md` объединены единый запрос агента,
+полный текст плана N1–N7 и подробные чек-листы N1–N4.
+Исходные документы сохранены для истории/трассировки.
+Это **только документ**: никаких действий с firmware, Flash,
+NVS, eFuse, реальной S3, C3 или Dahua не выполнено.
+Один запрос не позволяет обходить независимые gates и отдельные разрешения.
