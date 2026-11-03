@@ -90,14 +90,10 @@ def main():
     print("Dahua Guard S3 — one-time Telegram smoke test")
     print("The token will not be displayed, saved to files, Keychain or Git.")
     print("This does NOT configure or flash the ESP32-S3.")
-    username = input("Bot @username [{}]: ".format(DEFAULT_USERNAME)).strip()
-    if not username:
-        username = DEFAULT_USERNAME
-    username = username.lstrip("@")
-    if not re.fullmatch(r"[A-Za-z0-9_]{5,32}", username):
-        print("Invalid bot username.")
-        return 2
-
+    # Username is public and fixed for this one-time test. Do not require a
+    # second typed field (especially fragile via remote/mobile keyboards).
+    username = DEFAULT_USERNAME
+    print("Checking bot: @{}".format(username))
     token = getpass.getpass("Token from @BotFather (hidden input): ").strip()
     if not TOKEN_PATTERN.fullmatch(token):
         print("Token format is invalid (token not sent).")

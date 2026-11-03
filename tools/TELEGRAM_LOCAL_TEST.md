@@ -10,8 +10,9 @@ cd /Users/getapp/Projects/dahua-watch-esp32
 python3 -B tools/telegram_bot_smoke.py
 ```
 
-Сценарий запрашивает реальный username (по умолчанию
-`DahuaGuardS3Test_bot`) и токен через `getpass` без эха.
+Сценарий использует фиксированный публичный username
+`DahuaGuardS3Test_bot` (без ручного ввода) и запрашивает
+только токен через `getpass` без эха.
 Токен не передаётся ассистенту, не пишется в Git, файлы,
 Keychain, окружение или параметры команды. Python держит
 секрет временно в памяти процесса, а HTTPS запрос Bot API
