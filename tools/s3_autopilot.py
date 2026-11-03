@@ -52,6 +52,7 @@ TEST_RUNNERS = (
     "firmware/esp32s3/tests/host/run_n1b2_store_model.sh",
     "firmware/esp32s3/tests/host/run_n2b_recovery.sh",
     "firmware/esp32s3/tests/host/run_n2b1_codec.sh",
+    "firmware/esp32s3/tests/host/run_n2b2_aead_tx.sh",
     "firmware/esp32s3/tests/host/run_t104d.sh",
     "firmware/esp32s3/tests/host/run_t201c.sh",
     "firmware/esp32s3/tests/host/run_t201f.sh",

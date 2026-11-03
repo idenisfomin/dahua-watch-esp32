@@ -329,3 +329,22 @@ Evidence: docs/S3_N2B1_OFFLINE_VERIFICATION.md.
 [Доказательства и непокрытые N1/N2 oracle](docs/S3_N1B2_HOST_MODEL_VERIFICATION.md).
 Этот новый раздел дополняет вышеуказанную историческую строку
 «документация-only», а не переписывает её.
+
+## S3-N2B2 — host AES-GCM authenticated two-slot (2026-11-03)
+
+| ID | Статус | Подтверждение / остаётся |
+| --- | --- | --- |
+| S3-N2B2-AEAD-ADR | HOST DESIGN DONE | В коммите 6f44275 зафиксированы wire V2, AES-256-GCM/AAD/marker, nonce/floor P0 и независимый C01–C25 oracle |
+| S3-N2B2-HOST-AEAD | HOST PASS | Published AES-256-GCM KAT, authenticated 80-byte header, ciphertext/tag tamper, bounded N2B1 codec, ASan/UBSan/Clang |
+| S3-N2B2-HOST-TWO-SLOT | HOST PASS | Marker, slot alternating/erase+verify, readback, G==external fake floor, 12 fault variants, third-slot crash, rollback/replay/10k mutations |
+| S3-N2B2-IDF | COMPILE-ONLY PASS | Три ESP-IDF 5.5.6 объекта; ELF 0 N2B2 symbols; app_main не менялся |
+| S3-N2B2-REGRESSIONS | PASS | 24 host runners + 1 ESP-IDF build = 25/25; Python unit 19/19; binary 204720 B |
+| S3-N2B2-REAL-KEY-NONCE-FLOOR | BLOCKED/P0 | Не существует проверенного device-bound key, persistent unique nonce и независимого nonrollback floor |
+| S3-N2B2-DURABLE-HIL | NOT RUN/P0 | Реальные partition/NVS/Flash, power-cut, wear, PSRAM+TLS, independent audit, M2B retry ledger, N2A production receipt |
+| S3-DAHUA-READONLY-AUTH | NEXT / CONSENT-GATED | Начать с контрактной проверки HTTPS и тестовой учётной записи лабораторного DHI-XVR5104C-S2; HTTP в общей LAN = MITM risk |
+
+[ТЗ/ADR](docs/S3_N2B2_AESGCM_HOST_ADR.md),
+[oracle](docs/S3_N2B2_HOST_TEST_PLAN.md),
+[отчёт](docs/S3_N2B2_AESGCM_OFFLINE_VERIFICATION.md).
+S3-N1..N7 в целом НЕ завершены. Реальной защищённой Flash
+и production monitoring всё ещё нет.

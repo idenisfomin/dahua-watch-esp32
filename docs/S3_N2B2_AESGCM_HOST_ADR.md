@@ -76,6 +76,10 @@ Telegram. Durable retry budget/ticket ledger отсутствует в N2B1 и
 1. Только по отдельному single-owner host controller с проверенным
    исходным recovered checkpoint и floor G; proposed M1 не публикуется.
 2. Кандидат N2B1 owner_epoch, G+1; backup committed G в другом слоте.
+   До перезаписи alternate slot очистить и проверить отсутствие **старого
+   marker**. Старый unmarked record G-1 разрешается игнорировать при
+   recovery, пока authenticated committed G и независимый floor G совпадают.
+   Если очистка marker имеет неопределённый исход — BLOCKED.
 3. Зарезервировать nonce, seal AES-GCM checkpoint в alternate slot;
    записать PREPARED, прочитать полные байты, проверить точное
    совпадение и криптографический tag (через distinct buffers).

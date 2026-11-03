@@ -550,3 +550,22 @@ C11-модуль и fake callbacks не заменяют SDK и HIL. Ключе�
 и N2B2 envelope остаются OPEN/BLOCKED.
 Обоснование и альтернативы: docs/S3_N1B2_N2B2_KEY_FLOOR_ADR.md.
 Evidence: docs/S3_N1B2_HOST_MODEL_VERIFICATION.md.
+
+## ADR-S3-N2B2-AESGCM-HOST — криптография без выдуманного trust anchor (2026-11-03)
+
+Для host/prototype принят experimental wire V2: AES-256-GCM,
+96-bit nonce, 128-bit tag, полные 80 B AAD, record + authenticated
+marker, два слота с erase-old-marker/readback и строгим
+сравнением floor==highest committed. Ciphertext — canonical N2B1.
+Host OpenSSL выполняет опубликованный known-answer vector;
+компилируемый S3 MbedTLS использует штатные APIs v5.5.6, но
+не исполняется в app_main. Fake io/nonce/floor НИКОГДА не дают
+production admission или безопасный durable ACK.
+
+Производственные key source, nonce allocator и monotonic floor
+по-прежнему OPEN/P0. Нельзя выдавать неподтверждённый MAC/crypto
+за защиту Flash от отката и завершать production release.
+Нельзя внедрять в сеть без owner provisioning, S3 Wi-Fi no-reboot
+HIL и отдельной авторизации. Auto-delete не активировать.
+Подробнее: docs/S3_N2B2_AESGCM_HOST_ADR.md,
+docs/S3_N2B2_AESGCM_OFFLINE_VERIFICATION.md.

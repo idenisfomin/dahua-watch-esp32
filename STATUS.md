@@ -949,3 +949,31 @@ durable ACK, Wi-Fi/Dahua/Telegram. Ключевой ADR OPEN; N1B2
 full/N2B2 full и production BLOCKED. Не было Wi-Fi/Dahua/Telegram
 network action, Flash/NVS/eFuse/UART или hardware flashing.
 Подробности: docs/S3_N1B2_HOST_MODEL_VERIFICATION.md.
+
+## S3-N2B2 — AES-256-GCM + two-slot host MODEL (2026-11-03)
+
+Ветка lab/s3-n2b2-aead-host-20261103 от 2548ac4.
+Doc-first ADR + oracle: commit 6f44275.
+Добавлены bounded envelope (27912 B maximum), separate AEAD
+marker, single-owner two-slot model, fake IO with erase/readback,
+nonce+floor ports, compile-only MbedTLS adapter. app_main unchanged.
+Known-answer AES-256-GCM published BoringSSL vector, authenticated
+header/marker/ciphertext, malformed payload and 10 000 mutations:
+ASan/UBSan/Clang PASS; 12 offline fault variants + third-slot crash PASS.
+Measured x86_64 host workspace sizeof=141248 B, monitor=28736 B;
+это не ESP32 runtime memory. Python autopilot unit 19/19 PASS.
+
+Full offline autopilot 2026-11-03:
+24 host runners + ESP-IDF v5.5.6 build = 25/25 PASS,
+report build/s3-autopilot/report-20261103T165406Z-14948.json,
+firmware binary=204720 bytes. Три N2B2 objects скомпилированы,
+но xtensa-esp-elf-nm для diagnostic ELF: 0 s3_n2b2 symbols.
+No physical board/USB/UART/Flash/NVS/eFuse/network/Dahua/Telegram
+interaction. sdkconfig Secure Boot/Flash/NVS Encryption OFF.
+
+**Только offline host+build этап DONE.** N2B2 production durable
+BLOCKED: нет device-bound AEAD key, independent unique nonce,
+trusted nonrollback floor, M2B retry ledger и HIL. Полный релиз
+не выполнен; auto-delete OFF. Авторизация Dahua — следующий
+отдельный read-only этап только после безопасного доступа,
+без записи секретов. [Отчёт](docs/S3_N2B2_AESGCM_OFFLINE_VERIFICATION.md).
