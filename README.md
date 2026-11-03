@@ -117,3 +117,13 @@ ESP-IDF v5.5.6 build PASS = 23/23. Кодек НЕ шифрует и не
 аутентифицирует checkpoint; отсутствуют real durable Flash/NVS,
 защищённый ключ, retry recovery и power-cut HIL. Прошивка остаётся
 диагностической; устройство и Dahua не затрагивались.
+
+## Следующий этап S3-N1B2/N2B2 (план, 2026-11-03)
+
+- [Техническое задание: защищённый storage, AEAD, двухслотовый checkpoint](docs/S3_N1B2_N2B2_TECHNICAL_SPEC.md).
+- [Независимый тестовый oracle: 18 N1 + 32 N2 + 12 HIL сценариев](docs/S3_N1B2_N2B2_TEST_ORACLE.md).
+
+**Статус:** документация подготовлена, реализация N1B2/N2B2 не началась.
+Нет проверенных device-bound keys, доверенного monotonic floor, secure
+Flash/NVS или power-cut HIL. Предварительная реализация допускается только
+offline, без изменений C3, S3 app_main, sdkconfig и устройств.

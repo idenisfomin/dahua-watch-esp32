@@ -905,3 +905,23 @@ UART, live Dahua/Telegram и физический ESP32 не изменялис�
 durable retry/ticket ledger, защищённое provision/key-store, N3 no-reboot HIL.
 Весь N2 durable и S3-N1..N7 release остаются BLOCKED/NOT VERIFIED.
 Подробности: docs/S3_N2B1_OFFLINE_VERIFICATION.md.
+
+## S3-N1B2/N2B2 — подготовка следующего этапа (2026-11-03, DOCS ONLY)
+
+Создано ТЗ защищённого device-bound key/store, AEAD envelope для
+N2B1 checkpoint, двухслотового commit/recovery и fail-closed
+rollback policy, без ложного предположения, что NVS XTS или HMAC
+provider автоматически дают приложение AEAD и свежесть данных.
+
+Создан независимый oracle: 18 N1 host + 32 N2 host + 12 HIL сценариев
+(все это ожидаемые проверки, НЕ выполненные результаты).
+Проверены исходники N1B1/N2A/N2B0/N2B1, pinned ESP-IDF v5.5.6
+headers для NVS/HMAC и esp_random, текущие sdkconfig flags OFF,
+partition table SINGLE_APP. ТЗ в docs/S3_N1B2_N2B2_TECHNICAL_SPEC.md,
+oracle в docs/S3_N1B2_N2B2_TEST_ORACLE.md.
+
+Изменения ограничены Markdown/проектным учётом; никаких новых
+N1B2/N2B2 тестов или ESP-IDF builds в этом сеансе не запускалось,
+C3/S3 hardware, Flash/eFuse/NVS/UART, Wi-Fi, Dahua и Telegram не
+затронуты. N1B2/N2B2 IMPLEMENTATION NOT STARTED; HIL NOT RUN;
+production всё ещё BLOCKED.

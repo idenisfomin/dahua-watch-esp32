@@ -296,3 +296,20 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-N3..N7 | BLOCKED/NOT RUN | No active Wi-Fi, Dahua/Telegram, production monitoring or hardware security tests |
 
 Evidence: docs/S3_N2B1_OFFLINE_VERIFICATION.md.
+
+## S3-N1B2/N2B2 — следующий этап (документация-only, 2026-11-03)
+
+| ID | Статус | Критерий/следующее действие |
+| --- | --- | --- |
+| S3-N1B2-SPEC | DESIGN DOCUMENTED | Key/store preflight, owner binding, no plaintext fallback, hardware source of trust; [ТЗ](docs/S3_N1B2_N2B2_TECHNICAL_SPEC.md) |
+| S3-N1B2-KEY-ADR | NOT STARTED / P0 | Реальный HMAC eFuse purpose, отдельный AEAD key, lifecycle, ротация и восстановление |
+| S3-N2B2-CRYPTO-ADR | NOT STARTED / P0 | Versioned authenticated envelope, independently verified AEAD, nonce policy |
+| S3-N2B2-FLOOR-ADR | NOT STARTED / P0 | Независимый monotonic generation floor, atomics, rollback recovery |
+| S3-N1B2-N2B2-ORACLE | DESIGN DOCUMENTED | 18 N1 + 32 N2 host, 12 HIL scenarios; [oracle](docs/S3_N1B2_N2B2_TEST_ORACLE.md) |
+| S3-N1B2-N2B2-HOST | NOT RUN | Будущие mocks, ASan/UBSan/Clang, negative matrix |
+| S3-N1B2-N2B2-SDK | NOT RUN | ESP-IDF 5.5.6 compile-only, без app_main activation |
+| S3-N1B2-N2B2-HIL | BLOCKED | Отдельный стенд, владелец, разрешение, recovery/backup, Flash/eFuse/power-cut |
+| S3-N2-PRODUCTION | BLOCKED | Device credentials, authenticated storage, trusted rollback floor, durable retry ledger и HIL |
+
+Это только документация — в этом сеансе не выполнялись N1B2/N2B2 tests,
+сборка новой прошивки и какие-либо аппаратные или сетевые операции.

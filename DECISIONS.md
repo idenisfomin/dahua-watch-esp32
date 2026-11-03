@@ -519,3 +519,23 @@ Memory mock persist и build не открывают сеть и не дают N
 включение app_main без N1/N3/security/HIL.
 См. docs/S3_N2B1_OFFLINE_TECHNICAL_SPEC.md и
 docs/S3_N2B1_OFFLINE_VERIFICATION.md.
+
+## ADR-S3-N1B2-N2B2-DESIGN — отделить NVS шифрование от AEAD и rollback (2026-11-03)
+
+Зафиксированы требования для следующего этапа, но НЕ выбран окончательный
+ключевой backend. N1B1 existing-only HMAC NVS path compile-only.
+NVS XTS encryption не означает AEAD/anti-rollback. N2B1 codec
+(до 27816 bytes) должен быть полностью аутентифицирован до публикации;
+envelope связывает device/owner/epoch/gen/slot/schema/key domain.
+
+Невозможно заявить защиту от replay старой валидной Flash без
+независимого защищённого monotonic generation floor. Он остаётся
+P0 неопределённостью; тратить eFuse на каждое событие запрещено.
+AES-GCM и nonce policy требуют отдельного решения с доказательством
+уникальности после сбоев. M2B retry ledger пока не durable.
+
+Принята только этапность: key/floor ADR → host models+independent
+oracle → SDK compile-only → отдельно разрешённый аппаратный HIL.
+Документы: docs/S3_N1B2_N2B2_TECHNICAL_SPEC.md,
+docs/S3_N1B2_N2B2_TEST_ORACLE.md. Firmware, hardware и credentials
+не меняются из-за принятия этого плана.
