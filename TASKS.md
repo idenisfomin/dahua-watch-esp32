@@ -269,3 +269,17 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | S3-N1-N7-PRODUCTION | BLOCKED | Вся S3 сеть, Dahua/Telegram HIL, durable outbox, OTA/fuses требуют отдельных gates |
 
 [Verification](docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md).
+
+## S3-N1B1 + N2B0 follow-up (2026-11-03)
+
+| ID | Статус | Проверенный результат / следующий gate |
+| --- | --- | --- |
+| S3-N1B1-SDK-HMAC-PREINIT | COMPILE-ONLY | No plaintext fallback, HMAC existing-key read path, dedicated guard_sec partition; sdkconfig OFF, no runtime |
+| S3-N1B1-FULL | BLOCKED | Реальный secure NVS partition, eFuse HMAC key, owner identity, key rotation, secure readback/power-cut HIL |
+| S3-N2B0-RECOVERY-MODEL | HOST PASS | 2-slot selector, epoch/generation floor, 2000 corruption scenarios, ASan/UBSan/Clang |
+| S3-N2B-DURABLE | BLOCKED | Real AEAD payload, Flash atomics, trusted anti-rollback floor, M1/M2B wiring, power-cut HIL |
+| S3-N3 | BLOCKED | Existing wifi_sta_service lifecycle reboot-only; real no-reboot recovery and socket retirement unverified |
+| S3-N4-N5 | NOT RUN | S3 Telegram TLS HIL and Dahua full snapshot require authorized hardware + N1/N3 |
+| S3-AUTOPILOT-N1B1-N2B0 | HOST+BUILD PASS | 21 host runners + ESP-IDF build = 22/22 PASS; 19 Python unit PASS |
+
+[Detailed evidence](docs/S3_N1B1_N2B0_OFFLINE_VERIFICATION.md).

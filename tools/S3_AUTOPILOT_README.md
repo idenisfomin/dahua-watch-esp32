@@ -106,3 +106,9 @@ ESP-IDF build PASS, без аппаратных действий.
 Подтверждённый результат 21/21:
 `docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md`.
 Ранние 19/20 числа выше относятся к предыдущей версии runner.
+
+## N1B1/N2B0 2026-11-03: runner update
+Текущая allowlist полных проверок: 21 host runner; с ESP-IDF build
+22 checks. 19 Python unittest. Старые цифры выше являются
+историей предыдущих версий и не относятся к новому runner.
+[Новая проверка](../docs/S3_N1B1_N2B0_OFFLINE_VERIFICATION.md).

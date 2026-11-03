@@ -480,3 +480,21 @@ offline диагностическим. Отклонён shortcut: plaintext NVS
 либо активация сети по одним SDK-флагам. См.
 docs/S3_N1B0_SECURITY_POSTURE_TECHNICAL_SPEC.md,
 docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md.
+
+## ADR-S3-N1B1-N2B0 — only preprovisioned keys, no false durability (2026-11-03)
+
+N1B1: choose ESP-IDF HMAC-based NVS Encryption using an existing
+hardware-protected eFuse key and a separate guard_sec partition.
+Forbidden: silently generate keys, use NVS plaintext fallback or
+treat compile-time NVS_ENCRYPTION as proof of on-device secure store.
+SDK adapter remains disconnected until protected key source, partitions,
+physical provisioning and HIL are separately authorized and checked.
+
+N2B0: model recovery from two authenticated alternate slots with
+explicit PREPARED/COMMITTED state, authenticated slot verifier and
+externally trusted generation floor; reject corruption, rollback
+and ambiguous commits. This is not actual encrypted atomic Flash:
+real storage, M1/M2B integration and power-cut tests are mandatory.
+N3 owner model without proven network and TLS retirement cannot be
+marked as PRD FR-01 DONE. N4/N5 HIL are gated separately.
+See docs/S3_N1B1_N2B0_OFFLINE_VERIFICATION.md.

@@ -855,3 +855,25 @@ Secure Boot/Flash/NVS реально НЕ активированы. HIL, externa
 owner identity, encrypted durable storage, power-cut/OTA не проверены.
 **N1B0 HOST+BUILD PASS; весь N1–N7 остаётся BLOCKED.**
 [Доказательства](docs/S3_N1B0_SECURITY_POSTURE_VERIFICATION.md).
+
+## S3-N1B1/N2B0 follow-up, 2026-11-03 (OFFLINE / COMPILE-ONLY)
+
+Branch `lab/s3-n1b1-n2b-offline`. Pre-code spec/oracle in
+`docs/S3_N1B1_N2B0_OFFLINE_SPEC.md`.
+Added HMAC existing-keys-only secure NVS adapter; current Kconfig OFF so
+no secure store or key provisioning is enabled. Added two-slot checkpoint
+recovery *model* with externally supplied authenticity and trusted floor,
+2000 corruptions/negative cases PASS and Clang Analyzer PASS.
+`/usr/bin/python3` autopilot unit 19/19; full autopilot 21 host runners
++ ESP-IDF build = 22/22 PASS, S3 diagnostic .bin 204720 B.
+Report: `build/s3-autopilot/report-20261103T124459Z-87058.json`.
+N1B1/N2B object compiled but absent from runtime ELF. N2B selector
+review correction: legitimate prior committed slot allowed under latest floor;
+standalone rerun PASS.
+
+No ESP32 access/Flash/eFuse/NVS writes, USB/UART open, Wi-Fi/Dahua/Telegram
+requests or live account changes. N1 and N2 durable still blocked;
+N3 reboot-free Wi-Fi recovery, N4 Telegram HIL, N5 Dahua full snapshot,
+N6 end-to-end, N7 hardening NOT DONE.
+[Evidence](docs/S3_N1B1_N2B0_OFFLINE_VERIFICATION.md).
+[Future HIL gates](docs/S3_N3_N4_N5_HIL_GATES_2026_11_03.md).
