@@ -25,4 +25,9 @@ BaseType_t xTaskDelayUntil(TickType_t *last,TickType_t step)
     if(last) *last+=step;
     return pdPASS;
 }
+UBaseType_t uxTaskGetStackHighWaterMark(TaskHandle_t handle)
+{
+    (void)handle;
+    return 3000; /* Host stub, NOT a real FreeRTOS stack reading. */
+}
 int64_t esp_timer_get_time(void) { return 0; }
