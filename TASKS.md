@@ -313,3 +313,19 @@ Evidence: docs/S3_N2B1_OFFLINE_VERIFICATION.md.
 
 Это только документация — в этом сеансе не выполнялись N1B2/N2B2 tests,
 сборка новой прошивки и какие-либо аппаратные или сетевые операции.
+
+## S3-N1B2 offline model — частичное выполнение (2026-11-03)
+
+| ID | Статус | Подтверждение / ограничение |
+| --- | --- | --- |
+| S3-N1B2-KEY-ADR | OPEN / P0 | Выполнен анализ альтернатив hardware key/floor; решение о production root of trust НЕ принято. [ADR](docs/S3_N1B2_N2B2_KEY_FLOOR_ADR.md) |
+| S3-N1B2-HOST-PREFLIGHT | HOST MODEL PASS | C11 fail-closed guard, 10 000 malformed inputs; все доказательства только TEST_FAKE, не production |
+| S3-N1B2-HOST-LIFECYCLE | HOST MODEL PASS | 11 сценариев ошибок и partial registration; sticky BLOCKED, ASan/UBSan/Clang PASS |
+| S3-N1B2-SDK-COMPILE | PASS (compile-only) | ESP-IDF v5.5.6 build и 23 host runners: полный offline autopilot 24/24 PASS; новая модель не вызывается из app_main |
+| S3-N1B2-REAL-SECURE-STORE | BLOCKED | owner/key provenance, настоящий authenticated readback, реальные eFuse/NVS/Flash состояния и HIL |
+| S3-N2B2-AEAD/FLOOR/DURABLE | BLOCKED | Не выбран AEAD domain/nonce/independent rollback floor; N2B2 crypto/commit code НЕ реализован |
+| S3-N1B2-N2B2-HIL | NOT RUN | Отдельное разрешение на конкретную тестовую ESP32 и операции обязательно |
+
+[Доказательства и непокрытые N1/N2 oracle](docs/S3_N1B2_HOST_MODEL_VERIFICATION.md).
+Этот новый раздел дополняет вышеуказанную историческую строку
+«документация-only», а не переписывает её.

@@ -925,3 +925,27 @@ N1B2/N2B2 тестов или ESP-IDF builds в этом сеансе не за�
 C3/S3 hardware, Flash/eFuse/NVS/UART, Wi-Fi, Dahua и Telegram не
 затронуты. N1B2/N2B2 IMPLEMENTATION NOT STARTED; HIL NOT RUN;
 production всё ещё BLOCKED.
+
+## S3-N1B2 — host-only fail-closed model, 2026-11-03
+
+Исходная ветка docs/s3-n1b2-n2b2-spec, baseline e98d2cc, clean.
+В существующем ТЗ и oracle до кода: 18 N1 + 32 N2 host expectations,
+12 HIL gates. Добавлен ADR об отсутствии подтверждённого key/floor.
+C11 s3_n1b2_store_model.c/h моделирует preflight и частичный lifecycle
+с synthetic evidence; всегда возвращает максимум MODEL_ONLY и никогда
+не допускает production. main/main.c, C3 и SDK не изменялись.
+Тест test_n1b2_store_model.c: 10 000 corruptions, 11 fault variants;
+ASan/UBSan/Clang Analyzer PASS. Python autopilot units 19/19 PASS.
+Full /usr/bin/python3 tools/s3_autopilot.py --mode offline --allow-dirty:
+23 host runners + IDF v5.5.6 build = 24/24 PASS, firmware binary
+204720 bytes. Локальный отчёт:
+build/s3-autopilot/report-20261103T162626Z-10026.json.
+CONFIG_SECURE_BOOT, CONFIG_SECURE_FLASH_ENC_ENABLED,
+CONFIG_NVS_ENCRYPTION disabled; hardware_hil=NOT_RUN.
+
+Не проверены: реальные cryptographic keys, owner identity, NVS secure
+lifecycle, N2B2 authenticated payload/nonce/rollback, all HIL,
+durable ACK, Wi-Fi/Dahua/Telegram. Ключевой ADR OPEN; N1B2
+full/N2B2 full и production BLOCKED. Не было Wi-Fi/Dahua/Telegram
+network action, Flash/NVS/eFuse/UART или hardware flashing.
+Подробности: docs/S3_N1B2_HOST_MODEL_VERIFICATION.md.

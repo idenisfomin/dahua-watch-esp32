@@ -49,6 +49,7 @@ TEST_RUNNERS = (
     "firmware/esp32s3/tests/host/run_provisioning_policy.sh",
     "firmware/esp32s3/tests/host/run_n2_checkpoint.sh",
     "firmware/esp32s3/tests/host/run_n1b_security_gate.sh",
+    "firmware/esp32s3/tests/host/run_n1b2_store_model.sh",
     "firmware/esp32s3/tests/host/run_n2b_recovery.sh",
     "firmware/esp32s3/tests/host/run_n2b1_codec.sh",
     "firmware/esp32s3/tests/host/run_t104d.sh",

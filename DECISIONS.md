@@ -539,3 +539,14 @@ oracle → SDK compile-only → отдельно разрешённый аппа
 Документы: docs/S3_N1B2_N2B2_TECHNICAL_SPEC.md,
 docs/S3_N1B2_N2B2_TEST_ORACLE.md. Firmware, hardware и credentials
 не меняются из-за принятия этого плана.
+
+## ADR-S3-N1B2-HOST-ONLY — отказ от ложного secure-store admission (2026-11-03)
+
+До подтверждения device-bound key, независимого AEAD key domain,
+owner identity и anti-rollback floor разрешена только изолированная
+host-модель существующего secure-storage lifecycle. Её `MODEL_ONLY`
+не может разрешить сеть, Flash/NVS операции, Dahua или Telegram.
+C11-модуль и fake callbacks не заменяют SDK и HIL. Ключевой backend
+и N2B2 envelope остаются OPEN/BLOCKED.
+Обоснование и альтернативы: docs/S3_N1B2_N2B2_KEY_FLOOR_ADR.md.
+Evidence: docs/S3_N1B2_HOST_MODEL_VERIFICATION.md.
