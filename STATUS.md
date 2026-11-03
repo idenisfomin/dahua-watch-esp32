@@ -636,3 +636,15 @@ Flash/reboot/Wi-Fi/Dahua не затрагивались. Production и diagnost
 не менялись, их текущий runtime не проверен. P6 HIL NOT RUN,
 FR-01 остаётся PARTIAL/BLOCKED. Подробнее:
 [FR-01/P6 recheck](docs/FR01_P6_RECHECK_2026-11-03.md).
+
+## FR-01/P6 — UART read-only preflight на рабочей ESP32-S3 (2026-11-03)
+
+По явному разрешению владельца открыт порт USB-UART в режиме только чтения,
+115200 baud, DTR/RTS выставлены false до открытия; получено 4609 байт / 88 строк.
+UART сообщает project dahua_guard_s3_lab / app e352dea, совпадает с историческим
+T201H rollback. Поток содержит ROM/boot/reset сигнатуры: **возможен сброс при
+открытии UART, причинность НЕ доказана**. Повторно порт не открывали.
+Raw production logs/credentials не сохранены и не опубликованы; Flash,
+настройки, Wi-Fi, Dahua/Telegram не затрагивались. P6 runtime/scheduling/
+Wi-Fi recovery NOT RUN; factory app не содержит запущенный experimental P6.
+Порт закрыт. [Подробности](docs/FR01_P6_UART_PREFLIGHT_2026-11-03.md).
