@@ -168,3 +168,15 @@ FR-01/T-201 не завершены. [Матрица PASS/BLOCKED/NOT RUN](docs/
 | FR01-P6-SPEC | DONE | ТЗ docs/FR01_P6_TECHNICAL_SPEC.md и независимый P6 oracle зафиксированы до реализации |
 | FR01-P6-OFFLINE | DONE — только host+build | 250ms observation guard; mock resource retire; host ASan/UBSan, отдельный review harness, mutation RED, task SDK compilation, ELF isolation — PASS |
 | FR01-P6-HIL | NOT RUN / BLOCKED | Периодическая задача на ESP32, фактические задержки, stack HWM, реальное TCP/TLS cleanup, Wi-Fi recovery без reboot; требуется отдельное разрешение |
+
+## FR-01/P6-HIL — real owner-task periodic telemetry (2026-11-03)
+
+| ID | Статус | Критерий/факт |
+|---|---|---|
+| FR01-P6-HIL-SPEC | DONE | Предварительные ТЗ и oracle отдельным коммитом 319460c |
+| FR01-P6-HIL-OFFLINE | DONE | Atomic task metrics, отдельный ESP-IDF target, host ASan/UBSan/Clang, build/isolation, P1–P5 regressions PASS |
+| FR01-P6-HIL-RUNTIME | DONE — только idle HIL | Реальная FreeRTOS task, 12 samples, 121 wakes, max gap 100ms, min stack free 3332B; HIL PASS |
+| FR01-P6-HIL-ROLLBACK | DONE — Flash verified | Original factory 1MiB restore verify PASS, partition verify PASS, UART app identity PASS |
+| FR01-P6-HIL-PRODUCTION | BLOCKED | Heap trend, Wi-Fi/TLS/Dahua runtime, callback lifetime, I/O retirement, loss/rejoin HIL и end-to-end мониторинг после отката НЕ проверены; FR-01 PARTIAL |
+
+[Подробности](docs/FR01_P6_HIL_VERIFICATION.md).

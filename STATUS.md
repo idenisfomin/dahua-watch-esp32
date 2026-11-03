@@ -648,3 +648,29 @@ Raw production logs/credentials не сохранены и не опублико
 настройки, Wi-Fi, Dahua/Telegram не затрагивались. P6 runtime/scheduling/
 Wi-Fi recovery NOT RUN; factory app не содержит запущенный experimental P6.
 Порт закрыт. [Подробности](docs/FR01_P6_UART_PREFLIGHT_2026-11-03.md).
+
+## FR-01/P6 — реальная статическая FreeRTOS-задача, HIL PASS / factory restore PASS (2026-11-03)
+
+На отдельной ветке `lab/fr01-p6-hil-metrics` записаны предварительные ТЗ/oracle,
+создан isolated HIL ESP-IDF v5.5.6 target, production/diagnostic/C3 не изменены.
+Host P6 ASan/UBSan/Clang, 4500/13500 independent checks, P1–P5 regressions
+PASS; HIL .bin 197136 bytes, обычный compile-only FR01 .bin 198608 bytes,
+ELF/isolation PASS. На физической ESP32-S3 rev v0.2 предварительно подтверждены
+security state (Secure Boot/Flash Encryption disabled), live original factory
+1MiB и partition table 4KiB против защищённых локальных backup.
+
+App-only HIL `write-flash 0x10000` и verify PASS. Реальная FreeRTOS задача:
+12 serial samples, 121 wakeups к последнему sample, max gap 100ms,
+min free task stack HWM 3332 bytes (из 4096), 0 fault samples, HIL COMPLETE.
+После измерений обязательный rollback: original 1MiB factory write+verify PASS,
+partition table verify PASS, UART подтверждает `dahua_guard_s3_lab` app version
+`e352dea`; panic/WDT/brownout сигнатуры в коротком capture отсутствовали.
+Из-за esptool были аппаратные reset; UART reopen также может вызвать reset.
+
+**P6 idle scheduler HIL PASS / factory restoration PASS**, но фактический
+мониторинг Dahua/Telegram после отката и no-reboot Wi-Fi recovery NOT TESTED.
+Heap telemetry численно не сохранена; steady-state heap trend NOT VERIFIED.
+Длительное выполнение под нагрузкой, callback quiescence, real I/O retire,
+network proof, HIL AP cycling отсутствуют. **FR-01 PARTIAL / BLOCKED**.
+[ТЗ](docs/FR01_P6_HIL_TECHNICAL_SPEC.md),
+[фактические результаты](docs/FR01_P6_HIL_VERIFICATION.md).

@@ -37,3 +37,18 @@ docs/FR01_P6_VERIFICATION.md. FR-01 remains PARTIAL.
 A timed 100ms FreeRTOS delay is NOT a hard real-time guarantee, and
 a host-supplied "released=true" is NOT proof that an actual TCP/TLS/RPC
 operation terminated or freed all resources.
+
+## Separate experimental hardware HIL (2026-11-03)
+
+The original FR01 compile-only image still DOES NOT start P6 task. A new
+independent `hil/` ESP-IDF target runs a real static FreeRTOS owner on
+ESP32-S3 **without networking**, reports atomic wake intervals and the
+ESP-IDF stack high-watermark in bytes. In one controlled 12-second physical
+run, 12 samples/121 wakeups, max gap 100ms and min free stack 3332 bytes
+were recorded with no P6 fault samples. After the test, the original factory
+application was restored and independently verified against backup.
+
+This proves only the isolated idle scheduler path. It does NOT validate
+Wi-Fi reconnect without reboot, real socket cleanup or Dahua monitoring.
+See `../../../docs/FR01_P6_HIL_TECHNICAL_SPEC.md` and
+`../../../docs/FR01_P6_HIL_VERIFICATION.md`.

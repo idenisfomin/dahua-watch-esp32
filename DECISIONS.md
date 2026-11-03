@@ -338,3 +338,19 @@ FreeRTOS с номинальным периодом 100мс и host fail-stop, �
 Реальный reconnect, TLS/cancellation и hardware требуют отдельного
 доказательства. Подробнее docs/FR01_P6_TECHNICAL_SPEC.md
 и docs/FR01_P6_VERIFICATION.md.
+
+## ADR-FR01-P6-HIL — отделённый runtime microbenchmark на реальной S3 (2026-11-03)
+
+Разрешено и выполнено кратковременное app-only аппаратное испытание P6:
+новый HIL проект намеренно не содержит Wi-Fi/HTTP/TLS/Dahua/Telegram,
+в отличие от производственной прошивки. Owner task фиксирует atomic
+wake/max-gap/HWM/fault; reader не наблюдает mutable owner state без
+синхронизации. Реальный esp_timer+FreeRTOS xTaskDelayUntil показал
+max 100ms в 12-sec idle window, stack HWM 3332 свободных bytes, 0 faults.
+Оригинальный 1MiB factory восстановлен и проверен, UART app identity совпал.
+Это **не** WCET proof и **не** реализация FR-01 reconnect/real I/O cancellation.
+Решение: не переносить experimental owner в production до закрытия
+source correlation, transport ownership, timeouts и отдельного Wi-Fi HIL;
+никаких автоматических изменений NVS/eFuse и auto-delete.
+[ТЗ](docs/FR01_P6_HIL_TECHNICAL_SPEC.md),
+[проверки](docs/FR01_P6_HIL_VERIFICATION.md).
