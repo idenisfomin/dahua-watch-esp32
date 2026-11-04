@@ -27,7 +27,7 @@
 
 | ID | Сценарий | Ожидаемое |
 |---|---|---|
-| TG01 | 6 известных owner private команд | Коды действий/ответов строго типизированы |
+| TG01 | 7 известных owner private команд | Коды действий/ответов строго типизированы |
 | TG02 | неверный from.id / chat.id / group / bot | IGNORE без выдачи данных |
 | TG03 | неверная/редактированная message, unknown /armed или /delete | Нет опасного действия |
 | TG04 | повторный или старый update_id | Не обрабатывать повторно; порядок нарушен → reject |
@@ -43,3 +43,28 @@
 | TG14 | сеть ESP32/Telegram, HIL, durable cursor, owner provisioning | NOT RUN/BLOCKED |
 
 Официальный Telegram Bot API: https://core.telegram.org/bots/api — `getUpdates`, `Update`, `Message`, `setMyCommands`. `getUpdates` нельзя использовать параллельно с webhook, и повторные вызовы с повышенным offset подтверждают предыдущие обновления. Внешний транспорт не считается работающим, пока не проверен на HIL.
+
+## Дополнение к алгоритму — command-worker (до его интеграции в сеть)
+
+`s3_tg_command_worker.[ch]` — один владелец, одна порция:
+`getUpdates` парсер → проверка `from.id`, `chat.id` →
+фиксированный ответ → `s3_tg_send_once` с подтверждённым
+Bot API `sendMessage` JSON ACK → `commit(update_id)` с
+**долговременным** результатом. Только после такого commit
+разрешается следующий запрос `getUpdates(offset=committed+1)`.
+Неизвестное/чужое обновление отмечается обработанным без ответа.
+`/pause` требует `pause_cb()`, который возвращает true ТОЛЬКО
+после реального durably confirmed safety-stop; иначе нет
+ответа «остановлено» и нет продвижения cursor.
+
+Эти callbacks являются обязательствами инфраструктуры, которой ещё
+нет. Их успешные ответы в тестах — **симуляция**, а не
+доказательство durable NVS или реального pause на устройстве.
+Никакой `/resume`, `/delete`, `/arm`.
+После падения `sendMessage`/commit допускается повтор текстового
+ответа; автоматические разрушительные действия не выполняются.
+
+| TG15 | Нет durable pause callback / отказ callback | Нет ответа об успехе, cursor не движется |
+| TG16 | Неверный sendMessage chat / отказ transport | Нет commit, прежний cursor |
+| TG17 | Отказ durable commit после sendMessage ACK | cursor не движется, ответ может продублироваться |
+| TG18 | Последовательная обработка IGNORE и известных команд | Последовательные commit; без приёма неавторизованного update как команды |

@@ -184,3 +184,25 @@ DHI-XVR5104C-S2 HTTP в общей сети остаётся неприемле�
 Без подтверждённой полноты реального Dahua user-list, модели защищённых
 системных аккаунтов, API удаления, аутентифицированного durable journal,
 HIL и решения MITM риска HTTP **удаление в производстве заблокировано**.
+
+## S3-TGCM1 — команды Telegram Dahua Guard (2026-11-04)
+
+Разработаны bounded read-only команды владельца
+`/start`, `/help`, `/status`, `/users`, `/alerts`, `/mode`,
+и безопасный запрос `/pause`. Исходники:
+`firmware/esp32s3/main/s3_tg_commands.[ch]`,
+`s3_tg_updates_https.[ch]`, `s3_tg_command_worker.[ch]`.
+Никаких `/delete`, `/arm`, `/resume`, настройки учётных записей
+или включения auto-delete через Telegram пока нет.
+
+`sh firmware/esp32s3/tests/host/run_tg_commands.sh` проверяет
+разбор `getUpdates`, private owner identity, HTTPS mock транспорт,
+строгое подтверждение `sendMessage`, запрет продвижения offset
+при ошибке и safety-pause callback. Проверки только офлайн.
+Команды **ещё не доступны в настоящем Telegram-боте**:
+нет protected owner provisioning, cursor/NVS и network-owner task
+на действующей S3; `app_main` остаётся диагностическим.
+Бот-меню `setMyCommands` не регистрировалось и bot token не читался.
+
+[ТЗ и oracle](docs/S3_TGCM1_COMMANDS_SPEC.md).
+[Результаты и ограничения](docs/S3_TGCM1_COMMANDS_OFFLINE_VERIFICATION.md).

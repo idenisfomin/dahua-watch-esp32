@@ -384,3 +384,19 @@ S3-N1..N7 в целом НЕ завершены. Реальной защищён
 FR-11 P0 — продуктовая цель: автономное удаление **после**
 однократной безопасной настройки и выполненных gate, без
 подтверждения Telegram на каждое действие.
+
+## S3-TGCM1 — Telegram commands, 2026-11-04
+
+| ID | Статус | Критерии / результат |
+| --- | --- | --- |
+| TGCM1-SPEC | DONE | Документация и oracle до кода, commit cb5dfc0 |
+| TGCM1-PARSER | HOST PASS | /start /help /status /users /alerts /mode /pause, строгие owner private ID, bounded malformed/duplicate/overflow rejection |
+| TGCM1-HTTPS | HOST/COMPILE PASS | Ограниченный getUpdates, CA+hostname; 401/302/429/500/timeout/oversize fail-closed; compile guard SDK verbose |
+| TGCM1-WORKER | HOST PASS | Verified sendMessage ACK before injected durable cursor, /pause safety callback, no auto-delete enabling |
+| TGCM1-REGRESSION | OFFLINE PASS | 28/28 offline including ESP-IDF build (повторная проверка после позднего patch см. отчёт) |
+| TGCM1-OWNER-PROVISIONING | BLOCKED | Нет защищённых owner user/chat IDs, token source на S3 |
+| TGCM1-CURSOR | BLOCKED | Нет authenticated durable getUpdates cursor/boot recovery |
+| TGCM1-LIVE | NOT RUN | Нет S3 network owner task, HIL, Telegram token access, setMyCommands menu registration; app_main diagnostic |
+| TGCM1-AUTO-DELETE | OFF | Telegram без самостоятельного доступа к Dahua delete/allowlist; FR-11 отдельно заблокирован P0 |
+
+[Подробности](docs/S3_TGCM1_COMMANDS_OFFLINE_VERIFICATION.md).

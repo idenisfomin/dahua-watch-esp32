@@ -23,6 +23,7 @@ typedef struct {
     bool skip_cert_common_name_check;
     esp_err_t (*crt_bundle_attach)(void*);
 } esp_http_client_config_t;
+#define HTTP_METHOD_GET 0
 #define HTTP_METHOD_POST 1
 esp_http_client_handle_t esp_http_client_init(const esp_http_client_config_t *);
 esp_err_t esp_http_client_set_header(esp_http_client_handle_t,const char *,const char *);

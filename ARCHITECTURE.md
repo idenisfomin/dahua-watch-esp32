@@ -78,3 +78,17 @@ DISARMED (при первичной установке и после reset бе�
 - ESP32-S3 Secure Boot v2: https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/security/secure-boot-v2.html
 - ESP32-S3 NVS: https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/storage/nvs_flash.html
 - Действующий SECURITY_PRODUCTION_PLAN.md написан для C3; параметры eFuse/ROM/Flash нельзя механически переносить на S3.
+
+## TGCM1 — входящие Telegram-команды, compile-only (2026-11-04)
+
+Отдельный исходящий `getUpdates` через TLS с CA/hostname
+(`s3_tg_updates_https.c`) → ограниченный decoder с проверкой
+двух Telegram ID, private chat и update_id
+(`s3_tg_commands.c`) → однопоточный worker
+(`s3_tg_command_worker.c`) → `sendMessage` с проверенным ACK →
+authenticated durable update cursor (ещё не реализован).
+`/pause` требует отдельного durable safety-stop callback до
+ответа об успехе; пока owner-task не подключён и HIL не выполнен.
+Worker не имеет Dahua RPC, не активирует и не удаляет пользователей.
+Уведомления остаются независимым outgoing потоком; Telegram не
+подтверждает автономное удаление. `app_main` по-прежнему diagnostic.

@@ -602,3 +602,20 @@ intent/outcome не доказаны. HTTP в неразделённой LAN н�
 Telegram — уведомитель, не орган подтверждения каждого удаления.
 [ТЗ](docs/S3_AD1_AUTONOMOUS_DELETE_MODEL_SPEC.md);
 [отчёт](docs/S3_AD1_AUTONOMOUS_DELETE_HOST_VERIFICATION.md).
+
+## ADR-S3-TGCM1 — Telegram только для владельца, без удалённых опасных команд (2026-11-04)
+
+Выбраны `getUpdates` без входящего порта (не webhook) и
+fixed Telegram CA-verified HTTPS transport. Owner-bound commands
+выполняются только по `from.id + chat.id + chat.type=private`.
+Нет привязки owner ID по первому сообщению, username недостаточно.
+`/pause` — запрос на durable остановку, не команда запуска;
+`/arm`, `/resume`, `/delete`, `/allow` запрещены до
+защищённого provisioning, Dahua API/HIL и релизных security gates.
+
+`getUpdates(offset=N+1)` подтверждает N: нужно persist-after-effect
+и verified Telegram sendMessage ACK до продвижения offset.
+Host fake callbacks не дают production доказательства. Командная
+обработка не подключена к диагностическому `app_main`.
+[ТЗ](docs/S3_TGCM1_COMMANDS_SPEC.md);
+[отчёт](docs/S3_TGCM1_COMMANDS_OFFLINE_VERIFICATION.md).

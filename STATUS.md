@@ -1047,3 +1047,51 @@ TLS 1.2 на 192.168.0.202:443 и CA chain ранее прошли;
 HTTP, но это не означает отсутствие HTTPS в Dahua. HTTP без VLAN/ACL
 оставляет критический риск MITM. В этом этапе новые сетевые
 измерения не выполнялись: источник — присланный владельцем вывод.
+
+## S3-TGCM1 — Telegram inbound commands, HOST/COMPILE PASS (2026-11-04)
+
+Проверено в реально доступном Mac repo: начальное git clean, HEAD
+92757bc, новая ветка lab/s3-telegram-commands-20261104.
+Doc-first ТЗ/oracle commit cb5dfc0. Не менялись исходная
+PSRAM diagnostic app_main, HTTP/Dahua read-only клиенты и секреты.
+
+Реализовано compile-only: `s3_tg_commands.[ch]` strict getUpdates
+decoder, owner from.id+private chat.id+not-bot, exact allowed
+/start /help /status /users /alerts /mode /pause, остальных
+опасных команд нет; `s3_tg_updates_https.[ch]` TLS 1.2+
+CA bundle+hostname, bounded GET, no redirects/HTTP fallback,
+SDK DEBUG/VERBOSE build-block; `s3_tg_command_worker.[ch]`
+verified sendMessage ACK + injected authenticated durable cursor,
+durable safety-pause callback only. Никто не вызывает эти модули
+из app_main. Нет setMyCommands на настоящем боте.
+
+Host run:
+`sh firmware/esp32s3/tests/host/run_tg_commands.sh` PASS:
+parser+mock HTTPS+worker, ASan/UBSan, Clang Analyzer, compiled
+negative SDK DEBUG guard. Написаны тесты чужих Telegram ID,
+групп, изменённых сообщений, malformed JSON, duplicate keys,
+overflow, replay, stale update ID, неверного reply ACK,
+ошибок сети/тайм-аутов, failures of durable callbacks.
+
+Обнаружено: cJSON допускает неэкранированный control byte внутри
+строки в JSON; добавлен pre-parse raw validation и тест reject.
+В fake HTTPS тесте уточнена разница между неполученным response
+буфером и полученным частичным response, который обязателен к wipe.
+Тесты по сути требований сохранены.
+
+`/usr/bin/python3 -m unittest discover -s tools -p test_s3_autopilot.py`:
+19/19 PASS.
+Финальный `/usr/bin/python3 tools/s3_autopilot.py --mode offline --allow-dirty`:
+28/28 PASS (27 host runners + IDF v5.5.6 build);
+report `build/s3-autopilot/report-20261104T150813Z-52053.json`,
+S3 diagnostic firmware 204720 B, HIL NOT_RUN.
+Compile-only new objects created, не активированы в ELF app_main.
+
+Telegram token, реальный Telegram API, ESP32-S3 Wi-Fi/HIL, Dahua,
+Flash/NVS/eFuse, реальная автоудаление НЕ ВЫПОЛНЯЛИСЬ.
+Нет owner provisioning, network owner task, protected durable
+cursor+pause; /pause только model request, реальный bot не
+реагирует. Любое включение auto-delete остаётся отдельно
+BLOCKED по P0 на Dahua API/completeness/HTTP MITM.
+Документация: docs/S3_TGCM1_COMMANDS_SPEC.md,
+docs/S3_TGCM1_COMMANDS_OFFLINE_VERIFICATION.md.

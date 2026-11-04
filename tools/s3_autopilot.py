@@ -47,6 +47,7 @@ TEST_RUNNERS = (
     "firmware/esp32s3/tests/host/run_account_monitor.sh",
     "firmware/esp32s3/tests/host/run_autodelete_model.sh",
     "firmware/esp32s3/tests/host/run_telegram_m2a.sh",
+    "firmware/esp32s3/tests/host/run_tg_commands.sh",
     "firmware/esp32s3/tests/host/run_alert_outbox.sh",
     "firmware/esp32s3/tests/host/run_provisioning_policy.sh",
     "firmware/esp32s3/tests/host/run_n2_checkpoint.sh",
