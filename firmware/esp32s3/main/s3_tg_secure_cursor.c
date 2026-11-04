@@ -138,3 +138,48 @@ esp_err_t s3_tg_secure_cursor_commit(const s3_tg_cursor_binding_t *binding,
     if (rc!=ESP_OK) return rc;
     return persisted.update_id==update_id ? ESP_OK : ESP_ERR_INVALID_STATE;
 }
+
+/* Initial cursor is created ONCE by an independently authorized owner
+ * provisioning controller. This storage primitive does not authenticate
+ * that controller and is never called from the diagnostic app_main.
+ * A preexisting, even corrupt, record cannot be automatically overwritten.
+ */
+esp_err_t s3_tg_secure_cursor_seed_once(
+    const s3_tg_cursor_binding_t *binding,uint64_t initial_cursor)
+{
+    if (!valid_binding(binding) || initial_cursor==0U ||
+        initial_cursor>TG2_CURSOR_MAX_ID) return ESP_ERR_INVALID_ARG;
+
+    esp_err_t rc=s3_tg_secure_cursor_preflight();
+    if (rc!=ESP_OK) return rc;
+
+    nvs_handle_t handle=0;
+    rc=nvs_open_from_partition(TG2_CURSOR_PART,TG2_CURSOR_NAMESPACE,
+                               NVS_READWRITE,&handle);
+    if (rc!=ESP_OK) return rc;
+
+    cursor_record_t existing={0};
+    size_t bytes=sizeof(existing);
+    rc=nvs_get_blob(handle,TG2_CURSOR_KEY,&existing,&bytes);
+    if (rc==ESP_ERR_NVS_NOT_FOUND) {
+        cursor_record_t fresh={
+            .magic=TG2_CURSOR_MAGIC,
+            .schema=TG2_CURSOR_SCHEMA,
+            .provisioning_generation=binding->provisioning_generation,
+            .owner_user_id=(uint64_t)binding->owner_user_id,
+            .owner_private_chat_id=(uint64_t)binding->owner_private_chat_id,
+            .update_id=initial_cursor
+        };
+        rc=nvs_set_blob(handle,TG2_CURSOR_KEY,&fresh,sizeof(fresh));
+        if(rc==ESP_OK) rc=nvs_commit(handle);
+    } else if(rc==ESP_OK) {
+        rc=ESP_ERR_INVALID_STATE;
+    }
+    nvs_close(handle);
+    if(rc!=ESP_OK) return rc;
+
+    uint64_t readback=0U;
+    rc=s3_tg_secure_cursor_read(binding,&readback);
+    if (rc!=ESP_OK) return rc;
+    return readback==initial_cursor ? ESP_OK : ESP_ERR_INVALID_STATE;
+}

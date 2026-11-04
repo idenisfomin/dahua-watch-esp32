@@ -232,3 +232,20 @@ Secure Boot, Flash Encryption, NVS Encryption **отключены**,
 
 [ТЗ](docs/S3_TGCM2_OWNER_CURSOR_SPEC.md);
 [результаты](docs/S3_TGCM2_OWNER_CURSOR_OFFLINE_VERIFICATION.md).
+
+## S3-TGCM3 — protected Telegram provisioning preflight (2026-11-04)
+
+`s3_tg_bootstrap_model.[ch]` — тестовая one-shot транзакция:
+owner+physical proof **только через внешний verifier**, credential
+write/readback → initial cursor seed/readback. При ошибке sticky FAULT,
+staging token очищается; `s3_tg_boot_production_admitted()` всегда
+false. `s3_tg_secure_owner_store.[ch]` использует только уже защищённую
+`guard_sec/tg_owner` NVS, отдельный `s3_tg_secure_cursor_seed_once`
+не перезаписывает существующий cursor. При текущей sdkconfig всё
+**заблокировано**, никаких секретов не provisioned.
+
+Аппаратный preflight: только USB device file metadata, без serial
+open/reset. Для HIL понадобится отдельное разрешение на конкретные
+device-affecting операции и отдельная запасная S3.
+[ТЗ](docs/S3_TGCM3_PROVISIONING_PRECHECK_SPEC.md),
+[результаты](docs/S3_TGCM3_PROVISIONING_PRECHECK_VERIFICATION.md).

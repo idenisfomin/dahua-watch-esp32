@@ -1,6 +1,7 @@
 #pragma once
 #include <stddef.h>
 #include "esp_err.h"
+#define ESP_ERR_NVS_NOT_FOUND 0x1102
 typedef unsigned nvs_handle_t;
 typedef enum {NVS_READONLY=0,NVS_READWRITE=1} nvs_open_mode_t;
 esp_err_t nvs_open_from_partition(const char *part,const char *ns,

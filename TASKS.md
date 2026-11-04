@@ -418,3 +418,20 @@ FR-11 P0 — продуктовая цель: автономное удален�
 
 [ТЗ](docs/S3_TGCM2_OWNER_CURSOR_SPEC.md),
 [отчёт](docs/S3_TGCM2_OWNER_CURSOR_OFFLINE_VERIFICATION.md).
+
+## S3-TGCM3 — protected Telegram owner bootstrap + HIL preflight (2026-11-04)
+
+| ID | Статус | Подтверждение |
+| --- | --- | --- |
+| TGCM3-SPEC | DONE | docs-first `f0e1ee4`, правила/оракул до кода |
+| TGCM3-MODEL | HOST PASS | One-shot credentials/cursor; fail-closed, secret wiped, production false |
+| TGCM3-NVS | HOST/COMPILE PASS | guard_sec only; once owner write+cursor seed, owner gen binding, no overwrite, Kconfig OFF fails without I/O |
+| TGCM3-NO-RESET-USB | PASS presence only | /dev/cu.usbmodem5B900321291 виден; порт не открывался |
+| TGCM3-BACKUP | EXISTS | 16 MiB, owner 600; hash verified, hardware rollback NOT TESTED |
+| TGCM3-REGRESSION | HOST/BUILD PASS | 19 Python tests, TGCM3 ASan/UBSan/Clang, итоговый offline autopilot 30/30 PASS, HIL NOT RUN |
+| TGCM3-LIVE-HIL | NOT RUN | Программирование, reset, secure eFuse/NVS/Flash, power-cut и Telegram сеть не выполнялись |
+| TGCM3-OWNER-PROOF | BLOCKED | Нет независимой crypto owner authorization и physical gate |
+| TGCM3-CURSOR-ORIGIN | BLOCKED | Нужен authenticated initial Telegram cursor, не брать из недоверенного update |
+| TGCM3-PRODUCTION | BLOCKED | Single-app и security flags OFF, нет recovery/HIL; app_main diagnostic |
+
+[Отчёт](docs/S3_TGCM3_PROVISIONING_PRECHECK_VERIFICATION.md).

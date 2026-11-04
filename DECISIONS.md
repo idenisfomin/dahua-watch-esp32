@@ -646,3 +646,25 @@ Bot menu `setMyCommands` готово compile-only для private owner chat,
 security/provisioning + HIL без опасных изменений.
 [ТЗ](docs/S3_TGCM2_OWNER_CURSOR_SPEC.md);
 [проверки](docs/S3_TGCM2_OWNER_CURSOR_OFFLINE_VERIFICATION.md).
+
+## ADR-S3-TGCM3 — staged Telegram owner bootstrap без запуска Flash/eFuse (2026-11-04)
+
+Прежний TGCM2 требовал уже проверенную защищённую NVS-запись
+owner-bound Telegram cursor, но не создавал её безопасным способом.
+Выбрана one-shot модель: **подтверждённые извне** owner-auth/physical
+maintenance → encrypted credentials write/readback →
+однократная запись initial cursor/readback. Любая ошибка, mismatch
+или missing protected credentials → fail-closed и erase staging.
+Existing owner/cursor не перезаписываются через bootstrap.
+Две NVS записи не образуют atomic transaction: при сбое
+необходима отдельно авторизованная recovery path.
+
+Host flags не равны криптографическому proof, NVS success не равен
+независимому trusted anti-rollback; production admission=false.
+Реальный S3 app_main, partition layout, firmware, keys, NVS/eFuse,
+Dahua, Telegram не изменены. USB осмотрен только по метаданным.
+Включение security функций на реальном образце и прошивка требуют
+отдельного разрешения, предварительного rollback plan и HIL.
+
+[ТЗ](docs/S3_TGCM3_PROVISIONING_PRECHECK_SPEC.md),
+[отчёт](docs/S3_TGCM3_PROVISIONING_PRECHECK_VERIFICATION.md).

@@ -1140,3 +1140,48 @@ cursor, verified no-reboot network owner и durable pause/HIL.
 Отдельно пройденные host mocks НЕ доказывают криптографическую
 защиту/Flash durability/полный production commit.
 [Отчёт](docs/S3_TGCM2_OWNER_CURSOR_OFFLINE_VERIFICATION.md).
+
+## S3-TGCM3 — Protected provisioning & read-only hardware inventory (2026-11-04)
+
+Ветка `lab/s3-tgcm3-provisioning-preflight-20261104`, base 7d5f847.
+ТЗ до кода в doc-first commit `f0e1ee4`.
+
+Созданы `s3_tg_bootstrap_model.[ch]` (owner/physical proof
+**только mock assumption**, one-shot staged credentials + cursor,
+strict token/owner/gen/cursor, two readback, zeroize secret, sticky
+fault и unconditional false production gate), плюс
+`s3_tg_secure_owner_store.[ch]` (versioned encrypted NVS guard_sec,
+credential token/owner-bound gen, write once, commit/reopen/readback,
+no overwrite, no default NVS fallback).
+`s3_tg_secure_cursor_seed_once` создан только как compile-only
+одноразовая начальная запись (existing cursor never overwritten).
+SDK v5.5.6, CMake и офлайн автопилот обновлены.
+
+Mac offline tests:
+`sh firmware/esp32s3/tests/host/run_tg_bootstrap.sh` PASS
+P01–P10 (ASan/UBSan + Clang Analyzer, Kconfig ON/OFF mocks,
+corrupt, partial/ambiguous commit, duplicate stage, zeroize).
+`/usr/bin/python3 -m unittest discover -s tools -p test_s3_autopilot.py`
+19/19 PASS. Два предварительных full autopilot: 30/30 PASS,
+JSON `build/s3-autopilot/report-20261104T181941Z-71350.json`
+и `build/s3-autopilot/report-20261104T182140Z-72915.json`.
+После независимого review исправлено поведение duplicate stage /
+missing callbacks → sticky FAULT и проверен нулевой хвост token
+buffer перед NVS write. Финальный full offline autopilot **30/30 PASS**,
+JSON `build/s3-autopilot/report-20261104T182956Z-77850.json`,
+firmware 204720 bytes, `hardware_hil=NOT_RUN`.
+
+Реальная non-invasive аппаратная проверка: Mac видит существование
+`/dev/cu.usbmodem5B900321291` и `/dev/tty.usbmodem5B900321291`.
+Ни один порт не открывался. Старый Flash backup на Mac — 16,777,216
+bytes, permission 600; SHA-256:
+`d73b6dd5a15e469a30629798664fb6e9e5c0ee30ef2679d75858d97a72b6fb15`.
+Содержимое не выгружалось; восстановление НЕ тестировалось.
+
+Не было flash/write/erase/reboot, NVS/eFuse, реального Telegram
+API, `setMyCommands`, Dahua, физической HIL, power-cut/OTA и
+protected owner token provisioning. Current S3 sdkconfig security
+features OFF, single-app. Сам `app_main` не подключён к Telegram.
+Новый код не считается работоспособным на реальном hardware и
+не доказывает security/protected storage без hardware proof.
+[Отчёт](docs/S3_TGCM3_PROVISIONING_PRECHECK_VERIFICATION.md).

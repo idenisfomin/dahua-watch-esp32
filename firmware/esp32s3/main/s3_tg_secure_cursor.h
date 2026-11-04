@@ -36,4 +36,13 @@ esp_err_t s3_tg_secure_cursor_commit(const s3_tg_cursor_binding_t *binding,
  * provisioning, NVS integrity, trusted owner or durable power-cut. */
 esp_err_t s3_tg_secure_cursor_preflight(void);
 
+/* One-time initial cursor creation for a future verified owner provisioning
+ * workflow only. NEVER call based on incoming getUpdates or untrusted RAM.
+ * Refuses any existing key; no overwrite, repair, rewind, or network action.
+ * Production admission still requires independent owner authentication,
+ * provisioned generation, physical hardware gate and power-cut HIL.
+ */
+esp_err_t s3_tg_secure_cursor_seed_once(
+    const s3_tg_cursor_binding_t *binding, uint64_t initial_cursor);
+
 #endif

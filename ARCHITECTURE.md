@@ -110,3 +110,14 @@ protected NVS commit/readback → следующий `getUpdates`.
 config и отдельного HIL нельзя запускать цикл на реальной плате.
 Статическое меню `setMyCommands` — только UX, не auth mechanism.
 Задача не затрагивает автономный модуль удаления.
+
+## TGCM3 — protected Telegram initial setup (пока compile-only)
+
+Future authenticated physical provisioning (не реализован) →
+`s3_tg_bootstrap_model` policy →
+`s3_tg_secure_owner_store` (`guard_sec/tg_owner/bundle`) →
+`s3_tg_secure_cursor_seed_once` (`guard_sec/tg_cursor/state`) →
+readback обеих записей → external owner-loop admission (пока OFF).
+One-shot без overwrite, cleanup при ошибке, отсутствие atomicity
+между двумя NVS keys и отсутствующий owner proof — явные blockers.
+`app_main` остаётся PSRAM diagnostic. Секреты не в Git/CLI/logs.
