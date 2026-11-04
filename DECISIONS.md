@@ -619,3 +619,30 @@ Host fake callbacks не дают production доказательства. Ко�
 обработка не подключена к диагностическому `app_main`.
 [ТЗ](docs/S3_TGCM1_COMMANDS_SPEC.md);
 [отчёт](docs/S3_TGCM1_COMMANDS_OFFLINE_VERIFICATION.md).
+
+## ADR-S3-TGCM2 — fail-closed Telegram command owner + NVS secure cursor (2026-11-04)
+
+Прежний TGCM1 был набором compile-only Telegram GET/POST и host
+worker. Telegram `getUpdates(offset=N+1)` подтверждает все
+обновления <=N, поэтому cursor нельзя держать только в RAM.
+Выбрано: один owner-loop с проверкой immutable Wi-Fi/network epoch,
+persist-after-verified-ACK, readback после commit, отказ при
+повреждении/неизвестном cursor. Reconnect делает bounded retry,
+а изменение поколения/невалидный ответ/ошибка NVS блокируют выдачу
+команд до восстановления из защищённого источника.
+
+NVS adapter работает лишь с существующей зашифрованной `guard_sec`
+при Secure Boot v2 + Flash Encryption release + HMAC NVS Encryption;
+никаких auto-provision/erase/eFuse/writes в исполняемой
+диагностической прошивке. NVS commit без HIL и независимого
+antirollback floor не равен доказанной долговечности.
+Bot menu `setMyCommands` готово compile-only для private owner chat,
+НЕ применялось к живому боту. ESP32 S3 `app_main` остаётся
+диагностическим, нет реальной FreeRTOS network-owner задачи,
+потому что FR-01/HIL и provisioning не готовы.
+
+Реальное автоудаление Dahua не включалось; Telegram не авторизует
+каждое автономное удаление. Следующий gate — отдельный hardware
+security/provisioning + HIL без опасных изменений.
+[ТЗ](docs/S3_TGCM2_OWNER_CURSOR_SPEC.md);
+[проверки](docs/S3_TGCM2_OWNER_CURSOR_OFFLINE_VERIFICATION.md).

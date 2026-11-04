@@ -106,6 +106,10 @@ owner/recovery FR-01, защищённое хранилище, owner provisionin
 | T30 | NVS: invalid blob, wrong owner/gen, rollback, partial set/commit/readback | fail-closed |
 | T31 | Host ASan/UBSan, Clang Static Analyzer, ESP-IDF compile | PASS |
 | T32 | Firmware app_main, Wi-Fi HIL, real Telegram, NVS encrypted HIL | NOT RUN; no activation |
+| T33 | SDK bridge при выключенных HW-гейтах, неверной binding | NO IO/return error |
+| T34 | SDK bridge с mocked pre-existing secure cursor | Последовательный HTTPS fetch/POST, commit |
+| T35 | SDK bridge epoch change и отсутствие durable pause | No premature cursor movement/false success |
+| T36 | Изменение epoch во время sendMessage POST | Не принимать ACK, не фиксировать курсор |
 
 Официальные документы: https://core.telegram.org/bots/api
 (`getUpdates`, `setMyCommands`) и

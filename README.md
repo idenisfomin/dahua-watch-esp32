@@ -206,3 +206,29 @@ HIL и решения MITM риска HTTP **удаление в произво�
 
 [ТЗ и oracle](docs/S3_TGCM1_COMMANDS_SPEC.md).
 [Результаты и ограничения](docs/S3_TGCM1_COMMANDS_OFFLINE_VERIFICATION.md).
+
+## S3-TGCM2 — Telegram owner-loop + secure cursor + меню (2026-11-04)
+
+Ветка: `lab/s3-tgcm2-owner-cursor-20261104`.
+Изолированный единичный owner-loop `s3_tg_owner_loop.[ch]`
+последовательно получает Telegram updates, проверяет сеть/epoch,
+декодирует owner commands, подтверждает ответ Bot API и
+повышает курсор только после injected durable commit/readback.
+
+`s3_tg_secure_cursor.[ch]` использует **только уже подготовленный**
+`guard_sec` NVS, привязывает ID к поколению provisioning и владельцу,
+не создаёт ключи и не использует plaintext fallback. Текущие
+Secure Boot, Flash Encryption, NVS Encryption **отключены**,
+поэтому реальное открытие защищённого хранилища блокируется.
+`s3_tg_owner_service_espidf.[ch]` связывает SDK-adapters,
+но `app_main` и рабочие ESP32 не изменены.
+
+`s3_tg_bot_menu.[ch]` + `s3_tg_bot_menu_https.[ch]`
+подготавливают `setMyCommands` **только для личного чата владельца**;
+в настоящем боте меню ещё НЕ установлено. Команды и `/pause`
+пока не активированы на физической S3. Настоящие токены
+не использовались. Автономный мониторинг/удаление Dahua
+остаётся отдельным блокированным этапом до Dahua API/HIL.
+
+[ТЗ](docs/S3_TGCM2_OWNER_CURSOR_SPEC.md);
+[результаты](docs/S3_TGCM2_OWNER_CURSOR_OFFLINE_VERIFICATION.md).

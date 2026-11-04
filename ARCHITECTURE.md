@@ -92,3 +92,21 @@ authenticated durable update cursor (ещё не реализован).
 Worker не имеет Dahua RPC, не активирует и не удаляет пользователей.
 Уведомления остаются независимым outgoing потоком; Telegram не
 подтверждает автономное удаление. `app_main` по-прежнему diagnostic.
+
+## TGCM2 — связка Telegram network-owner (compile-only)
+
+`owner network_epoch` (подтверждение из будущего Wi-Fi owner,
+НЕ из GOT_IP/has_ip) → `s3_tg_owner_loop` →
+protected `s3_tg_secure_cursor` read →
+`s3_tg_updates_https_get` → strict `s3_tg_commands_decode` →
+`s3_tg_command_worker` → verified `s3_tg_https_post` ACK →
+protected NVS commit/readback → следующий `getUpdates`.
+`s3_tg_owner_service_espidf` связывает имеющиеся SDK функции
+через указанные callbacks, не стартует task/сеть сам.
+Первый cursor и owner/token нельзя автоматически извлекать из
+сообщения Telegram; требуется внешнее аутентифицированное provisioning.
+
+Без validated network epoch, защищённого cursor, hardware secure
+config и отдельного HIL нельзя запускать цикл на реальной плате.
+Статическое меню `setMyCommands` — только UX, не auth mechanism.
+Задача не затрагивает автономный модуль удаления.

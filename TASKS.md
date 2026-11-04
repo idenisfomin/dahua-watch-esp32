@@ -400,3 +400,21 @@ FR-11 P0 — продуктовая цель: автономное удален�
 | TGCM1-AUTO-DELETE | OFF | Telegram без самостоятельного доступа к Dahua delete/allowlist; FR-11 отдельно заблокирован P0 |
 
 [Подробности](docs/S3_TGCM1_COMMANDS_OFFLINE_VERIFICATION.md).
+
+## S3-TGCM2 — Telegram network-owner и secure cursor (2026-11-04)
+
+| Задача | Статус | Факт/критерий |
+| --- | --- | --- |
+| TGCM2-SPEC | DONE | docs-first, 033cb2e |
+| TGCM2-OWNER | HOST PASS | One owner-loop, persistent cursor callbacks, network epoch/retry, no premature ACK |
+| TGCM2-NVS | HOST/COMPILE PASS | Encrypted guard_sec only, HMAC/eFuse + SecureBoot/FlashEnc release gate; текущая конфигурация FAIL-CLOSED |
+| TGCM2-MENU | HOST/COMPILE PASS | Static scoped setMyCommands, HTTPS only, без live изменения бота |
+| TGCM2-BRIDGE | HOST/COMPILE PASS | Wiring существующих HTTPS sender/getUpdates и NVS; prepare не запускает сеть |
+| TGCM2-REGRESSION | HOST/COMPILE PASS | ASan/UBSan, Clang Analyzer; 19 Python tests; 29/29 full offline autopilot, HIL NOT RUN |
+| TGCM2-SECRETS | BLOCKED | Реально защищённый owner provisioning token + user/chat ID |
+| TGCM2-BOOTSTRAP | BLOCKED | Authenticated initial update ID и durable HIL |
+| TGCM2-WIFI/HIL | NOT RUN | Без no-reboot FR-01 и revoked TLS/sockets + аппаратных тестов |
+| TGCM2-LIVE | NOT RUN | Без настоящего token, реального Telegram API, меню и прошивки |
+
+[ТЗ](docs/S3_TGCM2_OWNER_CURSOR_SPEC.md),
+[отчёт](docs/S3_TGCM2_OWNER_CURSOR_OFFLINE_VERIFICATION.md).

@@ -1095,3 +1095,48 @@ cursor+pause; /pause только model request, реальный bot не
 BLOCKED по P0 на Dahua API/completeness/HTTP MITM.
 Документация: docs/S3_TGCM1_COMMANDS_SPEC.md,
 docs/S3_TGCM1_COMMANDS_OFFLINE_VERIFICATION.md.
+
+## S3-TGCM2 — Telegram owner-loop/secure cursor/menu, offline (2026-11-04)
+
+Branch `lab/s3-tgcm2-owner-cursor-20261104`, исходно clean
+HEAD 9cb5a56; ТЗ до реализации commit 033cb2e.
+
+Исполнено на Mac без реальной сети/ESP32: `s3_tg_owner_loop.[ch]`
+(single-owner bounded getUpdates, volatile token borrowed from future
+authenticated owner provisioning, monotonic network epoch admission,
+verified bot ACK before durable cursor, bounded retry, sticky fault,
+13,000 bytes native host static workspace); `s3_tg_secure_cursor.[ch]`
+(guard_sec only, existing encrypted NVS blob, 1-way monotonic update,
+owner+generation binding, commit/reopen/readback, current security
+Kconfig OFF => отказ без NVS доступа); `s3_tg_bot_menu.[ch]` и
+`s3_tg_bot_menu_https.[ch]` (static scoped setMyCommands 7 safe
+commands, compile-only TLS); `s3_tg_owner_service_espidf.[ch]`
+(реальное связывание existing SDK HTTPS getUpdates/sendMessage
+и secure cursor через injected network/owner callbacks, без
+создания task/открытия сети в prepare).
+
+Запущено:
+- `sh firmware/esp32s3/tests/host/run_tg_owner_cursor.sh` PASS,
+  ASan/UBSan + Clang Analyzer, unit-фикстуры событий,
+  негативные сетевые / NVS / POST / owner / pause / menu сценарии;
+  debug/verbose SDK compile guard проверен по ожидаемому отказу.
+- `/usr/bin/python3 -m unittest discover -s tools -p test_s3_autopilot.py`:
+  19/19 PASS.
+- `/usr/bin/python3 tools/s3_autopilot.py --mode offline --allow-dirty`:
+  29/29 PASS (28 host runner + ESP-IDF v5.5.6 build).
+  Финальный JSON `build/s3-autopilot/report-20261104T170527Z-64202.json`,
+  binary 204720 bytes, hardware_hil=NOT_RUN.
+- `git diff --check` и scoped secret scan: см. финальный commit.
+
+Компоненты присутствуют в S3 build objects, но `app_main`
+остаётся ненаселенным сетевыми функциями, ни один реальный Bot API
+вызов включая setMyCommands, ни HIL / Wi-Fi / NVS / Flash / eFuse /
+Dahua / Telegram не был выполнен. Реальная защищённая прошивка
+с доступом к Bot API **НЕ ДОСТУПНА**: нет заводского owner provisioning,
+encrypted token, initialized guard_sec/HMAC, authenticated bootstrap
+cursor, verified no-reboot network owner и durable pause/HIL.
+Текущий config отключает Secure Boot/Flash/NVS encryption;
+`s3_tg_service_prepare` обязан отклонить открытие.
+Отдельно пройденные host mocks НЕ доказывают криптографическую
+защиту/Flash durability/полный production commit.
+[Отчёт](docs/S3_TGCM2_OWNER_CURSOR_OFFLINE_VERIFICATION.md).
