@@ -151,5 +151,13 @@ static void test_epoch_and_pause(void)
 int main(void)
 {
     test_gate();test_wiring();test_epoch_and_pause();
+    reset();
+    const s3_tg_service_config_t s=cfg();
+    assert(s3_tg_service_prepare(&service,&s,&workspace)==ESP_OK);
+    hw_ready=false;
+    const unsigned before=reads;
+    assert(s3_tg_service_poll_once(&service,1)==S3_TG_OWNER_FAULT);
+    assert(reads==before && fetched==0 && sends==0 && pauses==0 && commits==0);
+    assert(!service.ready);
     puts("S3_TGCM2_PLATFORM_BRIDGE_HOST_ALL_PASS");
 }

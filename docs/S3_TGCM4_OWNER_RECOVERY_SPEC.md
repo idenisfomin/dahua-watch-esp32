@@ -130,3 +130,22 @@ components/esp_hw_support/include/esp_hmac.h.
 https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/peripherals/hmac.html
 https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/system/random.html
 https://core.telegram.org/bots/api#getupdates
+
+
+## Уточнение canonical configuration и cutover
+Canonical config hash input: ASCII TGCM4-C1 (8 B), generation/user/chat/
+initial_cursor (каждый u64 LE), stopped (один байт 1), token length
+(u16 LE), ровно token length байт ASCII token без NUL. SHA-256;
+hash вычисляет будущий защищённый onboarding coordinator, не чат.
+Этот coordinator и источник entropy/physical admission НЕ реализованы
+в TGCM4. Запрет публиковать enrollment secret или config hash/tag в логах.
+
+Initial cursor не выбирать произвольно и не получать offset=-1.
+В будущем отдельный setup-poller использует offset=0, явно разбирает
+pre-binding updates, проверяет строго ожидаемого private sender и
+одноразовую сессию. До cutover нет авторизованных рабочих команд.
+Cutover update и все предыдущие entries должны получить определённый
+результат (binding/неавторизованный reject) до сохранения initial cursor;
+последующие команды обрабатываются обычным loop последовательно.
+Нельзя брать просто max(update_id) пачки и пропускать команды после binding.
+Реальный setup-poller и trusted generation anchor остаются BLOCKED.

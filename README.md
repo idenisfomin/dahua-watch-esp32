@@ -249,3 +249,16 @@ open/reset. Для HIL понадобится отдельное разреше�
 device-affecting операции и отдельная запасная S3.
 [ТЗ](docs/S3_TGCM3_PROVISIONING_PRECHECK_SPEC.md),
 [результаты](docs/S3_TGCM3_PROVISIONING_PRECHECK_VERIFICATION.md).
+
+## S3-TGCM4 — owner proof core и безопасное boot recovery (2026-11-04)
+
+Офлайн реализованы HMAC challenge-response core, protected-init gate,
+owner/cursor/pause load и idempotent stopped-only persistence.
+31/31 offline Autopilot PASS; **это не работающий Telegram на ESP32**.
+Physical verifier, onboarding coordinator, state authenticity/anti-rollback,
+FR-01 socket retirement и аппаратные security/HIL остаются BLOCKED.
+app_main diagnostic; настоящие секреты и устройства не затронуты.
+[ТЗ](docs/S3_TGCM4_OWNER_RECOVERY_SPEC.md),
+[проверки](docs/S3_TGCM4_OWNER_RECOVERY_VERIFICATION.md),
+[security review](docs/S3_TGCM4_SECURITY_REVIEW.md),
+[план HIL](docs/S3_TGCM4_HIL_PLAN.md).

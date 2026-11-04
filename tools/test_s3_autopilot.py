@@ -24,8 +24,9 @@ class AutopilotUnitTests(unittest.TestCase):
         return autopilot.build_parser().parse_args(list(args))
 
     def test_all_test_runners_exist_and_exact_allowlist(self):
-        self.assertEqual(len(autopilot.TEST_RUNNERS), 29)
-        self.assertEqual(len(set(autopilot.TEST_RUNNERS)), 29)
+        self.assertEqual(len(autopilot.TEST_RUNNERS), 30)
+        self.assertEqual(len(set(autopilot.TEST_RUNNERS)), 30)
+        self.assertIn("firmware/esp32s3/tests/host/run_tg_recovery.sh", autopilot.TEST_RUNNERS)
         for relative in autopilot.TEST_RUNNERS:
             self.assertTrue((autopilot.REPO / relative).is_file(), relative)
             self.assertNotIn("..", relative)

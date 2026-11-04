@@ -9,35 +9,36 @@
 static bool admitted(void *context,uint64_t *epoch)
 {
     s3_tg_service_t *service=context;
-    if (!service->ready || !service->config.network_epoch) return false;
+    if (!service->ready || !service->config.network_epoch ||
+        s3_tg_secure_cursor_preflight()!=ESP_OK) return false;
     return service->config.network_epoch(service->config.network_context,epoch);
 }
 static bool fetch(void *context,const char *token,uint64_t cursor,
                   char *response,size_t capacity,size_t *length)
 {
     s3_tg_service_t *service=context;
-    if (!service->ready) return false;
+    if (!service->ready || s3_tg_secure_cursor_preflight()!=ESP_OK) return false;
     return s3_tg_updates_https_get(token,cursor,response,capacity,length);
 }
 static bool post(void *context,const char *token,const char *payload,
                  size_t bytes,char *response,size_t capacity,size_t *length)
 {
     s3_tg_service_t *service=context;
-    if (!service->ready) return false;
+    if (!service->ready || s3_tg_secure_cursor_preflight()!=ESP_OK) return false;
     return s3_tg_https_post(NULL,token,payload,bytes,
                             response,capacity,length);
 }
 static bool load(void *context,uint64_t *update_id)
 {
     s3_tg_service_t *service=context;
-    if (!service->ready) return false;
+    if (!service->ready || s3_tg_secure_cursor_preflight()!=ESP_OK) return false;
     return s3_tg_secure_cursor_read(&service->config.cursor_binding,
                                     update_id)==ESP_OK;
 }
 static bool commit(void *context,uint64_t update_id)
 {
     s3_tg_service_t *service=context;
-    if (!service->ready) return false;
+    if (!service->ready || s3_tg_secure_cursor_preflight()!=ESP_OK) return false;
     return s3_tg_secure_cursor_commit(&service->config.cursor_binding,
                                       update_id)==ESP_OK;
 }
@@ -50,7 +51,8 @@ static bool view(void *context,s3_tg_command_view_t *out)
 static bool pause(void *context)
 {
     s3_tg_service_t *service=context;
-    if (!service->ready || !service->config.durable_pause) return false;
+    if (!service->ready || !service->config.durable_pause ||
+        s3_tg_secure_cursor_preflight()!=ESP_OK) return false;
     return service->config.durable_pause(service->config.pause_context);
 }
 
@@ -101,6 +103,10 @@ s3_tg_owner_result_t s3_tg_service_poll_once(s3_tg_service_t *service,
                                                uint64_t monotonic_ms)
 {
     if (!service || !service->ready) return S3_TG_OWNER_UNCONFIGURED;
+    if (s3_tg_secure_cursor_preflight()!=ESP_OK) {
+        s3_tg_service_stop(service);
+        return S3_TG_OWNER_FAULT;
+    }
     return s3_tg_owner_loop_tick(&service->owner,monotonic_ms);
 }
 void s3_tg_service_stop(s3_tg_service_t *service)

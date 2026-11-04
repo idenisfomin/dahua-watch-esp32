@@ -26,6 +26,9 @@ static fake_record_t stored,staged;
 static const s3_tg_cursor_binding_t binding={7U,110001,110001};
 static const esp_partition_t found_partition={1};
 
+static bool protected_init=true;
+bool s3_n1b1_secure_store_ready(void) { return protected_init; }
+
 bool esp_secure_boot_enabled(void) {return secure_boot_ok;}
 bool esp_flash_encryption_enabled(void) {return flash_ok;}
 esp_flash_enc_mode_t esp_get_flash_encryption_mode(void)
@@ -142,6 +145,7 @@ static void active(void)
 }
 static void gates(void)
 {
+    reset();protected_init=false;fail_closed();assert(opens==0);protected_init=true;
     reset();secure_boot_ok=false;assert(s3_tg_secure_cursor_preflight()==ESP_ERR_INVALID_STATE);
     fail_closed();assert(opens==0);
     reset();flash_ok=false;fail_closed();assert(opens==0);

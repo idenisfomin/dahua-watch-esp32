@@ -668,3 +668,22 @@ Dahua, Telegram не изменены. USB осмотрен только по м
 
 [ТЗ](docs/S3_TGCM3_PROVISIONING_PRECHECK_SPEC.md),
 [отчёт](docs/S3_TGCM3_PROVISIONING_PRECHECK_VERIFICATION.md).
+
+## ADR-S3-TGCM4 — доказательство владельца отдельно от безопасной загрузки
+
+2026-11-04. One-shot domain-separated HMAC-SHA256 session связывает device,
+nonce, owner/private chat, generation и canonical configuration hash.
+Уникальный enrollment HMAC_UP key не используется для NVS; physical/entropy
+admission внешние и пока не реализованы. Proof не заменяет Telegram TLS
+sender identity. Production admission не выдаётся.
+
+Secure init ESP-IDF может вернуть OK для уже открытой plaintext NVS:
+require revoke/deinit/secure-init/cleanup и private prepared marker.
+Одни flags/partition больше недостаточны. Single-owner lifecycle обязателен.
+Pause — отдельная bound stopped-only запись, идемпотентна, без resume.
+Owner+cursor+pause проверяются полностью до выдачи token; partial/mismatch
+не ремонтируются автоматически. Сохраняем старые TGCM schemas вместо
+непроверенной миграции. XTS не AEAD; независимый rollback floor и настоящий
+stop/drain остаются BLOCKED. app_main не активировать.
+[ТЗ](docs/S3_TGCM4_OWNER_RECOVERY_SPEC.md),
+[review](docs/S3_TGCM4_SECURITY_REVIEW.md).

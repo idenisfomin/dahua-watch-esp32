@@ -435,3 +435,19 @@ FR-11 P0 — продуктовая цель: автономное удален�
 | TGCM3-PRODUCTION | BLOCKED | Single-app и security flags OFF, нет recovery/HIL; app_main diagnostic |
 
 [Отчёт](docs/S3_TGCM3_PROVISIONING_PRECHECK_VERIFICATION.md).
+
+## S3-TGCM4 (2026-11-04)
+
+| ID | Статус | Приёмка / остаток |
+|---|---|---|
+| TGCM4-SPEC | DONE | 808a73a, oracle до реализации |
+| TGCM4-A | HOST/COMPILE PASS | HMAC session, bounds/replay; physical/entropy/coordinator BLOCKED |
+| TGCM4-B | HOST/COMPILE PASS | Protected init evidence, pause storage; actual keys/security/authenticated state/floor BLOCKED |
+| TGCM4-C | HOST PASS | Exact owner/cursor/pause boot load, output wipe, partial fail-closed; power-cut NOT RUN |
+| TGCM4-D | OFFLINE PASS | Gate recheck + TGCM regression; FR-01 real transport and Telegram NOT RUN |
+| TGCM4-VERIFY | PASS | ASan/UBSan/Clang, Python19/19, Autopilot31/31, target security-ON compile |
+| TGCM4-HIL | BLOCKED | Separate plan/consent; no device operations |
+
+[ТЗ](docs/S3_TGCM4_OWNER_RECOVERY_SPEC.md),
+[oracle](docs/S3_TGCM4_TEST_ORACLE.md),
+[результаты](docs/S3_TGCM4_OWNER_RECOVERY_VERIFICATION.md).

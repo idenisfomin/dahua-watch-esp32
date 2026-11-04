@@ -1,6 +1,7 @@
 #include "s3_tg_secure_cursor.h"
 
 #include "sdkconfig.h"
+#include "s3_n1b1_secure_storage.h"
 #include <stdbool.h>
 #include "esp_flash_encrypt.h"
 #include "esp_secure_boot.h"
@@ -64,6 +65,7 @@ esp_err_t s3_tg_secure_cursor_preflight(void)
                                   ESP_PARTITION_SUBTYPE_DATA_NVS,
                                   TG2_CURSOR_PART))
         return ESP_ERR_NOT_FOUND;
+    if (!s3_n1b1_secure_store_ready()) return ESP_ERR_INVALID_STATE;
     return ESP_OK;
 #endif
 }

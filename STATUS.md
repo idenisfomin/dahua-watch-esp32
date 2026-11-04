@@ -1185,3 +1185,25 @@ features OFF, single-app. Сам `app_main` не подключён к Telegram.
 Новый код не считается работоспособным на реальном hardware и
 не доказывает security/protected storage без hardware proof.
 [Отчёт](docs/S3_TGCM3_PROVISIONING_PRECHECK_VERIFICATION.md).
+
+## S3-TGCM4 — offline PASS; production BLOCKED (2026-11-04)
+
+Base2a561de, branch lab/s3-tgcm4-owner-recovery-20261104, doc-first808a73a.
+Добавлены one-shot HMAC transcript core/SDK adapter, stopped-only NVS pause,
+полная owner/cursor/pause boot validation до публикации token. Усилен
+N1B1 protected-init lifecycle (SDK early-success обход устранён), runtime
+TGCM gate проверяется повторно после prepare. Частичная запись блокируется
+без auto-erase/repair. Schemas TGCM2/3 не менялись, app_main diagnostic.
+
+TGCM4 ASan/UBSan/Clang и TGCM2/3 regression PASS; Python19/19 PASS.
+Full offline Autopilot31/31 PASS: build/s3-autopilot/report-20261104T185725Z-84026.json.
+ESP-IDFv5.5.6 SHA880a203ae603d08a94d06aa01e0d6761958e5e9e; SDK clean.
+Дополнительно5 target TUs security-ON compile PASS; bin204720 B,
+DIRAM59843 B. Stack recover208 B — только static own frame, не HIL.
+USB metadata/backup metadata only; no serial/reset/Flash/NVS/eFuse/API.
+
+Physical verifier/onboarding coordinator, authenticated state/independent
+floor, real safety stop/drain, FR-01/TLS retirement и hardware HIL BLOCKED.
+Реальная авторизация/защита/Telegram NOT RUN; secret provision не выполнен.
+[Результаты и полный scope](docs/S3_TGCM4_OWNER_RECOVERY_VERIFICATION.md),
+[HIL](docs/S3_TGCM4_HIL_PLAN.md).

@@ -121,3 +121,16 @@ readback обеих записей → external owner-loop admission (пока O
 One-shot без overwrite, cleanup при ошибке, отсутствие atomicity
 между двумя NVS keys и отсутствующий owner proof — явные blockers.
 `app_main` остаётся PSRAM diagnostic. Секреты не в Git/CLI/logs.
+
+## TGCM4 — уточнение текущего compile-only пути (2026-11-04)
+
+Исторические формулировки выше о PSRAM/cursor не описывают текущий код:
+TGCM2 cursor adapter есть, аппаратная надёжность его ещё не доказана.
+TGCM4: future physical+entropy coordinator -> fixed HMAC owner session ->
+protected-init gate -> stopped-only pause + owner + cursor -> recovery
+validation -> future network owner. Token выдаётся только после полного
+набора; missing/corrupt/mismatch => BLOCKED, no boot repair. Три NVS keys
+не atomic transaction. Secure init marker — software lifecycle evidence,
+не anti-rollback или hardware attestation. Reinit/deinit только single owner.
+HMAC backend, NVS gate и recovery compile-only; app_main не изменён.
+[ТЗ](docs/S3_TGCM4_OWNER_RECOVERY_SPEC.md).

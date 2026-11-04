@@ -100,3 +100,20 @@ https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/security/flash-enc
 https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/storage/storage-security.html
 https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/security/host-based-security-workflows.html
 https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/protocols/esp_tls.html
+
+## Применимость к S3 / TGCM4 (2026-11-04)
+
+Основной текст выше исторически для C3: rev>=0.3/Flash4MB/Arduino не
+переносить на ESP32-S3-N16R8. FR-11 в PRD определяет автономное удаление
+как основную цель после однократной безопасной настройки, без согласования
+каждого удаления в Telegram; текущий production gate закрыт.
+
+TGCM4 требует SBv2 + Flash Encryption release + HMAC NVS и подтверждённый
+protected initialization lifecycle. Enrollment HMAC key отдельный от
+NVS HMAC и Flash key, existing-only, purpose/read/write locks. Не генерируется
+и не записывается новым кодом. XTS/CRC не AEAD/anti-rollback: independent
+floor/authenticated state остаются P0. Physical BOOT/entropy/secure enrollment
+transport и recovery на hardware не проверены. Нет plaintext fallback.
+Реальные security features не включены, NVS keys не provisioned.
+[Review](docs/S3_TGCM4_SECURITY_REVIEW.md),
+[отдельный hardware approval plan](docs/S3_TGCM4_HIL_PLAN.md).

@@ -50,6 +50,7 @@ TEST_RUNNERS = (
     "firmware/esp32s3/tests/host/run_tg_commands.sh",
     "firmware/esp32s3/tests/host/run_tg_owner_cursor.sh",
     "firmware/esp32s3/tests/host/run_tg_bootstrap.sh",
+    "firmware/esp32s3/tests/host/run_tg_recovery.sh",
     "firmware/esp32s3/tests/host/run_alert_outbox.sh",
     "firmware/esp32s3/tests/host/run_provisioning_policy.sh",
     "firmware/esp32s3/tests/host/run_n2_checkpoint.sh",

@@ -20,7 +20,8 @@ typedef struct {
     unsigned char bytes[256];
 } kv_t;
 
-static kv_t owner, cursor, owner_stage, cursor_stage;
+static kv_t owner, cursor, owner_stage, cursor_stage, paused, pause_stage;
+static bool immediate_set;
 static bool secure_boot=true,flash=true,release=true,partition=true;
 static bool commit_error=false,commit_even_on_error=false;
 static bool set_error=false,read_error=false,corrupt_after_commit=false;
@@ -30,6 +31,9 @@ static const s3_tg_cursor_binding_t binding={.provisioning_generation=8,
                                              .owner_user_id=110001,
                                              .owner_private_chat_id=110001};
 static s3_tg_boot_record_t config;
+
+static bool protected_init=true;
+bool s3_n1b1_secure_store_ready(void) { return protected_init; }
 
 bool esp_secure_boot_enabled(void) {return secure_boot;}
 bool esp_flash_encryption_enabled(void) {return flash;}
@@ -53,17 +57,20 @@ esp_err_t nvs_open_from_partition(const char *part,const char *ns,
     ++opens;
     if(!strcmp(ns,"tg_owner")) *out=(mode==NVS_READONLY)?1U:2U;
     else if(!strcmp(ns,"tg_cursor")) *out=(mode==NVS_READONLY)?3U:4U;
+    else if(!strcmp(ns,"tg_pause")) *out=(mode==NVS_READONLY)?5U:6U;
     else assert(0 && "unexpected namespace");
     return ESP_OK;
 }
 static kv_t *entry(nvs_handle_t h)
 {
     if(h==1U || h==2U) return &owner;
+    if(h==5U || h==6U) return &paused;
     assert(h==3U || h==4U);return &cursor;
 }
 static kv_t *pending(nvs_handle_t h)
 {
     if(h==2U) return &owner_stage;
+    if(h==6U) return &pause_stage;
     assert(h==4U);return &cursor_stage;
 }
 esp_err_t nvs_get_blob(nvs_handle_t h,const char *key,
@@ -85,20 +92,21 @@ esp_err_t nvs_get_blob(nvs_handle_t h,const char *key,
 esp_err_t nvs_set_blob(nvs_handle_t h,const char *key,
                        const void *data,size_t length)
 {
-    assert(h==2U || h==4U);
+    assert(h==2U || h==4U || h==6U);
     assert(!strcmp(key,h==2U?"bundle":"state"));
     assert(data && length<=256U);
     ++sets;
-    if(set_error) return ESP_FAIL;
+    if(set_error && !immediate_set) return ESP_FAIL;
     kv_t *slot=pending(h);
     slot->present=true;
     slot->length=length;
     memcpy(slot->bytes,data,length);
-    return ESP_OK;
+    if(immediate_set) *entry(h)=*slot;
+    return set_error?ESP_FAIL:ESP_OK;
 }
 esp_err_t nvs_commit(nvs_handle_t h)
 {
-    assert(h==2U || h==4U);
+    assert(h==2U || h==4U || h==6U);
     ++commits;
     if(!commit_error || commit_even_on_error) {
         kv_t *stage=pending(h);
@@ -109,10 +117,13 @@ esp_err_t nvs_commit(nvs_handle_t h)
 }
 void nvs_close(nvs_handle_t h)
 {
-    assert(h>=1 && h<=4);++closes;
+    assert(h>=1 && h<=6);++closes;
 }
 static void reset(void)
 {
+    memset(&paused,0,sizeof(paused));
+    memset(&pause_stage,0,sizeof(pause_stage));
+    immediate_set=false;
     memset(&owner,0,sizeof(owner));
     memset(&cursor,0,sizeof(cursor));
     memset(&owner_stage,0,sizeof(owner_stage));
@@ -169,6 +180,9 @@ static void active(void)
 }
 static void fault_gates(void)
 {
+    reset();protected_init=false;
+    assert(s3_tg_secure_owner_write_once(&config)==ESP_ERR_INVALID_STATE);
+    assert_no_open();protected_init=true;
     reset();secure_boot=false;
     assert(s3_tg_secure_owner_write_once(&config)==ESP_ERR_INVALID_STATE);
     assert_no_open();
@@ -223,4 +237,5 @@ int main(void)
     active();fault_gates();partial();
 #endif
     puts("S3_TGCM3_PROTECTED_STORAGE_HOST_ALL_PASS");
+    return 0;
 }
