@@ -582,3 +582,23 @@ CA/hostname TLS validation, без proxy/redirect/retry/HTTP fallback,
 UNVERIFIED completeness; ни baseline, ни auto-delete не активировать.
 См. docs/T202_READONLY_AUTH_HOST_PREFLIGHT_SPEC.md,
 docs/T202_READONLY_AUTH_HOST_PREFLIGHT_VERIFICATION.md.
+
+## ADR-S3-AD1 — автономное удаление является целью, но fail-closed до реального write-admission (2026-11-04)
+
+Владелец потребовал автоматического удаления неразрешённых пользователей
+без ручного одобрения каждого события. FR-11 переопределён как P0.
+В текущей S3 отсутствует проверенный Dahua delete API, RPC2 пользовательский
+список всегда completeness=0, owner provisioning/долговременная запись
+intent/outcome не доказаны. HTTP в неразделённой LAN не аутентифицирует
+источник; от изоляции владелец отказался, поэтому сетевой P0 остаётся.
+
+Решение: отдельно смоделировать безопасное принятие решений
+(`s3_autodelete_model.[ch]`) и независимо тестировать инварианты.
+Модуль НЕ связывать с Dahua transport, production_allowed=false
+безусловно; никаких мутаций Dahua и C3/ESP32.
+Разрешение на одно реальное тестовое удаление и включение production —
+отдельные этапы с защитой admin/system, подтверждённым allowlist,
+проверенным SDK/API, durable ledger и безопасным recovery.
+Telegram — уведомитель, не орган подтверждения каждого удаления.
+[ТЗ](docs/S3_AD1_AUTONOMOUS_DELETE_MODEL_SPEC.md);
+[отчёт](docs/S3_AD1_AUTONOMOUS_DELETE_HOST_VERIFICATION.md).

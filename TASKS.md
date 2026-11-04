@@ -365,3 +365,22 @@ S3-N1..N7 в целом НЕ завершены. Реальной защищён
 Следующий шаг: отдельный контролируемый live read-only HTTPS тест
 после подтверждения CA/hostname/routes и безопасной учётной записи.
 В рабочие регистраторы/ESP32 не вносились изменения.
+
+## S3-AD1 — главный автономный контур удаления, 2026-11-04
+
+| ID | Статус | Подтверждение / критерий |
+| --- | --- | --- |
+| AD1-SPEC | DONE | docs-first 574abd7; model-only states, quota, oracle и границы допуска |
+| AD1-MODEL | OFFLINE PASS | Код `s3_autodelete_model.[ch]`, без transport/Flash/Dahua/production caller |
+| AD1-TESTS | HOST PASS | 10 групп AD01–AD16+; ASan/UBSan, Clang Analyzer, негативные сценарии |
+| AD1-REGRESSION | OFFLINE PASS | Autopilot 27/27 PASS, ESP-IDF v5.5.6 compile-only, 19/19 Python |
+| AD1-COMPLETE | BLOCKED | Существующий RPC2 parser возвращает только `validated_complete=0` |
+| AD1-DELETE-API | BLOCKED | Точный write API и reserved/protected flags для реальной firmware не проверены |
+| AD1-DURABLE-LEDGER | NOT IMPLEMENTED | Нет authenticated intent/outcome, quota across restart, power-cut HIL |
+| AD1-NETWORK | P0/BLOCKED | В HTTP без VLAN и запрета публичного входа остаётся MITM риск |
+| AD1-PRODUCTION | OFF | app_main не вызывает модель; real deleteUser НЕ реализован и НЕ исполнялся |
+
+Результат: docs/S3_AD1_AUTONOMOUS_DELETE_HOST_VERIFICATION.md.
+FR-11 P0 — продуктовая цель: автономное удаление **после**
+однократной безопасной настройки и выполненных gate, без
+подтверждения Telegram на каждое действие.

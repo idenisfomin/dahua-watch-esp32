@@ -1006,3 +1006,44 @@ diag .bin 204720 bytes, hardware_hil NOT_RUN.
 T202-H1 host-only DONE; LIVE AUTH, реальная проверка firmware/API/CA,
 полнота users и безопасный Dahua маршрут всё ещё BLOCKED.
 [Подробности](docs/T202_READONLY_AUTH_HOST_PREFLIGHT_VERIFICATION.md).
+
+## S3-AD1 — автономный policy model, только host (2026-11-04)
+
+User requirement: auto-delete — **основная функция**, а не optional;
+после защищённой первичной настройки автономно без Telegram approval
+на каждый случай. Продуктовый FR-11 поднят до P0. Это **не**
+разрешение на непроверенные destructive запросы рабочему Dahua.
+
+Ветка lab/s3-autodelete-policy-model-20261104, база clean 306cf18,
+docs-first commit 574abd7. Реализована только
+`firmware/esp32s3/main/s3_autodelete_model.[ch]`:
+начальная owner-approved allowlist, fail-closed invalid/incomplete
+snapshot, 2 эквивалентных последовательных наблюдения, запрет
+для защищённых аккаунтов, контроль постоянства утверждённых
+аккаунтов, максимум 2 simulated intents за эпоху, one-shot claim,
+следующая полная re-observation и suspend при неопределённости.
+`s3_ad_model_production_admitted()` всегда false.
+app_main, Dahua read-only RPC2, Telegram и текущий монитор не изменены.
+
+На Mac `sh firmware/esp32s3/tests/host/run_autodelete_model.sh`:
+10 test groups/AD01–AD16+, ASan/UBSan/Clang Analyzer PASS.
+`/usr/bin/python3 -m unittest discover -s tools -p test_s3_autopilot.py`:
+19/19 PASS. Full
+`/usr/bin/python3 tools/s3_autopilot.py --mode offline --allow-dirty`:
+27/27 PASS (26 host runner + ESP-IDF v5.5.6 build),
+`build/s3-autopilot/report-20261104T133504Z-39412.json`,
+204720 bytes, hardware_hil=NOT_RUN. Compiled S3 object exists,
+not called from app_main. Native sizeof(model)=10344 bytes.
+Ни одного live delete/read-only auth, network RPC, Flash/eFuse/HIL
+на текущем этапе. По критериям production auto-delete:
+P0 BLOCKED из-за непроверенного completeness, write API, системы
+защищённых пользователей, durable ledger и MITM при HTTP.
+[Отчёт](docs/S3_AD1_AUTONOMOUS_DELETE_HOST_VERIFICATION.md).
+
+Уточнение Dahua transport по выводу OpenSSL владельца от 2026-11-04:
+TLS 1.2 на 192.168.0.202:443 и CA chain ранее прошли;
+проверка -verify_ip 192.168.0.202 дала IP address mismatch,
+поскольку серверный сертификат без IP SAN. Пользователь выбирает
+HTTP, но это не означает отсутствие HTTPS в Dahua. HTTP без VLAN/ACL
+оставляет критический риск MITM. В этом этапе новые сетевые
+измерения не выполнялись: источник — присланный владельцем вывод.
