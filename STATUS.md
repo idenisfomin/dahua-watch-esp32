@@ -1309,3 +1309,17 @@ DIRAM 59843 bytes; security OFF. Hardware/OTA/Telegram/Dahua НЕ проверя
 В TGCM6 не открывали serial/ROM, не выполняли reset/Flash/NVS/eFuse,
 network и Dahua delete. Production BLOCKED.
 [Отчёт](docs/S3_TGCM6_VERIFICATION_20261105.md).
+
+## TGCM9 — завершение host-only реализации на Mac (2026-11-05)
+
+Ветка `lab/s3-tgcm7-9-offline-gates-20261105`. На Mac создан
+`tools/test_tgcm9_power_cut_model.py`, проверен и исправлен
+`tools/tgcm9_power_cut_model.py`: обязательный committed_generation
+должен быть положительным int; pending_durable без pending_generation
+даёт INVALID_INPUT. 32/32 TGCM9 unit tests, общие 185/185 PASS.
+Матрица 168 синтетических power-cut/error случаев, 0 нарушений,
+RELEASE_BLOCKED. TGCM4 ASan/UBSan/Clang recovery PASS.
+Диагностические `idf.py build` и `idf.py size` PASS, DIRAM 59843,
+size tool 204601 байт. В app_main модель не включена. Не было
+hardware/Flash/eFuse/OTA/Telegram/Dahua или HIL.
+[Полный отчёт](docs/S3_TGCM9_MAC_VERIFICATION_20261105.md).

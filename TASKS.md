@@ -518,3 +518,17 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | TGCM6-HIL | NOT RUN | Нет доступа/сбросов/прошивки устройства |
 
 [Результаты](docs/S3_TGCM6_VERIFICATION_20261105.md).
+
+## S3-TGCM9 — power-cut recovery model: закрытие офлайн-этапа (2026-11-05)
+
+| ID | Статус | Фактическое доказательство |
+| --- | --- | --- |
+| TGCM9-ORACLE | DONE | Предварительно документирован `docs/S3_TGCM9_POWER_CUT_ORACLE.md` (commit ab6f0a8) |
+| TGCM9-IMPL | HOST PASS | `tools/tgcm9_power_cut_model.py` — только synthetic state machine |
+| TGCM9-NEGATIVE | HOST PASS | 32/32 TGCM9, 168 матричных случаев, violations=0; два ранее отсутствовавших input guards |
+| TGCM9-REGRESSION | HOST PASS | 185/185 Python + TGCM4 ASan/UBSan/Clang recovery PASS |
+| TGCM9-BUILD | DIAGNOSTIC PASS | ESP-IDF v5.5.6 build/size текущей single-app прошивки; TGCM9 не встроен |
+| TGCM9-HIL | NOT RUN | Нет physical power cut/Flash/NVS/OTA/eFuse/Telegram/Dahua проверок |
+| TGCM9-PRODUCTION | BLOCKED | Независимый hardware floor и recovery/stop-drain не реализованы |
+
+[Верификация](docs/S3_TGCM9_MAC_VERIFICATION_20261105.md).

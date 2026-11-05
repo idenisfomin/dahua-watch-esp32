@@ -285,3 +285,13 @@ Production BLOCKED. [ТЗ](docs/S3_TGCM6_FACTORY_TRUST_SPEC.md),
 [ADR](docs/S3_TGCM6_FLOOR_RECOVERY_ADR.md),
 [oracle](docs/S3_TGCM6_TEST_ORACLE.md),
 [отчёт](docs/S3_TGCM6_VERIFICATION_20261105.md).
+
+## TGCM9 — модель восстановления после отключения питания (2026-11-05)
+
+Host-only TGCM9 сохранена в `tools/tgcm9_power_cut_model.py`, тесты в
+`tools/test_tgcm9_power_cut_model.py`. На Mac проверены 32/32 TGCM9,
+общая Python-регрессия 185/185, TGCM4 recovery sanitizers и диагностическая
+ESP-IDF сборка. 168 синтетических fault cases без нарушений политики STOPPED,
+NO_POLL, NO_DELETE, NO_ACK, RELEASE_BLOCKED. Исправлены две ошибки обработки
+некорректных данных; нет реализации доверенного floor/NVS или device-HIL.
+[Отчёт](docs/S3_TGCM9_MAC_VERIFICATION_20261105.md).

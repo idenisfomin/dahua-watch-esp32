@@ -717,3 +717,14 @@ SECURE_VERSION относится к firmware, не к состоянию Telegr
 архитектуру без сервера и offline semantics. ADR остаётся OPEN.
 Требуются provenance, authenticated binding, power-cut/HIL и отдельные
 разрешения. [Полный ADR](docs/S3_TGCM6_FLOOR_RECOVERY_ADR.md).
+
+## ADR-S3-TGCM9 — power-cut модель не является разрешением (2026-11-05)
+
+Использовать TGCM9 исключительно для верификации fail-closed инвариантов
+синтетической state machine. При mismatch/pending/corruption/отсутствии
+внешнего floor состояние STOPPED; запрет реального Telegram ACK и Dahua delete
+не реализован, а лишь выражен в oracle. Совпадение старых (snapshot, floor)
+остаётся обнаруженной уязвимостью модели без независимого hardware trust anchor.
+Первоначально обнаруженные invalid committed generation и orphan pending_durable
+исправлены и покрыты тестами. Production BLOCKED.
+[Проверки](docs/S3_TGCM9_MAC_VERIFICATION_20261105.md).
