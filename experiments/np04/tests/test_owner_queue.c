@@ -19,6 +19,7 @@ typedef struct {
     char order[128];
     unsigned used;
     np04_bus *reenter;
+    np04_bus *fault_during_probe;
     tp_ticket expected[TP_MAX_OPS];
     unsigned expected_count;
     unsigned seen;
@@ -41,6 +42,8 @@ static np04_proof joined(void *ctx,tp_ticket t) {
     ++w->joined_calls; record(w,'J',t);
     if (w->reenter != NULL)
         CHECK(np04_owner_step(w->reenter) == NP04_QUARANTINED);
+    if (w->fault_during_probe != NULL)
+        CHECK(np04_signal_fault(w->fault_during_probe) == NP04_OK);
     return w->join_result;
 }
 static np04_proof quiesced(void *ctx,tp_ticket t) {
@@ -73,13 +76,17 @@ static tp_ticket start(fixture *f,unsigned owner_id) {
 typedef struct {
     unsigned inits,performs,classifies,closes,cleanups;
     int object;
+    np04_bus *inject_wifi;
 } fake_http;
 static void *http_init(void *ctx) {
     fake_http *h=ctx; ++h->inits; return &h->object;
 }
 static int http_perform(void *ctx,void *handle) {
     fake_http *h=ctx; CHECK(handle==&h->object);
-    ++h->performs; return 0;
+    ++h->performs;
+    if (h->inject_wifi != NULL)
+        CHECK(np04_signal_wifi_lost(h->inject_wifi) == NP04_OK);
+    return 0;
 }
 static tp_outcome http_classify(void *ctx,void *handle) {
     fake_http *h=ctx; CHECK(handle==&h->object);
@@ -436,6 +443,26 @@ static void r35_reenter(void) {
     quarantined(&f);
 }
 
+static void r36_fault_while_probing(void) {
+    fixture f; setup(&f); tp_ticket t=start(&f,1); (void)run(&f,t);
+    f.witness.fault_during_probe=&f.bus;
+    post(&f,NP04_JOINED,t);
+    CHECK(np04_owner_step(&f.bus)==NP04_QUARANTINED);
+    CHECK(np04_owner_publish(&f.bus,t)==NP04_QUARANTINED);
+    quarantined(&f);
+}
+static void r37_wifi_during_perform(void) {
+    fixture f; setup(&f); tp_ticket t=start(&f,1);
+    fake_http http={0}; http.inject_wifi=&f.bus;
+    CHECK(np04_owner_run(&f.bus,t,&backend,&http)==NP04_WAIT);
+    CHECK(http.inits==1 && http.performs==1 && http.cleanups==1);
+    CHECK(f.owner.state==TP_DRAINING);
+    CHECK(np04_owner_publish(&f.bus,t)==NP04_WAIT);
+    prove(&f,t);
+    CHECK(np04_owner_publish(&f.bus,t)==NP04_DROPPED);
+    CHECK(f.owner.state==TP_OFFLINE);
+}
+
 typedef void (*testfn)(void);
 int main(void) {
     const testfn tests[]={
@@ -448,6 +475,8 @@ int main(void) {
     }
     r34_wrap(); puts("R34 PASS (uint cursor wrap)");
     r35_reenter(); puts("R35 PASS (owner reentry quarantined)");
-    puts("Q01-Q30, R34-R35 PASS; Q31/Q32 tool gates, Q33 regressions separate");
+    r36_fault_while_probing(); puts("R36 PASS (fault during witness)");
+    r37_wifi_during_perform(); puts("R37 PASS (loss during mock I/O)");
+    puts("Q01-Q30, R34-R37 PASS; Q31/Q32 tool gates, Q33 regressions separate");
     return 0;
 }

@@ -80,3 +80,15 @@
 6. Device/Flash/eFuse/Dahua/Telegram untouched. Outcome may be only
    HOST-MODEL VERIFIED, SDK COMPILE-ONLY, HIL NOT RUN,
    PRODUCTION BLOCKED.
+
+## Security review additions (after oracle freeze)
+
+- Added independent review tests R34–R37: uint cursor wrap, reentrant
+  owner call, sticky fault asserted inside witness, Wi-Fi loss injected
+  during synchronous mock perform. No oracle expectations were changed.
+- The latter confirms only post-call detection; a real blocking TLS/HTTP
+  operation may transmit after the loss signal and before the owner acts.
+  A production-grade admission barrier needs a platform-level protocol.
+- A sticky loss arriving between the last owner check and caller receipt,
+  or after model publication, cannot be made atomic by this SPSC bus.
+  Report as blocker, not as proof of exact-once stop/reconnect.
