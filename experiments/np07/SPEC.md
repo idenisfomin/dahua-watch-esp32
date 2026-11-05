@@ -103,3 +103,13 @@ This experimental port does not register live handlers.
    diagnostic S3 build. Document exact results and remaining blockers.
 6. Outcome: HOST MODEL VERIFIED / SDK COMPILE-ONLY /
    HIL NOT RUN / PRODUCTION BLOCKED.
+
+## Security-review additions after frozen oracle
+
+Supplemental R37–R43: duplicate SDK unregister, failed external drain,
+invalid SDK arguments, synthetic loss of CLOSE_OK/CLEANUP_OK/DRAIN evidence,
+and a controlled pthread callback held alive while STOP and unregister
+are processed. The atomic ledger is never cleared in production; the
+last three tests explicitly corrupt a **test fixture** to simulate lost
+status records and verify no release is issued. These tests do not prove
+actual SDK event-loop deregistration or physical transport closure.
