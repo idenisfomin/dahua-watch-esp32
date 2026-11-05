@@ -503,3 +503,18 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | TGCM5-HIL | NOT RUN | Нет TGCM5 операций с устройством или сбросов |
 
 [Отчёт](docs/S3_TGCM5_VERIFICATION_20261105.md).
+
+## S3-TGCM6 — factory trust и anti-rollback floor (2026-11-05)
+
+| ID | Статус | Критерий / доказательство |
+| --- | --- | --- |
+| TGCM6-SPEC | DONE | ТЗ/ADR/oracle до кода, commit 355362a |
+| TGCM6-TEMPLATE | HOST PASS | 6 symbolic roles; никакого физического назначения |
+| TGCM6-FLOOR-MODEL | HOST PASS | Synthetic rollback/power-cut, всегда STOPPED |
+| TGCM6-TESTS | PASS | 53/53 TGCM6; 103/103 с TGCM5 и autopilot; TGCM4 recovery ASan/UBSan/Clang |
+| TGCM6-BUILD | DIAGNOSTIC PASS | ESP-IDF v5.5.6 idf.py build+size; TGCM6 не включён |
+| TGCM6-TRUST-ANCHOR | OPEN/BLOCKED | Нет доказанного independent floor и key custody |
+| TGCM6-RECOVERY | BLOCKED | Нет device transactions, authenticated payload, HIL |
+| TGCM6-HIL | NOT RUN | Нет доступа/сбросов/прошивки устройства |
+
+[Результаты](docs/S3_TGCM6_VERIFICATION_20261105.md).

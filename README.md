@@ -273,3 +273,15 @@ app_main diagnostic; настоящие секреты и устройства �
 к устройству. Подробности: docs/S3_TGCM5_PRODUCTION_PROFILE_SPEC.md,
 docs/S3_TGCM5_KEY_OTA_ARCHITECTURE.md,
 docs/S3_TGCM5_VERIFICATION_20261105.md.
+
+## S3-TGCM6 — factory trust/floor: host-only model (2026-11-05)
+
+Документация и шаблон factory key roles подготовлены без назначения физических
+eFuse блоков. Проверка не разрешает burn, release или network.
+Модель сравнивает authenticated snapshot generation с mock external floor
+и показывает уязвимость при откате обоих источников. Это НЕ реализация
+криптографического канала, trusted floor или защищённой NVS.
+Production BLOCKED. [ТЗ](docs/S3_TGCM6_FACTORY_TRUST_SPEC.md),
+[ADR](docs/S3_TGCM6_FLOOR_RECOVERY_ADR.md),
+[oracle](docs/S3_TGCM6_TEST_ORACLE.md),
+[отчёт](docs/S3_TGCM6_VERIFICATION_20261105.md).

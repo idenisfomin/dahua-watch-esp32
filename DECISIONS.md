@@ -705,3 +705,15 @@ XTS-AES-128 + два независимых HMAC + три SB digest теорет
 anti-rollback прошивки, не Telegram owner/cursor/pause.
 См. docs/S3_TGCM5_PRODUCTION_PROFILE_SPEC.md
 и docs/S3_TGCM5_KEY_OTA_ARCHITECTURE.md.
+
+## ADR-S3-TGCM6 — нельзя вывести свежесть состояния из eFuse/NVS модели (2026-11-05)
+
+Разрешены только статический factory template и host recovery oracle.
+Нет BLOCK_KEY assignment, аттестации, утверждения оператора или команды burn.
+HMAC/NVS XTS не исключают полный replay корректного Flash-снимка;
+SECURE_VERSION относится к firmware, не к состоянию Telegram.
+Внешний secure element потенциально сохраняет автономность, но
+компонент/протокол/BOM не выбраны. Удалённая квитанция изменяет
+архитектуру без сервера и offline semantics. ADR остаётся OPEN.
+Требуются provenance, authenticated binding, power-cut/HIL и отдельные
+разрешения. [Полный ADR](docs/S3_TGCM6_FLOOR_RECOVERY_ADR.md).

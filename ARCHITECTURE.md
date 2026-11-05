@@ -147,3 +147,14 @@ KEY_PURPOSE=USER не доказывает, что хоть один блок с
 Нужны отдельный аппаратный gate, доверенный floor, OTA/recovery,
 owner coordinator, stop/drain и HIL. TGCM4 остаётся compile-only.
 См. docs/S3_TGCM5_KEY_OTA_ARCHITECTURE.md.
+
+## TGCM6 — независимый источник свежести (2026-11-05)
+
+Символический factory manifest не является аттестацией платы.
+Роли XTS/HMAC и Secure Boot digest разделены, но физические слоты
+и материал ключей неизвестны. Восстановление требует authenticated state
+и независимого монотонного floor. Даже MODEL_MATCH не даёт production допуск.
+Планируемый порядок: реальный stop/drain, durable запись state,
+advance внешнего floor, финальная сверка; при несовпадении STOPPED,
+без автоматического ремонта. На устройстве не реализовано.
+[ADR](docs/S3_TGCM6_FLOOR_RECOVERY_ADR.md).

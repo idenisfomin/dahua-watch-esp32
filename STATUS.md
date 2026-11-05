@@ -1287,3 +1287,25 @@ Telegram/Dahua, включения security, signed OTA и аппаратных 
 Production BLOCKED: ROM SB/FE OFF, неизвестно содержимое KEY blocks,
 нет независимого rollback floor, factory/recovery/FR-01/stop-drain/HIL.
 [Отчёт](docs/S3_TGCM5_VERIFICATION_20261105.md).
+
+## S3-TGCM6 — factory trust/floor offline (2026-11-05)
+
+Вход: TGCM5 clean / HEAD eb64a7e. Новая ветка
+lab/s3-tgcm6-factory-floor-offline-20261105. ТЗ, ADR, oracle
+зафиксированы до кода commit355362a. SDK v5.5.6 SHA
+880a203ae603d08a94d06aa01e0d6761958e5e9e.
+
+Созданы profiles/tgcm6/factory-template.json,
+tools/tgcm6_factory_floor_model.py, тесты и отчёт.
+Блоки eFuse не назначены; KEY_PURPOSE USER не считается EMPTY.
+Валидатор TEMPLATE_VALID/RELEASE_BLOCKED; --require-release exit3.
+Recovery model даже при MODEL_MATCH остаётся STOPPED;
+rollback обоих mock (snapshot,floor) может дать MODEL_MATCH.
+
+TGCM6 53/53 PASS; суммарно с TGCM5/autopilot 103/103 PASS;
+TGCM4 recovery ASan/UBSan/Clang PASS. idf.py build и idf.py size
+PASS только для диагностической single-app конфигурации; bin 204720,
+DIRAM 59843 bytes; security OFF. Hardware/OTA/Telegram/Dahua НЕ проверялись.
+В TGCM6 не открывали serial/ROM, не выполняли reset/Flash/NVS/eFuse,
+network и Dahua delete. Production BLOCKED.
+[Отчёт](docs/S3_TGCM6_VERIFICATION_20261105.md).

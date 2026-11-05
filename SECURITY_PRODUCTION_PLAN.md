@@ -147,3 +147,14 @@ Production BLOCKED. Структурно корректная OTA-разметк
 безопасный запуск, первичное шифрование, подписанный OTA, recovery
 или защиту owner/cursor/pause от отката. До записи нужны отдельные
 разрешения, factory manifest и воспроизводимые аппаратные проверки.
+
+## TGCM6 — factory manifest и anti-rollback state (2026-11-05)
+
+Создан только offline-шаблон key roles; физических eFuse индексов,
+ключей, доказательства пустоты, команд burn и разрешений нет.
+Модель сравнения Telegram state generation с mock independent floor
+всегда возвращает STOPPED. Откат одновременно Flash и floor без
+доверенного независимого источника не обнаруживается.
+SECURE_VERSION относится к firmware, не к owner/cursor/pause.
+Внешний аппаратный источник пока не выбран. Production BLOCKED.
+[ADR](docs/S3_TGCM6_FLOOR_RECOVERY_ADR.md).
