@@ -26,3 +26,11 @@ A positive `retired=true` is a simulated host assertion of finished task, freed 
 - Supply fresh connection-bound auth/time/IP/hostname proof, serialization between Wi-Fi loss and operation admit, callback quiescence and overflow behavior.
 - Verify connection states and errors on physical S3, power-failure, heap/stack and OTA/reboot behavior; integrate only after separate security review.
 - No Dahua mutations, auto-delete, credential handling or network calls. Production admission remains blocked.
+
+## Hardening found during review (post-oracle)
+`tp_init` now requires a zero-initialized owner and explicitly rejects a
+second call while the object remains initialized, including DRAINING and
+QUARANTINED. S01-S03 are supplementary tests added after the original oracle;
+original N01-N30 expectations were not changed. This guard cannot defend
+against an arbitrary caller destroying/zeroing the owner memory and is not
+a durable or device-bound barrier across reboot.

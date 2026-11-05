@@ -10,8 +10,8 @@
 } } while (0)
 
 static tp_owner online(void) {
-    tp_owner o;
-    tp_init(&o);
+    tp_owner o = {0};
+    CHECK(tp_init(&o) == TP_OK);
     CHECK(tp_activate(&o, true) == TP_OK);
     return o;
 }
@@ -26,17 +26,17 @@ static void drain_one(tp_owner *o, tp_ticket t) {
     CHECK(o->state == TP_OFFLINE && o->active_count == 0);
 }
 static void n01(void) {
-    tp_owner o; tp_init(&o);
+    tp_owner o = {0}; CHECK(tp_init(&o) == TP_OK);
     CHECK(o.initialized && o.state == TP_OFFLINE);
     CHECK(o.epoch == 0 && o.active_count == 0);
 }
 static void n02(void) {
-    tp_owner o; tp_init(&o); tp_ticket t = {0};
+    tp_owner o = {0}; CHECK(tp_init(&o) == TP_OK); tp_ticket t = {0};
     CHECK(tp_start(&o, 7, false, &t) == TP_BLOCKED);
     CHECK(o.active_count == 0);
 }
 static void n03(void) {
-    tp_owner o; tp_init(&o);
+    tp_owner o = {0}; CHECK(tp_init(&o) == TP_OK);
     CHECK(tp_activate(&o, false) == TP_BLOCKED);
     CHECK(o.epoch == 0 && o.state == TP_OFFLINE);
 }
@@ -174,7 +174,7 @@ static void n24(void) {
     CHECK(tp_take_cancel(&o, &out) == TP_EMPTY);
 }
 static void n25(void) {
-    tp_owner o; tp_init(&o); o.epoch = UINT64_MAX;
+    tp_owner o = {0}; CHECK(tp_init(&o) == TP_OK); o.epoch = UINT64_MAX;
     CHECK(tp_activate(&o, true) == TP_QUARANTINED_RESULT);
     CHECK(o.epoch == UINT64_MAX && o.state == TP_QUARANTINED);
 }
@@ -207,6 +207,27 @@ static void n29(void) {
     CHECK(o.state == TP_DRAINING && o.active_count == 1);
 }
 
+/* Post-oracle security-review additions: never weaken original N01-N29. */
+static void s01(void) {
+    tp_owner o = online(); tp_ticket t = begin(&o, 7);
+    CHECK(tp_wifi_lost(&o) == TP_OK);
+    CHECK(tp_init(&o) == TP_BLOCKED);
+    CHECK(o.state == TP_DRAINING && o.active_count == 1);
+    CHECK(tp_finish(&o, t, TP_KNOWN_SUCCESS, true) == TP_DROPPED);
+}
+static void s02(void) {
+    tp_owner o = online(); tp_ticket t = begin(&o, 7);
+    CHECK(tp_timeout(&o, t) == TP_QUARANTINED_RESULT);
+    CHECK(tp_init(&o) == TP_BLOCKED);
+    CHECK(o.state == TP_QUARANTINED);
+}
+static void s03(void) {
+    tp_owner o = {0};
+    CHECK(tp_init(&o) == TP_OK);
+    CHECK(tp_init(&o) == TP_BLOCKED);
+    CHECK(tp_init(NULL) == TP_INVALID);
+}
+
 typedef void (*test_fn)(void);
 int main(void) {
     const test_fn cases[] = {
@@ -218,6 +239,9 @@ int main(void) {
         cases[i]();
         printf("N%02u PASS\n", i + 1);
     }
-    printf("29/29 C host scenarios PASS (N30 checked in runner)\n");
+    s01(); puts("S01 PASS");
+    s02(); puts("S02 PASS");
+    s03(); puts("S03 PASS");
+    printf("29/29 predeclared C scenarios + 3/3 review scenarios PASS (N30 in runner)\n");
     return 0;
 }

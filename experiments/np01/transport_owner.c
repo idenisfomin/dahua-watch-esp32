@@ -22,11 +22,19 @@ static tp_slot *lookup(tp_owner *o, tp_ticket ticket) {
     return NULL;
 }
 
-void tp_init(tp_owner *o) {
-    if (o == NULL) return;
+tp_result tp_init(tp_owner *o) {
+    if (o == NULL) return TP_INVALID;
+    if (o->initialized) return TP_BLOCKED;
+    if (o->state != TP_OFFLINE || o->epoch != 0 ||
+        o->serial != 0 || o->active_count != 0) return TP_INVALID;
+    for (unsigned i = 0; i < TP_MAX_OPS; ++i) {
+        if (o->slots[i].live || o->slots[i].cancel_issued)
+            return TP_INVALID;
+    }
     *o = (tp_owner){0};
     o->state = TP_OFFLINE;
     o->initialized = true;
+    return TP_OK;
 }
 
 tp_result tp_activate(tp_owner *o, bool verified_ready) {

@@ -41,9 +41,10 @@ typedef struct {
     tp_slot slots[TP_MAX_OPS];
 } tp_owner;
 
-/* MUST be called only once per real boot on previously unused storage.
- * Reinitialization while resources are live destroys safety bookkeeping. */
-void tp_init(tp_owner *owner);
+/* Initialize a ZERO-INITIALIZED owner exactly once per real boot.
+ * A second call on an initialized owner is blocked; never memset an
+ * initialized owner to bypass quarantine or a pending drain. */
+tp_result tp_init(tp_owner *owner);
 
 /* verified_ready MUST come from a future independent network/transport owner;
  * GOT_IP / CONNECTED events alone are NOT enough. */
