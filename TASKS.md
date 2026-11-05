@@ -478,3 +478,14 @@ FR-11 P0 — продуктовая цель: автономное удален�
 
 [Отчёт](docs/S3_SECURITY_ROM_AUDIT_VERIFICATION_20261105.md),
 [план разрешений и восстановления](docs/S3_SECURITY_ROM_DIAGNOSTIC_PLAN_20261105.md).
+
+## S3-SEC-ROM-R1 — разрешённое чтение2026-11-05
+Два serial/ROM сеанса разрешены владельцем, tools5.6.0.
+03:28:51/03:29:10UTC: security-info и selective28-field summary exit0.
+SB OFF, FE OFF, SPI_BOOT_CRYPT_CNT0, WR_DIS/RD_DIS0, SECURE_VERSION0;
+KEY_PURPOSE0..5 USER, не доказательство пустых блоков.
+HMAC-based protected store hardware gate не проходит.
+default-reset entry, no-stub, hard-reset exit выполнены;
+post-reset app boot NOT VERIFIED, третьего UART открытия не было.
+Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялись.
+[Полный протокол](docs/S3_ROM_SECURITY_READ_VERIFICATION_20261105.md).
