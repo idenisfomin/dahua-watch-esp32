@@ -94,3 +94,11 @@ Implement a one-shot, statically allocated per-ticket **safe-point model**:
 6. No device flashing, Dahua API, TLS networking, eFuse, Flash, OTA
    or production secrets. Outcome can be only HOST VERIFIED,
    SDK COMPILE/LINK ONLY, HIL NOT RUN, PRODUCTION BLOCKED.
+
+## Post-oracle security review supplements
+
+Added R38–R42 without weakening W01–W37: no static task creation after STOP,
+failed static-task create must not leave a live handle, missing real witnesses
+cannot grant eligibility, active callbacks after PARKED still block release,
+and deadline is terminal after repeated STOP. Actual FreeRTOS deletion,
+true platform callback unregister and HIL remain NOT IMPLEMENTED.
