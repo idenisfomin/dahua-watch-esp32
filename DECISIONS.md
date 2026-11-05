@@ -771,3 +771,20 @@ SDK ESP-IDF v5.5.6: `esp_http_client_cleanup` внутри вызывает clos
 epoch остаются отдельными непроверенными условиями. Рабочие HTTPS
 адаптеры, `app_main` и устройства не затрагивались. Production BLOCKED.
 [Анализ](docs/NP02_HOST_VERIFICATION_20261105.md).
+
+## ADR-NP03 — one-shot HTTP handle, SDK compile-only, no forced cancel (2026-11-05)
+
+Для изолированной лабораторной проверки принят однопроходный
+`init→perform→classify→close→cleanup` вместо попыток вызывать
+`esp_http_client_cancel_request` из другой task: последний SDK API
+может открыть новый socket и не доказывает окончание предыдущего
+оператора. NP-03 проверяет код close отдельно от cleanup, в т.ч.
+при cleanup==ESP_OK. Повторный вызов и синхронный reentry блокируются;
+на ошибки следует sticky QUARANTINED, без retry внешних операций.
+
+`sdk_http_port` получает ESP-IDF v5.5.6 типы и собирается отдельно,
+но классифицирует любой ответ как AMBIGUOUS, пока не появился
+проверенный application-level verifier. Host mock PASS не доказывает
+реальный task join/callback quiescence. Никакого подключения к
+`app_main` или работающим Dahua/Telegram, production BLOCKED.
+[Отчёт](docs/NP03_SDK_LIFETIME_HOST_VERIFICATION_20261105.md).

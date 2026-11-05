@@ -1380,3 +1380,25 @@ PASS, exit 0, DIRAM 59843, size tool 204601 байт. Это прежняя
 return code close игнорируется. Реальный stop/drain/worker, HIL,
 Wi-Fi и TCP/TLS не проверялись. Production BLOCKED.
 [Отчёт](docs/NP02_HOST_VERIFICATION_20261105.md).
+
+## NP-03 — SDK HTTP handle one-shot host check (2026-11-05)
+
+Начало: NP-02 ветка, clean HEAD `7828f82`; создана
+`lab/np03-http-sdk-lifetime-host-20261105`.
+Oracle/ТЗ до реализации: `8591bb4`; код и тесты: `c8054f0`.
+Host 30 original oracle scenarios + 3 review scenarios PASS (exit 0)
+под ASan/UBSan; Clang analyzer/symbol audit PASS.
+Два mutation-контроля игнорирования close/cleanup были
+отвергнуты ожидаемыми negative assertions X15/X16.
+ESP-IDF v5.5.6: отдельный NP-03 `idf.py build size` PASS (exit 0),
+реальные SDK headers и исходники NP-03 скомпилированы; inert app_main.
+NP-03 compile-only size tool 191433 байт, DIRAM 56371 байт,
+изолированный sdkconfig с 2MB Flash — НЕ для физической S3.
+Регрессия NP-01/NP-02 PASS, TGCM 212 PASS,
+S3 Autopilot 30/30 PASS (report в ignored build/s3-autopilot).
+Основная неизменённая диагностическая S3 `idf.py reconfigure build size`
+PASS, размер по size tool 204601 байт, DIRAM 59843 байт.
+В текущей прошивке NP-03 НЕ вызывается. Нет serial/Flash/NVS/
+eFuse/OTA, real TCP/TLS, Dahua/Telegram или HIL.
+Host mock VERIFIED, SDK compile-only, PRODUCTION BLOCKED.
+[Отчёт](docs/NP03_SDK_LIFETIME_HOST_VERIFICATION_20261105.md).

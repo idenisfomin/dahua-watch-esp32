@@ -577,3 +577,19 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP02-PRODUCTION | BLOCKED | Witnesses подаются симулятором; нет реального executor/queue, durable epoch или физического доказательства stop/drain |
 
 [Отчёт](docs/NP02_HOST_VERIFICATION_20261105.md). [Oracle](experiments/np02/tests/ORACLE.md).
+
+## NP-03 — host-only SDK handle lifetime bridge (2026-11-05)
+
+| ID | Статус | Фактически подтверждено |
+| --- | --- | --- |
+| NP03-BASE | DONE | Чистый HEAD NP-02 `7828f82`; новая ветка `lab/np03-http-sdk-lifetime-host-20261105` |
+| NP03-ORACLE | DONE | ТЗ и X01–X32 oracle до исходников, коммит `8591bb4` |
+| NP03-IMPLEMENT | HOST MOCK VERIFIED | One-shot HTTP backend, fixed 8-ticket registry, no actual FreeRTOS task, `c8054f0` |
+| NP03-NEGATIVE | HOST PASS | 30 C oracle tests + review R33–R35, ASan/UBSan/Clang; 2 deliberate close/cleanup mutations detected |
+| NP03-SDK | COMPILE/LINK ONLY | Отдельная ESP-IDF v5.5.6 цель, настоящий `esp_http_client.h`, `build size` PASS; inert app_main |
+| NP03-REGRESSION | HOST PASS | NP-01 PASS, NP-02 PASS, TGCM 212 tests PASS, S3 Autopilot 30/30 PASS |
+| NP03-DIAG-BUILD | PASS | Отдельно существующая S3 `reconfigure build size` PASS, образ не изменён / NP-03 не подключён |
+| NP03-REAL-IO/HIL | NOT RUN | Нет реальных TCP/TLS, Wi-Fi stop/drain, worker join или callbacks quiescence |
+| NP03-PRODUCTION | BLOCKED | Модельный owner, нет доверенного release proof и durable epoch, целевая плата не испытывалась |
+
+[Полный отчёт](docs/NP03_SDK_LIFETIME_HOST_VERIFICATION_20261105.md).

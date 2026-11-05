@@ -308,3 +308,11 @@ ESP-IDF сборка пройдены. TGCM10 не включён в app_main.
 [ТЗ](docs/S3_TGCM10_RECEIPT_CONTRACT_SPEC.md),
 [oracle](docs/S3_TGCM10_RECEIPT_TEST_ORACLE.md),
 [отчёт](docs/S3_TGCM10_VERIFICATION_20261105.md).
+
+## NP-03 — offline HTTP SDK handle lifecycle (2026-11-05)
+
+Новый изолированный эксперимент находится в `experiments/np03/`.
+[Техническое задание](experiments/np03/SPEC.md), [oracle](experiments/np03/tests/ORACLE.md),
+[фактический отчёт](docs/NP03_SDK_LIFETIME_HOST_VERIFICATION_20261105.md).
+Host-mock lifecycle и ESP-IDF v5.5.6 compile-only PASS; код не подключён
+к S3 app_main, настоящие TCP/TLS и HIL не выполнялись, production BLOCKED.
