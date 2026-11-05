@@ -111,3 +111,12 @@ asserted (must refuse loop deletion), delayed post after owner retirement
 (must not read a freed SDK handle), and invalid callback event-base
 injection (must quarantine before synthetic callback). These are host-only
 assertions; the real ESP-IDF event loop has not executed on hardware.
+
+## Post-review finding: failed SDK post before last lease release (R44)
+
+A failed SDK post MUST latch owner quarantine before releasing its producer
+lease. Otherwise owner may see zero leases before learning that a queue
+submission failed and incorrectly unregister/delete the loop. R44 pauses
+a real mock SDK post, triggers STOP, then injects a failure: the owner
+MUST refuse unregister/delete. A successful post only means queued,
+not guaranteed delivered; shutdown may discard pending queue entries.

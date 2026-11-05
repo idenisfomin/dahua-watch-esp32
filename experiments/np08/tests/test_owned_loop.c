@@ -519,6 +519,26 @@ static void r43_bad_event_base_no_callback(void) {
     failed(&f);
     REQUIRE(q.callback_hits==0U);
 }
+static void r44_failed_post_concurrent_with_stop(void) {
+    fixture f; setup(&f);
+    atomic_store(&delayed_post,true);
+    q.fail_post=true;
+    delayed_ctx c={.f=&f,.result=NP08_INVALID};
+    pthread_t thread;
+    REQUIRE(pthread_create(&thread,NULL,blocked_post,&c)==0);
+    while(!atomic_load_explicit(&post_entered,memory_order_acquire))
+        sched_yield();
+    REQUIRE(np08_lease_count(&f.owner)==1U);
+    stop_parked(&f);
+    REQUIRE(np08_sdk_teardown(&f.sdk)==NP08_WAIT);
+    atomic_store_explicit(&release_post,true,memory_order_release);
+    REQUIRE(pthread_join(thread,NULL)==0);
+    REQUIRE(c.result==NP08_QUARANTINED);
+    REQUIRE(np08_lease_count(&f.owner)==0U);
+    REQUIRE(np08_sdk_teardown(&f.sdk)==NP08_QUARANTINED);
+    REQUIRE(q.unregister_calls==0U && q.delete_calls==0U);
+    failed(&f);
+}
 /* Additional negative SDK ownership event-loop injection tests. */
 typedef void (*test_case)(void);
 int main(void) {
@@ -534,6 +554,7 @@ int main(void) {
     r41_inflight_sdk_post_stop(); puts("R41 PASS");
     r42_after_retire_no_unsafe_handle_read(); puts("R42 PASS");
     r43_bad_event_base_no_callback(); puts("R43 PASS");
-    puts("L01-L34 and R40-R43 PASS (L35-L39 independent tool gates)");
+    r44_failed_post_concurrent_with_stop(); puts("R44 PASS");
+    puts("L01-L34 and R40-R44 PASS (L35-L39 independent tool gates)");
     return 0;
 }

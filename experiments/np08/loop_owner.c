@@ -77,6 +77,9 @@ np08_status np08_end_post(np08_owner *o,np08_lease *lease,bool sdk_ok) {
     if(!valid(o) || lease==NULL) return NP08_INVALID;
     if(!lease->held) return fault(o);
     if(!ticket_same(o->ticket,lease->ticket)) return NP08_STALE;
+    /* SDK failure must be published before the last lease is released;
+     * otherwise owner can see zero leases and retire the loop first. */
+    if(!sdk_ok) (void)fault(o);
     lease->held=false;
     unsigned current=atomic_load_explicit(&o->leases,memory_order_seq_cst);
     for(;;) {
@@ -84,7 +87,6 @@ np08_status np08_end_post(np08_owner *o,np08_lease *lease,bool sdk_ok) {
         if(atomic_compare_exchange_weak_explicit(&o->leases,&current,
              current-1U,memory_order_seq_cst,memory_order_seq_cst)) break;
     }
-    if(!sdk_ok) return fault(o);
     return np08_get_phase(o)==NP08_FAILED ? NP08_QUARANTINED : NP08_OK;
 }
 np08_status np08_signal_fault(np08_owner *o,tp_ticket t) {
