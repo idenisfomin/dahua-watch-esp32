@@ -1235,3 +1235,18 @@ internal 8-bit heap total 402380/free 384880/largest 319488.
 Текущие исходники/прошивка не изменялись. Отдельная ветка
 `lab/s3-uart-readonly-20261105`.
 [Подробный протокол](docs/S3_UART_READONLY_HIL_20261105.md).
+
+## S3-SEC-ROM-A1 — неинвазивный аудит, 2026-11-05
+
+Base7fb1182 clean; ветка audit/s3-security-rom-preflight-20261105,
+ТЗ e96240a. SDKv5.5.6/SHA880a203ae603d08a94d06aa01e0d6761958e5e9e clean.
+Project tools5.6.0, IDF tools4.12.0; syntax различается. USB node присутствует,
+lsof не нашёл holders. Старый16MiB/mode600 backup SHA256 повторно совпал
+с d73b6dd5a15e469a30629798664fb6e9e5c0ee30ef2679d75858d97a72b6fb15.
+Только metadata/hash/source/help и virtual selective28-field summary.
+Serial/reset/ROM/device writes НЕ выполнялись. Текущие eFuse/SB/FE/HMAC
+UNKNOWN, старое OFF и текущая sdkconfig не являются новым hardware proof.
+Подготовлены exact ROM команды и отдельный R1 consent boundary; возможны
+serial-open reset и штатные volatile watchdog register writes.
+[Отчёт](docs/S3_SECURITY_ROM_AUDIT_VERIFICATION_20261105.md),
+[ROM/HIL план](docs/S3_SECURITY_ROM_DIAGNOSTIC_PLAN_20261105.md).

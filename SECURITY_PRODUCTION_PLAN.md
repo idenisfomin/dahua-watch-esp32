@@ -117,3 +117,21 @@ transport и recovery на hardware не проверены. Нет plaintext fa
 Реальные security features не включены, NVS keys не provisioned.
 [Review](docs/S3_TGCM4_SECURITY_REVIEW.md),
 [отдельный hardware approval plan](docs/S3_TGCM4_HIL_PLAN.md).
+
+## S3 hardware audit уточнения — 2026-11-05
+
+Предыдущие записи OFF относятся к source config/историческим observations;
+текущие eFuse в SEC-ROM-A1 НЕ читались. ROM read-only требует отдельного
+разрешения: остановка приложения/reset/open и volatile tool effects.
+Не использовать nvs_flash_init для диагностики: HMAC схема SDK может
+автоматически provision отсутствующий eFuse key. Existing-only code также
+нельзя выполнять без разрешения на NVS maintenance.
+
+До SB default RD_DIS lock необходимо спланировать FE/HMAC secret keys и
+их read-protection. SB public-key digest, в отличие от секретных ключей,
+должен оставаться readable. Всего6 key slots: XTS256+два HMAC+три SB
+public digests требуют7 и одновременно не помещаются. Factory manifest
+должен учитывать ротацию, signing-key custody и реальный recovery path.
+Это уточнение требований, не разрешение burn/flash и не выполненное HIL.
+[Аудит](docs/S3_SECURITY_ROM_AUDIT_VERIFICATION_20261105.md),
+[план](docs/S3_SECURITY_ROM_DIAGNOSTIC_PLAN_20261105.md).

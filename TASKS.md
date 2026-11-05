@@ -465,3 +465,16 @@ FR-11 P0 — продуктовая цель: автономное удален�
 | UART-R1-COMMIT | DOC ONLY | Код приложения не менялся, raw UART не сохранялся |
 
 [Протокол](docs/S3_UART_READONLY_HIL_20261105.md).
+
+## S3-SEC-ROM-A1 — security inventory / ROM preparation (2026-11-05)
+
+| ID | Статус | Подтверждение |
+|---|---|---|
+| SEC-ROM-SPEC | DONE | e96240a, до non-invasive checks |
+| SEC-ROM-PREFLIGHT | PASS | Git/SDK/tools, USB metadata/lsof, backup checksum |
+| SEC-ROM-COMMANDS | OFFLINE VERIFIED | exact5.6.0 syntax, selective28 fields virtual only |
+| SEC-ROM-ACTUAL | NOT RUN / BLOCKED | R1: ROM/reset/open/read/return permission required |
+| SEC-ROM-PRODUCTION | BLOCKED | Actual eFuse, protected NVS/HIL, floor/owner/FR-01 gaps |
+
+[Отчёт](docs/S3_SECURITY_ROM_AUDIT_VERIFICATION_20261105.md),
+[план разрешений и восстановления](docs/S3_SECURITY_ROM_DIAGNOSTIC_PLAN_20261105.md).
