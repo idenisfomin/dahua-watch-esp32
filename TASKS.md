@@ -662,3 +662,21 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP07-PRODUCTION | BLOCKED | Только синтетические release proofs; отсутствует независимый platform callback barrier и единый сетевой owner |
 
 [Полный отчёт](docs/NP07_RESOURCE_RELEASE_PROOF_VERIFICATION_20261105.md).
+
+
+## NP-08 — custom event loop with producer stop/dispatch quiescence (2026-11-05)
+
+| ID | Статус | Фактически проверенное |
+| --- | --- | --- |
+| NP08-BASE | DONE | Чистый NP-07 HEAD `f9ad286`, ветка `lab/np08-private-loop-quiescence-20261105` |
+| NP08-ORACLE | DONE | ТЗ и independent L01–L39 до кода: `4e56bac` |
+| NP08-MODEL | HOST VERIFIED | C11 producer lease/STOP, custom SDK event loop без dedicated task, fake callback trap: `e80f1c5` |
+| NP08-SECURITY | HOST PASS | L01–L34 + R40–R44 PASS, три мутации выявлены, ASan/UBSan/Clang PASS, 3 повторных финальных host-прогона |
+| NP08-REVIEW-FIX | DONE | Ошибка SDK send фиксируется ДО освобождения lease; `cf7f832`, R44 PASS |
+| NP08-SDK | COMPILE/LINK ONLY | ESP-IDF v5.5.6 Xtensa `reconfigure build size` PASS; `loop_owner.c.obj` реально пересобран |
+| NP08-REGRESSION | PASS | NP01–NP08 PASS, TGCM 212 tests OK, S3 Autopilot 30/30 PASS |
+| NP08-DIAG-BUILD | PASS | Основная S3 `reconfigure build size` PASS, NP08 не подключён |
+| NP08-HIL | NOT RUN | Нет реального event loop на плате, проверки heap/stack, чужих callback и TLS |
+| NP08-PRODUCTION | BLOCKED | Контрактная топология не принудительная; отсутствует platform TLS/worker proof и Wi-Fi admission gate |
+
+[Подробный отчёт](docs/NP08_PRIVATE_LOOP_QUIESCENCE_VERIFICATION_20261105.md).

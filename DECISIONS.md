@@ -872,3 +872,29 @@ NP-07 никогда автоматически не переводит NP-03
 Режим production остаётся BLOCKED до платформенного
 доказательства/интеграционного HIL.
 [Отчёт](docs/NP07_RESOURCE_RELEASE_PROOF_VERIFICATION_20261105.md).
+
+
+## ADR-NP08 — изолированный no-task custom event loop вместо недоказанного join (2026-11-05)
+
+В ESP-IDF v5.5.6 подтверждено: `esp_event_loop_create` с
+`task_name=NULL` не создаёт dedicated task, а callbacks исполняются
+при явном `esp_event_loop_run`. Это позволяет в контролируемой
+топологии назначить одного owner для dispatch, unregister и удаления
+**отдельного** custom event loop. Default event loop и HTTP SDK
+пока не подменяются этим лабораторным решением.
+
+Для producer установлен атомарный STOP + активный счётчик lease.
+Уничтожение loop разрешает модель только после прекращения новых
+отправок, освобождения всех lease, завершения dispatch, состояния
+NP-06 PARKED, STOP и нуля активных callback refs. SDK errors
+переводят объект в quarantine без повторного использования.
+SDK send failure должен устанавливаться ДО освобождения
+последней producer-аренды, иначе возможна гонка с unregister/delete;
+исправлено и покрыто R44. SDK `post==ESP_OK` не гарантирует delivery.
+
+Реальный на ESP32 event-loop runtime, чужие callbacks, FreeRTOS
+worker exit, http_client/TLS и HIL не проверялись. NP-08
+не устанавливает `NP07_CALLBACKS_DRAINED` и не разрешает
+`NP03_WORKER_EXITED`. SDK runtime witness остаётся PENDING.
+Production BLOCKED.
+[Отчёт](docs/NP08_PRIVATE_LOOP_QUIESCENCE_VERIFICATION_20261105.md).

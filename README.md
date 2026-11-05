@@ -371,3 +371,17 @@ compile/link PASS; NP-07 не подключён к S3 `app_main`.
 [oracle](experiments/np07/tests/ORACLE.md),
 [отчёт](docs/NP07_RESOURCE_RELEASE_PROOF_VERIFICATION_20261105.md).
 PRODUCTION BLOCKED.
+
+
+## NP-08 — owned event loop и STOP-barrier producer (2026-11-05)
+
+В `experiments/np08/` исследован отдельный пользовательский
+ESP-IDF event loop без dedicated task, с единственным owner
+`esp_event_loop_run` и атомарным producer lease/STOP.
+Host-model L01–L34 + R40–R44 PASS; негативные мутации обнаружены;
+реальные заголовки ESP-IDF v5.5.6 скомпилированы в независимой
+inert S3 цели. Внешние producer, реальный FreeRTOS callback drain,
+TCP/TLS и аппаратная работа не проверялись. `app_main` не изменён.
+[ТЗ](experiments/np08/SPEC.md), [oracle](experiments/np08/tests/ORACLE.md),
+[отчёт](docs/NP08_PRIVATE_LOOP_QUIESCENCE_VERIFICATION_20261105.md).
+PRODUCTION BLOCKED.

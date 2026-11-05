@@ -1504,3 +1504,32 @@ quiescence, Wi-Fi stop/admission, HIL/Flash/eFuse/NVS/OTA
 и Dahua/Telegram НЕ проверялись.
 PRODUCTION BLOCKED.
 [Подробный отчёт](docs/NP07_RESOURCE_RELEASE_PROOF_VERIFICATION_20261105.md).
+
+
+## NP-08 — owned custom event loop + producer STOP quiescence (2026-11-05)
+
+Стартовая чистая NP-07 `f9ad286`; ветка
+`lab/np08-private-loop-quiescence-20261105`.
+ТЗ и L01–L39 oracle до кода: `4e56bac`; исходники:
+`e80f1c5`; review-fix: `cf7f832`. После фикса SDK
+ошибка send публикуется до освобождения последнего producer lease.
+Host L01–L34 + review R40–R44 PASS, ASan/UBSan/Clang
+и static symbol audit PASS; три повтора финального host-runner PASS.
+4 pthread × 8000 lease попыток при STOP, контролируемое
+перекрытие SDK post, callback self-stop, owner delete fault
+и stale ticket проверены на Mac mock. Три временных source
+мутации (STOP/lease/dispatch guards) обнаружены исходными тестами.
+Изолированный ESP-IDF 5.5.6 Xtensa `idf.py reconfigure build size`
+PASS, exit 0; реальные `loop_owner.c.obj`,
+`sdk_owned_loop.c.obj` подтверждены, `app_main` inert.
+Изолированный size tool 191433 bytes, DIRAM 56371 —
+НЕ runtime ресурсный замер NP-08 из-за возможного dead-strip.
+NP-01..08 PASS, TGCM 212 tests OK,
+S3 Autopilot 30/30 PASS, exit 0, ignored report:
+`build/s3-autopilot/report-20261105T214111Z-89988.json`.
+Основная S3 `idf.py reconfigure build size` PASS, exit 0,
+size tool 204601 bytes/DIRAM 59843; NP-08 НЕ подключён.
+Физическая S3, реальный esp_event callback/FreeRTOS task,
+TCP/TLS resources, Wi-Fi admission, OTA/Flash/eFuse
+не затрагивались. HIL NOT RUN; PRODUCTION BLOCKED.
+[Отчёт](docs/NP08_PRIVATE_LOOP_QUIESCENCE_VERIFICATION_20261105.md).
