@@ -258,6 +258,29 @@ static void e31(void) {
     CHECK(tp_can_send(&f.owner,newer) && f.owner.active_count == 1);
 }
 
+/* Post-oracle review additions: global overflow may have no valid ticket. */
+static void s33(void) {
+    fixture f; setup(&f); tp_ticket t=attach(&f,7);
+    CHECK(np02_global_fault(&f.gate) == NP02_QUARANTINED);
+    quarantined(&f,t);
+}
+static void s34(void) {
+    fixture f; setup(&f);
+    CHECK(np02_wifi_lost(&f.gate) == NP02_OK);
+    CHECK(f.owner.state == TP_OFFLINE);
+    CHECK(np02_global_fault(&f.gate) == NP02_QUARANTINED);
+    CHECK(tp_activate(&f.owner,true) == TP_QUARANTINED_RESULT);
+}
+static void s35(void) {
+    fixture f; setup(&f); tp_ticket t=attach(&f,7), cancel={0};
+    CHECK(np02_wifi_lost(&f.gate) == NP02_OK);
+    CHECK(np02_cancel_next(&f.gate,&cancel) == NP02_OK);
+    all_evidence(&f,t,TP_KNOWN_SUCCESS);
+    CHECK(np02_publish(&f.gate,t) == NP02_DROPPED);
+    CHECK(np02_cancel_result(&f.gate,cancel,true) == NP02_STALE);
+    CHECK(f.owner.state == TP_OFFLINE);
+}
+
 typedef void (*test_fn)(void);
 int main(void) {
     const test_fn tests[] = {
@@ -268,6 +291,9 @@ int main(void) {
         tests[i]();
         printf("E%02u PASS\n", i+1);
     }
-    puts("31/31 NP-02 C host cases PASS (E32 is independent tool/symbol audit)");
+    s33(); puts("S33 PASS");
+    s34(); puts("S34 PASS");
+    s35(); puts("S35 PASS");
+    puts("31/31 NP-02 C oracle + 3/3 post-review scenarios PASS (E32 independent)");
     return 0;
 }

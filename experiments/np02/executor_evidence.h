@@ -77,4 +77,9 @@ np02_status np02_publish(np02_gate *gate, tp_ticket ticket);
 np02_status np02_deadline(np02_gate *gate, tp_ticket ticket);
 np02_status np02_witness_error(np02_gate *gate, tp_ticket ticket);
 
+/* For a LOST/OVERFLOWED event whose ticket cannot be recovered.
+ * Only the serialized owner may invoke this. A future callback producer
+ * must deliver a separate sticky overflow indicator to the owner. */
+np02_status np02_global_fault(np02_gate *gate);
+
 #endif

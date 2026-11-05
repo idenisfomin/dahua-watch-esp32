@@ -153,3 +153,11 @@ np02_status np02_deadline(np02_gate *g, tp_ticket ticket) {
 np02_status np02_witness_error(np02_gate *g, tp_ticket ticket) {
     return np02_deadline(g, ticket);
 }
+
+np02_status np02_global_fault(np02_gate *g) {
+    if (!valid(g)) return NP02_INVALID;
+    /* A missing event means we cannot know which ticket remains active.
+     * Do not try to recover by draining known slots and reopening. */
+    g->owner->state = TP_QUARANTINED;
+    return NP02_QUARANTINED;
+}

@@ -39,3 +39,11 @@ Introduce a *simulated* single-owner evidence protocol BETWEEN a future platform
 - Unit scenarios, negative tests, ASan/UBSan, Clang static analysis and ESP32-S3 cross-compilation pass.
 - Existing NP-01, FR-01 and TGCM regression pass; standalone S3 diagnostic build passes only as existing baseline, not proof of NP-02 integration.
 - Final status: HOST VERIFIED (synthetic evidence only), HIL NOT RUN, PRODUCTION BLOCKED.
+
+## Post-oracle security review: unaddressed global-event loss
+A per-ticket `witness_error(ticket)` cannot react safely to a queue overflow
+that destroys the ticket as well as the event. The new `np02_global_fault()`
+provides a serialized-owner-only sticky quarantine without a ticket.
+Review supplements S33–S35 were added AFTER the frozen E01–E32 oracle.
+A future task/ISR-safe sticky overflow flag and owner polling barrier remain
+UNIMPLEMENTED; the model does not itself detect loss.
