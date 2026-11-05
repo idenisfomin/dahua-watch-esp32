@@ -826,3 +826,26 @@ SDK-port НЕ создаёт FreeRTOS worker, и статус `JOINED` в host �
 и platform deadline остаются отдельными release blockers. HTTP
 на Dahua и production остаются заблокированными.
 [Отчёт](docs/NP05_FREERTOS_MPSC_MAILBOX_VERIFICATION_20261105.md).
+
+
+## ADR-NP06 — persistent worker PARKED не равен WORKER_EXITED (2026-11-05)
+
+Реальный SDK ESP-IDF 5.5.6 предоставляет статическое создание FreeRTOS
+задачи и `vTaskDelete`, но API уведомления и самоуничтожение
+не являются доказанным `join` для освобождённого HTTP/TLS handle.
+В лабораторном NP-06 применяется долгоживущий статический worker,
+который после одноразовой работы докладывает состояние PARKED.
+Это **не** позволяет автоматически испускать NP-03 `WORKER_EXITED`.
+
+Для callbacks принят атомарный `STOP | active_refs` с CAS.
+Положительный переход в модельный RELEASE_CANDIDATE требует нуля
+активных callbacks и двух независимых platform witnesses.
+В SDK-порту оба свидетеля намеренно возвращают PENDING,
+потому что реальная регистрация/отмена callback и task join
+не реализованы. Дедлайн только опрашиваемый, не принудительный
+`vTaskDelete`; при ошибке остаётся QUARANTINED.
+
+Host mock PASS и ESP-IDF compile/link PASS не разрешают
+реальное Wi-Fi/TLS resume, Dahua HTTP или удаление пользователей.
+Production BLOCKED.
+[Анализ](docs/NP06_WORKER_LIFETIME_HOST_VERIFICATION_20261105.md).

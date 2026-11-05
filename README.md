@@ -343,3 +343,16 @@ Production BLOCKED.
 [oracle](experiments/np05/tests/ORACLE.md),
 [отчёт](docs/NP05_FREERTOS_MPSC_MAILBOX_VERIFICATION_20261105.md).
 Production BLOCKED.
+
+
+## NP-06 — эксперимент с безопасной точкой FreeRTOS worker (2026-11-05)
+
+В `experiments/np06/` добавлены одноразовый контракт lifecycle,
+атомарный STOP/refcount барьер для callbacks, mock platform witnesses,
+ограниченный дедлайн с учётом переполнения tick и статический
+FreeRTOS worker. Host тесты PASS и отдельная ESP-IDF v5.5.6 compile-only
+сборка PASS. Настоящее завершение FreeRTOS task, отмена TCP/TLS и
+callback deregistration на плате НЕ доказаны; `app_main` не менялся.
+[ТЗ](experiments/np06/SPEC.md), [oracle](experiments/np06/tests/ORACLE.md),
+[отчёт](docs/NP06_WORKER_LIFETIME_HOST_VERIFICATION_20261105.md).
+Production BLOCKED.

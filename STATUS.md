@@ -1453,3 +1453,26 @@ HIL, реальный FreeRTOS task join, callback quiescence, TCP/TLS
 cancel, OTA/Flash/NVS/eFuse, Dahua/Telegram НЕ запускались.
 PRODUCTION BLOCKED.
 [Отчёт](docs/NP05_FREERTOS_MPSC_MAILBOX_VERIFICATION_20261105.md).
+
+
+## NP-06 — host worker safe-point / callback quiescence (2026-11-05)
+
+Проверенный старт: NP-05 clean HEAD `e723882`; новая ветка
+`lab/np06-worker-quiescence-20261105`. SPEC+oracle до кода
+`e03b245`, модель и SDK harness `754f1c3`.
+Host W01–W33 + security review R38–R42 PASS, ASan/UBSan/Clang PASS,
+3 дополнительных host-прогона PASS. 3 мутации удаления STOP,
+deadline и callback-count check пойманы тестами W14/W23/W16.
+ESP-IDF v5.5.6 separate `idf.py build size` PASS, real Xtensa
+`worker_contract.c.obj` и `sdk_worker.c.obj` подтверждены.
+Isolated size tool 191433 байт, DIRAM 56371, inert `app_main`;
+это не измерение live worker stack/heap.
+Регрессии NP-01–NP-05 PASS; TGCM 212/212 PASS;
+S3 Autopilot 30/30 PASS, exit 0 (report:
+`build/s3-autopilot/report-20261105T205141Z-70729.json`).
+Существующая S3 `idf.py reconfigure build size` PASS, exit 0,
+size tool 204601 байт, DIRAM 59843. NP-06 в прошивку не подключён.
+Реальное task join/exit, callback-unregister, TCP/TLS stop/drain,
+HIL, OTA/eFuse/Flash и сеть Dahua/Telegram НЕ выполнялись.
+Production BLOCKED.
+[Отчёт](docs/NP06_WORKER_LIFETIME_HOST_VERIFICATION_20261105.md).

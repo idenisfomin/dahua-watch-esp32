@@ -628,3 +628,20 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP05-PRODUCTION | BLOCKED | Owner admission barrier, trusted cleanup/worker proof, durable epoch, hardware security ещё отсутствуют |
 
 [Отчёт](docs/NP05_FREERTOS_MPSC_MAILBOX_VERIFICATION_20261105.md).
+
+
+## NP-06 — safe-point worker + callback admission contract (2026-11-05)
+
+| ID | Статус | Критерий / фактический результат |
+| --- | --- | --- |
+| NP06-BASE | DONE | Чистый NP-05 HEAD `e723882`, отдельная ветка `lab/np06-worker-quiescence-20261105` |
+| NP06-ORACLE | DONE | SPEC + W01–W37 до кода: `e03b245` |
+| NP06-MODEL | HOST VERIFIED | Atomic stop/reference gate, one-shot phases, deadline ticks; `754f1c3` |
+| NP06-SECURITY | HOST PASS | W01–W33 + review R38–R42, ASan/UBSan/Clang, 3× повторение, 3 negative mutations PASS |
+| NP06-SDK | COMPILE/LINK ONLY | Отдельная S3 IDF v5.5.6 target PASS; реальный `xTaskCreateStatic` исходник скомпилирован, `app_main` inert |
+| NP06-REGRESSION | PASS | NP01–NP05 PASS, TGCM 212 tests PASS, S3 Autopilot 30/30 PASS |
+| NP06-DIAG-BUILD | PASS | Старая S3 `idf.py reconfigure build size` PASS, NP06 не включён |
+| NP06-HIL | NOT RUN | Нет рабочего RTOS execution, trusted join, callback unregister, real HTTP/TLS drain |
+| NP06-PRODUCTION | BLOCKED | Нет независимой platform quiescence/worker-exit evidence, atomic Wi-Fi admission или durable epoch |
+
+[Отчёт](docs/NP06_WORKER_LIFETIME_HOST_VERIFICATION_20261105.md).
