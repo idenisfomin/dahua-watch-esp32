@@ -1,0 +1,13 @@
+menu "NP09 isolated laboratory HIL preflight"
+
+    config NP09_HIL_AUTORUN
+        bool "Enable NP09 single-loop synthetic device test after boot (requires separate flash approval)"
+        default n
+        help
+            OFF by default. This option does not authorize device flashing.
+            When explicitly enabled for an approved isolated lab board,
+            app_main runs a one-shot synthetic esp_event custom-loop test.
+            No Wi-Fi, Dahua, Telegram, HTTP, OTA, NVS, or eFuse calls.
+            A failure leaves static context allocated until reboot.
+
+endmenu
