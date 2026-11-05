@@ -532,3 +532,18 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | TGCM9-PRODUCTION | BLOCKED | Независимый hardware floor и recovery/stop-drain не реализованы |
 
 [Верификация](docs/S3_TGCM9_MAC_VERIFICATION_20261105.md).
+
+## S3-TGCM10 — synthetic receipt contract (2026-11-05)
+
+| ID | Статус | Критерий / факт |
+| --- | --- | --- |
+| TGCM10-SPEC | DONE | ТЗ/oracle до реализации, commit e07106b |
+| TGCM10-IMPLEMENT | HOST PASS | HMAC/SHA256 canonical mock receipt, no device functions |
+| TGCM10-NEGATIVE | HOST PASS | 46/46, tamper/replay/context/generation/type/domain |
+| TGCM10-REGRESSION | HOST PASS | 231/231 TGCM5–10+autopilot; TGCM4 recovery ASan/UBSan/Clang |
+| TGCM10-BUILD | DIAGNOSTIC PASS | ESP-IDF v5.5.6 build+size; security config OFF, TGCM10 не подключён |
+| TGCM10-HW | BLOCKED | Ни одного authenticated independent counter hardware доказательства |
+| TGCM10-HIL | NOT RUN | Нет операций с платой, Flash/NVS/eFuse и power-cut |
+| TGCM10-PRODUCTION | BLOCKED | Full tuple replay возможен при компрометации floor/nonce; trust anchor нет |
+
+[Отчёт](docs/S3_TGCM10_VERIFICATION_20261105.md).

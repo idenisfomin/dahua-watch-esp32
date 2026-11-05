@@ -158,3 +158,14 @@ Production BLOCKED. Структурно корректная OTA-разметк
 SECURE_VERSION относится к firmware, не к owner/cursor/pause.
 Внешний аппаратный источник пока не выбран. Production BLOCKED.
 [ADR](docs/S3_TGCM6_FLOOR_RECOVERY_ADR.md).
+
+## TGCM10 — mock receipt binding, не security release (2026-11-05)
+
+HMAC-SHA256 связывание snapshot digest, generation, mock floor,
+synthetic device/witness и challenge проверяется только Python host.
+Отсутствует аппаратно аутентифицированный independent monotonic
+source и защищённая операция counter+snapshot binding.
+Повтор старого корректного tuple возможен в модели, поэтому
+MODEL_MATCH остаётся STOPPED/RELEASE_BLOCKED. Security eFuse,
+подпись OTA, FLASH/NVS encryption и auto-delete не активированы.
+[Результаты](docs/S3_TGCM10_VERIFICATION_20261105.md).

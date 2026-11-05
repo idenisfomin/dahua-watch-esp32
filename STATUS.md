@@ -1323,3 +1323,23 @@ RELEASE_BLOCKED. TGCM4 ASan/UBSan/Clang recovery PASS.
 size tool 204601 байт. В app_main модель не включена. Не было
 hardware/Flash/eFuse/OTA/Telegram/Dahua или HIL.
 [Полный отчёт](docs/S3_TGCM9_MAC_VERIFICATION_20261105.md).
+
+## S3-TGCM10 — host HMAC receipt model (2026-11-05)
+
+Исходная ветка lab/s3-tgcm7-9-offline-gates-20261105,
+HEAD d204f2d, clean. Новая ветка
+lab/s3-tgcm10-receipt-contract-offline-20261105.
+ТЗ/oracle зафиксированы до кода commit e07106b.
+ESP-IDF v5.5.6 SHA 880a203ae603d08a94d06aa01e0d6761958e5e9e.
+
+Созданы tools/tgcm10_mock_receipt.py (only host) и tests.
+HMAC binds canonical mock receipt/context, но не проверяет
+реальную аппаратную монотонность. Старый полный tuple в модели
+может пройти; MODEL_MATCH не открывает сеть/удаление.
+Выполнены 46/46 TGCM10 тестов, 231/231 TGCM5-10+autopilot,
+TGCM4 ASan/UBSan/Clang PASS, диагностический idf.py build
+и idf.py size PASS: bin 0x31fb0 (204720 B),
+DIRAM 59843 B. sdkconfig security OFF, single-app.
+Никакого device/serial/reset/Flash/NVS/eFuse/HIL, OTA,
+Telegram/Dahua. Production BLOCKED.
+[Отчёт](docs/S3_TGCM10_VERIFICATION_20261105.md).

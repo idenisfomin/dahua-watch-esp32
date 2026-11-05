@@ -295,3 +295,16 @@ ESP-IDF сборка. 168 синтетических fault cases без нару
 NO_POLL, NO_DELETE, NO_ACK, RELEASE_BLOCKED. Исправлены две ошибки обработки
 некорректных данных; нет реализации доверенного floor/NVS или device-HIL.
 [Отчёт](docs/S3_TGCM9_MAC_VERIFICATION_20261105.md).
+
+## S3-TGCM10 — контракт HMAC receipt (2026-11-05)
+
+Синтетический свидетель свежести реализован только в host Python:
+tools/tgcm10_mock_receipt.py и tools/test_tgcm10_mock_receipt.py.
+Сверка digest/context/challenge/counter/HMAC не является аппаратной
+аттестацией или anti-rollback. Даже MODEL_MATCH всегда STOPPED;
+production, network/ACK/delete запрещены. 46/46 host tests,
+общая регрессия 231/231, TGCM4 recovery sanitizers и диагностическая
+ESP-IDF сборка пройдены. TGCM10 не включён в app_main.
+[ТЗ](docs/S3_TGCM10_RECEIPT_CONTRACT_SPEC.md),
+[oracle](docs/S3_TGCM10_RECEIPT_TEST_ORACLE.md),
+[отчёт](docs/S3_TGCM10_VERIFICATION_20261105.md).

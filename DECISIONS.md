@@ -728,3 +728,15 @@ SECURE_VERSION относится к firmware, не к состоянию Telegr
 Первоначально обнаруженные invalid committed generation и orphan pending_durable
 исправлены и покрыты тестами. Production BLOCKED.
 [Проверки](docs/S3_TGCM9_MAC_VERIFICATION_20261105.md).
+
+## ADR-S3-TGCM10 — MAC binding не заменяет trusted floor (2026-11-05)
+
+Допущен только mock receipt HMAC-SHA256 для проверки canonical
+context binding в host тестах. Ключи fixtures синтетические, нет
+внешнего issuer/доказанного independent monotonic counter.
+Даже когда receipt соответствует digest, nonce, identity и floor,
+всё равно STOPPED/NO_POLL/NO_DELETE/NO_ACK/RELEASE_BLOCKED.
+Контракт не интегрируется в firmware. Microchip TNGTLS counter
+не связан с ключами; I2C read не доказывает подлинность floor.
+Не внедрять production без factory protocol, independent hardware
+provenance и HIL. [Отчёт](docs/S3_TGCM10_VERIFICATION_20261105.md).

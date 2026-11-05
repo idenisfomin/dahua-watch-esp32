@@ -158,3 +158,12 @@ owner coordinator, stop/drain и HIL. TGCM4 остаётся compile-only.
 advance внешнего floor, финальная сверка; при несовпадении STOPPED,
 без автоматического ремонта. На устройстве не реализовано.
 [ADR](docs/S3_TGCM6_FLOOR_RECOVERY_ADR.md).
+
+## TGCM10 — граница доверия mock witness (2026-11-05)
+
+Host-only contract HMAC-SHA256 связывает лишь тестовые поколения,
+snapshot SHA-256, synthetic device/witness IDs и nonce. Он не
+обеспечивает аппаратной независимости counter, защищённой генерации
+nonce, восстановления после power-cut или crypto custody. Полный replay
+снимка, счётчика и challenge может пройти модель; release BLOCKED.
+Прошивка не изменена. См. docs/S3_TGCM10_RECEIPT_CONTRACT_SPEC.md.
