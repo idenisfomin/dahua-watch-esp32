@@ -385,3 +385,21 @@ TCP/TLS и аппаратная работа не проверялись. `app_m
 [ТЗ](experiments/np08/SPEC.md), [oracle](experiments/np08/tests/ORACLE.md),
 [отчёт](docs/NP08_PRIVATE_LOOP_QUIESCENCE_VERIFICATION_20261105.md).
 PRODUCTION BLOCKED.
+
+
+## NP-09 — безопасная подготовка HIL, без прошивки (2026-11-06)
+
+В `experiments/np09/` созданы независимая HIL-цель
+ESP-IDF v5.5.6 с `CONFIG_NP09_HIL_AUTORUN=n` по умолчанию,
+синтетический C event-loop test candidate, строгий
+host-валидатор serial transcript и fault-injection тесты.
+Host: 24 schema cases + 4 mutations + реальный C генератор
+лога на mock SDK и 9 негативных режимов PASS.
+Изолированная S3 сборка с autorun=n и отдельная
+**compile-only** сборка с autorun=y PASS; никакой firmware
+на устройство не записывался. Настоящие HIL H01–H13
+остаются NOT RUN; release и auto-delete BLOCKED.
+[ТЗ](experiments/np09/SPEC.md),
+[oracle](experiments/np09/tests/ORACLE.md),
+[план HIL](docs/NP09_HIL_TEST_PLAN_20261106.md),
+[отчёт](docs/NP09_HIL_PREFLIGHT_VERIFICATION_20261106.md).

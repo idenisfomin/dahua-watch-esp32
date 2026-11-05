@@ -1533,3 +1533,41 @@ size tool 204601 bytes/DIRAM 59843; NP-08 НЕ подключён.
 TCP/TLS resources, Wi-Fi admission, OTA/Flash/eFuse
 не затрагивались. HIL NOT RUN; PRODUCTION BLOCKED.
 [Отчёт](docs/NP08_PRIVATE_LOOP_QUIESCENCE_VERIFICATION_20261105.md).
+
+
+## NP-09 — synthetic HIL preflight, actual HIL not authorized (2026-11-06)
+
+База NP-08 clean HEAD `427daa2`;
+ветка `lab/np09-hil-preflight-20261106`.
+SPEC/oracle/HIL plan до кода `4f94805`;
+C synthetic candidate, serial schema validator, C host SDK mock
+`5a98a3c`; generated alternate build ignore `f51123c`.
+Host 24 unittest PASS; 4 mutations schema detection PASS;
+C `np09_hil_run()` на host SDK mock выдаёт корректный
+транскрипт (parser: `TRANSCRIPT_SCHEMA_OK (NOT_HIL_VERIFIED)`);
+8 негативных SDK modes и 1 bad metric отвергнуты.
+ASan/UBSan, Clang analyzer и запрещённые API audit PASS.
+ESP-IDF v5.5.6 default `AUTORUN=n` compile/link PASS
+(`idf.py size` 191433 B, DIRAM 56371);
+отдельный opt-in `AUTORUN=y` compile/link PASS
+(201921 B; `xtensa-esp32s3-elf-nm` подтвердил
+символ `np09_hil_run` в ELF). Оба образа НЕ прошивались;
+Flash config изолированной цели 2MB — не рабочая N16R8.
+NP01..NP08 host regressions PASS; TGCM 212 tests OK;
+S3 Autopilot 30/30 PASS, exit 0 (ignored report:
+`build/s3-autopilot/report-20261105T222456Z-6698.json`).
+Неизменённая S3 diagnostic build PASS, size tool
+204601 B, DIRAM 59843. H01–H13 NOT RUN,
+реальной serial/heap/stack/FreeRTOS quiescence нет.
+
+Предварительные failures: парсер требовал 11, а не
+10 фреймов — исправлен без изменения frozen oracle;
+первый mutation runner неверно ссылался на тест —
+исправлен test-target; S3 Autopilot первый раз
+отказался из-за dirty Git, повторён после commit
+без `--allow-dirty`. Отдельный ночной runner
+`tools/nightly_regression.py` сохранён независимым
+коммитом `0677944` и не относится к NP-09 реализации.
+
+**HIL NOT RUN; PRODUCTION BLOCKED.**
+[Отчёт](docs/NP09_HIL_PREFLIGHT_VERIFICATION_20261106.md).

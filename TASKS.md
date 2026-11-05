@@ -680,3 +680,23 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP08-PRODUCTION | BLOCKED | Контрактная топология не принудительная; отсутствует platform TLS/worker proof и Wi-Fi admission gate |
 
 [Подробный отчёт](docs/NP08_PRIVATE_LOOP_QUIESCENCE_VERIFICATION_20261105.md).
+
+
+## NP-09 — HIL preflight, prepare-only, no device flash (2026-11-06)
+
+| ID | Статус | Проверенный факт / gate |
+| --- | --- | --- |
+| NP09-BASE | DONE | Исходный чистый NP-08 HEAD `427daa2`; ветка `lab/np09-hil-preflight-20261106` |
+| NP09-SPEC | DONE | frozen SPEC + P01–P27 oracle + HIL plan до кода, commit `4f94805` |
+| NP09-MODEL | HOST VERIFIED | `np09_hil_run()` синтетический C candidate и serial transcript validator, commit `5a98a3c` |
+| NP09-NEGATIVE | HOST PASS | 24 Python cases, 4 original-oracle-detected mutations, C mock success и 9 fault modes |
+| NP09-COMPILE-DEFAULT | PASS / NO DEVICE | ESP-IDF 5.5.6 target `idf.py build size` PASS, `CONFIG_NP09_HIL_AUTORUN=n`, inert `app_main` |
+| NP09-COMPILE-OPTIN | PASS / NO DEVICE | Отдельный build + SDKCONFIG в /tmp с `AUTORUN=y` PASS, символ `np09_hil_run` связан в ELF; НЕ прошивался |
+| NP09-REGRESSION | PASS | NP-01..08 PASS, TGCM 212 OK, S3 Autopilot 30/30 PASS, исходная S3 diagnostic build PASS |
+| NP09-HARDWARE | **NOT RUN** | H01–H13: нет аппаратного разрешения, serial capture, board/partition review |
+| NP09-PRODUCTION | **BLOCKED** | Нет подтверждения FreeRTOS/callback quiescence, TCP/TLS worker, Wi-Fi admission, hardware security |
+
+Ночной runner `tools/nightly_regression.py` относится к отдельному
+этапу тестирования и закоммичен как `0677944`; он не входит
+в коммиты реализации NP09.
+[Отчёт](docs/NP09_HIL_PREFLIGHT_VERIFICATION_20261106.md).

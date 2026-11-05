@@ -898,3 +898,28 @@ worker exit, http_client/TLS и HIL не проверялись. NP-08
 `NP03_WORKER_EXITED`. SDK runtime witness остаётся PENDING.
 Production BLOCKED.
 [Отчёт](docs/NP08_PRIVATE_LOOP_QUIESCENCE_VERIFICATION_20261105.md).
+
+
+## ADR-NP09 — compile-only кандидат HIL и независимый логовый oracle (2026-11-06)
+
+NP-08 — host-model с настоящими SDK заголовками, а не работающий
+на ESP32 тест. Нельзя принимать `RETIRED` или serial `PASS`
+за доказательство физического освобождения callback context.
+В NP09 выделена собственная ESP-IDF цель с default
+`CONFIG_NP09_HIL_AUTORUN=n`: она не запускает даже
+синтетический тест через `app_main`, пока не принято отдельное
+hardware approval решение. Отдельная сборка autorun=y проверена
+**только** на компиляторе и линкере, физически не запускалась.
+
+Вывод лога проверяет строгий fail-closed Python oracle;
+при успешном форматном результате выводится только
+`TRANSCRIPT_SCHEMA_OK (NOT_HIL_VERIFIED)`.
+Текст не является свидетельством устройства; настоящий
+HIL требует operator attestation, SHA-256 собранного образа,
+read-only board info, результатов serial capture,
+повторов и аппаратных fault-injection. H04–H11 не реализованы
+в candidate и не считаются пройденными.
+Никакой auto-enable сетевого транспорта, Dahua delete,
+Flash/eFuse/OTA в NP-09 нет.
+[План](docs/NP09_HIL_TEST_PLAN_20261106.md),
+[отчёт](docs/NP09_HIL_PREFLIGHT_VERIFICATION_20261106.md).
