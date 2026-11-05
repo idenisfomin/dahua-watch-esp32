@@ -102,3 +102,12 @@ MUST be committed before code.
 5. Regression NP01..07, TGCM, S3 autopilot and original S3 build.
 6. Truthful status: host model verified, SDK compile/link only,
    HIL not run; production blocked.
+
+## Post-oracle security review (R40–R43)
+
+Added controlled self-stop during dispatch (must not unregister until
+callback returns), an actual mock SDK post held in-flight while STOP is
+asserted (must refuse loop deletion), delayed post after owner retirement
+(must not read a freed SDK handle), and invalid callback event-base
+injection (must quarantine before synthetic callback). These are host-only
+assertions; the real ESP-IDF event loop has not executed on hardware.
