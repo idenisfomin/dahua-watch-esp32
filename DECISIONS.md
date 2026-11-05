@@ -740,3 +740,17 @@ context binding в host тестах. Ключи fixtures синтетическ
 не связан с ключами; I2C read не доказывает подлинность floor.
 Не внедрять production без factory protocol, independent hardware
 provenance и HIL. [Отчёт](docs/S3_TGCM10_VERIFICATION_20261105.md).
+
+## ADR-NP01 — isolated owner ledger, no runtime transport wiring (2026-11-05)
+
+Исходный commit/ветка NP-01.1 не найдены. Вместо изменения рабочей
+прошивки создана независимая лабораторная ветка от доступного clean
+`6264e6e`. Реализован bounded single-owner C ledger, отделённый от
+FR-01/P5/P6, ESP-IDF, реальных сокетов и network callbacks.
+Wi-Fi loss запрещает новые операции, epoch не переоткрывается до
+подтверждения освобождения всех ресурсов; при cleanup ambiguity/timeout
+действует sticky quarantine. Повторный `tp_init` блокируется.
+Верификация хоста не является доказательством TCP/TLS cleanup.
+Нельзя подключать в app_main или включать auto-delete до реального SDK
+executor + cancellation evidence, serialized ordering и HIL.
+[Основание/проверки](docs/NP01_HOST_VERIFICATION_20261105.md).

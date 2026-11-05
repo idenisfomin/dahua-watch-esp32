@@ -547,3 +547,18 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | TGCM10-PRODUCTION | BLOCKED | Full tuple replay возможен при компрометации floor/nonce; trust anchor нет |
 
 [Отчёт](docs/S3_TGCM10_VERIFICATION_20261105.md).
+
+## NP-01-HOST — isolated transport operation owner (2026-11-05)
+
+| ID | Статус | Критерий / факт |
+| --- | --- | --- |
+| NP01-BASELINE | DEVIATION RECORDED | `0aa43a3` / `lab/np00-np02-host-20261105` не обнаружены; база `6264e6e`, отдельная ветка |
+| NP01-SPEC | DONE | Независимый oracle и ТЗ до реализации: `5f13e7a` |
+| NP01-MODEL | HOST VERIFIED | Pure C, 8 slots, owner_id + epoch + serial, fail-closed DRAINING/QUARANTINED |
+| NP01-TEST | HOST PASS | N01–N30 и S01–S03 PASS, ASan/UBSan/Clang static review |
+| NP01-REGRESSION | HOST PASS | TGCM 212/212, FR01/P5, S3 autopilot 30/30; повторный post-review прогон S3 30/30 PASS |
+| NP01-BUILD | DIAGNOSTIC PASS | IDF v5.5.6 build+size существующей прошивки; NP01 НЕ подключён |
+| NP01-TCP/TLS-HIL | NOT RUN | Нет реальных Wi-Fi, TCP/TLS, callback quiescence и device tests |
+| NP01-PRODUCTION | BLOCKED | Нет подтверждённого cleanup/transport proof и durable epoch |
+
+[Техническое задание](experiments/np01/SPEC.md). [Отчёт](docs/NP01_HOST_VERIFICATION_20261105.md).

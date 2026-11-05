@@ -1343,3 +1343,21 @@ DIRAM 59843 B. sdkconfig security OFF, single-app.
 Никакого device/serial/reset/Flash/NVS/eFuse/HIL, OTA,
 Telegram/Dahua. Production BLOCKED.
 [Отчёт](docs/S3_TGCM10_VERIFICATION_20261105.md).
+
+## NP-01 — host-only TCP/TLS lifecycle ledger (2026-11-05)
+
+Заявленная исходная точка `lab/np00-np02-host-20261105`, `0aa43a3`
+недоступна. Реальная чистая база `6264e6e`; создана ветка
+`lab/np01-host-tcp-owner-from-6264e6e-20261105`.
+ТЗ/oracle до кода: `5f13e7a`; реализация: `d1cbcf0`;
+исправление найденного при ревью re-init bypass: `d39c4ce`.
+NP-01: 29 C oracle + N30 static/symbol + 3 post-review tests PASS,
+ASan/UBSan и Clang static analyzer PASS.
+TGCM: 212 unit PASS. FR-01/P5: 30000 cycles PASS. S3 autopilot:
+30/30 host PASS (первый прогон); повторный post-review прогон 30/30 PASS (exit 0), оба отчёта в
+ignored build/s3-autopilot.
+ESP-IDF v5.5.6 / 880a203a: baseline diagnostic build/size PASS,
+образ 0x31fb0, DIRAM 59843 байт; NP-01 в прошивку НЕ встроен.
+HIL, реальные TCP/TLS, Wi-Fi reconnect, Flash/eFuse и Dahua/Telegram
+НЕ запускались. Production BLOCKED.
+[Отчёт](docs/NP01_HOST_VERIFICATION_20261105.md).
