@@ -593,3 +593,20 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP03-PRODUCTION | BLOCKED | Модельный owner, нет доверенного release proof и durable epoch, целевая плата не испытывалась |
 
 [Полный отчёт](docs/NP03_SDK_LIFETIME_HOST_VERIFICATION_20261105.md).
+
+
+## NP-04 — bounded SPSC serialized owner + synthetic worker witnesses (2026-11-05)
+
+| ID | Статус | Фактически подтверждено |
+| --- | --- | --- |
+| NP04-BASE | DONE | Исходный чистый NP-03 HEAD `65361f9`; ветка `lab/np04-serialized-owner-queue-20261105` |
+| NP04-ORACLE | DONE | ТЗ+Q01–Q33 зафиксированы до кода, commit `bb482cb` |
+| NP04-MODEL | HOST VERIFIED | C11 atomic SPSC 8 slots + sticky flags + строгий mock witness owner, commit `a8fb619` |
+| NP04-REVIEW | HOST PASS | Q01–Q30 + R34–R37 + Q31 ASan/UBSan/Clang; 30 000 SPSC events + 3 повторения; 3 мутационных контроля PASS; review commit `b45a265` |
+| NP04-IDF | COMPILE/LINK ONLY | Отдельный IDF v5.5.6 `build size` PASS, настоящий Xtensa объект `owner_queue.c.obj`, inert app_main |
+| NP04-REGRESSION | PASS | NP-01/NP-02/NP-03 PASS; TGCM 212 tests; S3 autopilot 30/30 дважды после чистого Git |
+| NP04-DIAG-BUILD | PASS | Существующая S3 `idf.py reconfigure build size` PASS; NP-04 не интегрирован |
+| NP04-HIL | NOT RUN | Нет FreeRTOS worker, ISR/MPSC, реального TLS close, task-join или Wi-Fi admission barrier |
+| NP04-PRODUCTION | BLOCKED | Только host-only, нет durable epoch, нет аппаратных измерений и реального drain |
+
+[Отчёт](docs/NP04_SPSC_OWNER_QUEUE_HOST_VERIFICATION_20261105.md).

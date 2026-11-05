@@ -316,3 +316,16 @@ ESP-IDF сборка пройдены. TGCM10 не включён в app_main.
 [фактический отчёт](docs/NP03_SDK_LIFETIME_HOST_VERIFICATION_20261105.md).
 Host-mock lifecycle и ESP-IDF v5.5.6 compile-only PASS; код не подключён
 к S3 app_main, настоящие TCP/TLS и HIL не выполнялись, production BLOCKED.
+
+
+## NP-04 — host-only очередь owner и mock task witnesses (2026-11-05)
+
+Отдельный эксперимент `experiments/np04/`: ограниченная SPSC-очередь
+на 8 событий, sticky WIFI_LOST/OVERFLOW/FAULT, mock-проверки
+worker join/callback quiescence. ТЗ/oracle зафиксированы до кода.
+Host sanitizer/pthread stress и независимый ESP-IDF compile-only PASS,
+но FreeRTOS worker, реальные TCP/TLS и устройство НЕ проверялись.
+[Спецификация](experiments/np04/SPEC.md),
+[oracle](experiments/np04/tests/ORACLE.md),
+[отчёт](docs/NP04_SPSC_OWNER_QUEUE_HOST_VERIFICATION_20261105.md).
+Production BLOCKED.

@@ -788,3 +788,23 @@ epoch остаются отдельными непроверенными усл�
 реальный task join/callback quiescence. Никакого подключения к
 `app_main` или работающим Dahua/Telegram, production BLOCKED.
 [Отчёт](docs/NP03_SDK_LIFETIME_HOST_VERIFICATION_20261105.md).
+
+
+## ADR-NP04 — bounded SPSC with out-of-band sticky fail-stop signals (2026-11-05)
+
+Принята изолированная модель с одним producer и сериализованным
+consumer/owner (НЕ MPSC/ISR). Очередь на 8 событий применяет C11
+atomic release/acquire, а overflow/fault/Wi-Fi loss фиксирует
+вне очереди через атомарные sticky bits. Переполнение запрещает
+продолжение и переводит NP-02 в QUARANTINED; нельзя молча терять
+свидетельство освобождения handle.
+
+JOINED/QUIESCED события НЕ считаются доказательствами: они вызывают
+только host mock witness (VERIFIED/PENDING/FAILED). Строгая NP-03
+последовательность сохраняется, без прямого сетевого вызова.
+Контрольные отрицательные мутации обнаруживаются тестами.
+Атомарность относительно реального Wi-Fi потери, blocking I/O,
+межзадачная MPSC, настоящие FreeRTOS join/callback quiescence
+и durable recovery остаются неподтверждёнными. Production BLOCKED.
+[Спецификация](experiments/np04/SPEC.md),
+[отчёт](docs/NP04_SPSC_OWNER_QUEUE_HOST_VERIFICATION_20261105.md).

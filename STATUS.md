@@ -1402,3 +1402,29 @@ PASS, размер по size tool 204601 байт, DIRAM 59843 байт.
 eFuse/OTA, real TCP/TLS, Dahua/Telegram или HIL.
 Host mock VERIFIED, SDK compile-only, PRODUCTION BLOCKED.
 [Отчёт](docs/NP03_SDK_LIFETIME_HOST_VERIFICATION_20261105.md).
+
+
+## NP-04 — isolated SPSC owner queue with sticky faults (2026-11-05)
+
+Исходная ветка NP-03, clean HEAD `65361f9`; новая ветка
+`lab/np04-serialized-owner-queue-20261105`. ТЗ/oracle до реализации
+коммит `bb482cb`; код, модель и тесты `a8fb619`;
+security-review R36/R37 `b45a265`.
+Host Q01–Q30 + review R34–R37 PASS, Clang/ASan/UBSan/static symbol
+PASS, 30 000 events single-producer/single-consumer pthread,
+три повторных host-прогона PASS. Три преднамеренных изменения
+(игнорирование overflow, потери Wi-Fi, pending proof) были
+выявлены исходными негативными тестами без изменения oracle.
+IDF v5.5.6 отдельная NP-04 сборка/линковка PASS: настоящий
+Xtensa `owner_queue.c.obj` проверен; inert app_main, size tool
+191433 байт, DIRAM 56371. Не runtime оценка NP-04 (dead-strip).
+Регрессии NP-01/NP-02/NP-03 PASS, TGCM 212/212 PASS,
+S3 autopilot 30/30 PASS дважды (оба exit 0 после чистого Git).
+Первую попытку autopilot Git guard отклонил с exit 2 из-за
+незакоммиченных NP-04 файлов; защита не отключалась.
+Основная S3 диагностическая `idf.py reconfigure build size` PASS,
+size tool 204601 байт, DIRAM 59843; NP-04 в app_main НЕ подключён.
+Реальный FreeRTOS MPSC, task join/callbacks, atomic admission
+barrier, TCP/TLS и HIL НЕ проверены. Никаких Dahua/Telegram сетей,
+Flash/eFuse/NVS/OTA/device операций. PRODUCTION BLOCKED.
+[Подробный отчёт](docs/NP04_SPSC_OWNER_QUEUE_HOST_VERIFICATION_20261105.md).
