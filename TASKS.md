@@ -562,3 +562,18 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP01-PRODUCTION | BLOCKED | Нет подтверждённого cleanup/transport proof и durable epoch |
 
 [Техническое задание](experiments/np01/SPEC.md). [Отчёт](docs/NP01_HOST_VERIFICATION_20261105.md).
+
+## NP-02-HOST — serialized transport executor evidence (2026-11-05)
+
+| ID | Статус | Критерий / подтверждение |
+| --- | --- | --- |
+| NP02-BASE | DONE | От чистого NP-01 HEAD `54de687`, отдельная ветка `lab/np02-host-executor-evidence-20261105` |
+| NP02-ORACLE | DONE | ТЗ и независимый E01–E32 oracle до кода: `592b7e5` |
+| NP02-IMPLEMENT | HOST VERIFIED | Бounded 8 slots, точные ticket/epoch, последовательный evidence gate; код `532c058` |
+| NP02-NEGATIVE | HOST PASS | E01–E32 и post-review S33–S35 PASS с ASan/UBSan/Clang; security fix `3dad5eb` |
+| NP02-REGRESSION | HOST PASS | NP-01 PASS, TGCM 212/212 PASS, Autopilot 30/30 PASS дважды, в т.ч. после security review |
+| NP02-BUILD | DIAGNOSTIC PASS | Xtensa cross-compile NP-02 PASS; исходный S3 build/size PASS после последовательного повторения; код NP-02 не в firmware |
+| NP02-HIL | NOT RUN | Реальный HTTP, Wi-Fi, worker, TLS, cleanup и ESP32-S3 не проверялись |
+| NP02-PRODUCTION | BLOCKED | Witnesses подаются симулятором; нет реального executor/queue, durable epoch или физического доказательства stop/drain |
+
+[Отчёт](docs/NP02_HOST_VERIFICATION_20261105.md). [Oracle](experiments/np02/tests/ORACLE.md).

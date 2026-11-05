@@ -754,3 +754,20 @@ Wi-Fi loss запрещает новые операции, epoch не перео
 Нельзя подключать в app_main или включать auto-delete до реального SDK
 executor + cancellation evidence, serialized ordering и HIL.
 [Основание/проверки](docs/NP01_HOST_VERIFICATION_20261105.md).
+
+## ADR-NP02 — synthetic stage witnesses, not transport release (2026-11-05)
+
+Выделен host-only `np02_gate` поверх NP-01. Только завершение
+последовательных IO_RETURN, CLOSE_OK, CLEANUP_OK, WORKER_EXITED и
+CALLBACKS_QUIESCED допускает `tp_finish(...,retired=true)` в модели.
+Отдельный `np02_global_fault()` блокирует модель, если потерян весь
+callback/ticket (например, будущий queue overflow).
+
+SDK ESP-IDF v5.5.6: `esp_http_client_cleanup` внутри вызывает close,
+но игнорирует код close и возвращает ESP_OK для ненулевого handle;
+`esp_http_client_cancel_request` заново открывает socket. Поэтому
+успех cleanup/cancel не равен доказанной остановке TCP/TLS.
+Реальный executor, callbacks/worker lifetime, события Wi-Fi и durable
+epoch остаются отдельными непроверенными условиями. Рабочие HTTPS
+адаптеры, `app_main` и устройства не затрагивались. Production BLOCKED.
+[Анализ](docs/NP02_HOST_VERIFICATION_20261105.md).

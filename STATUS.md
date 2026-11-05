@@ -1361,3 +1361,22 @@ ESP-IDF v5.5.6 / 880a203a: baseline diagnostic build/size PASS,
 HIL, реальные TCP/TLS, Wi-Fi reconnect, Flash/eFuse и Dahua/Telegram
 НЕ запускались. Production BLOCKED.
 [Отчёт](docs/NP01_HOST_VERIFICATION_20261105.md).
+
+## NP-02 — simulated executor retirement evidence (2026-11-05)
+
+Начальная точка: `54de687`, чистая NP-01 ветка. Новая ветка
+`lab/np02-host-executor-evidence-20261105`. ТЗ+oracle до кода
+`592b7e5`; host-model `532c058`; post-review global fault
+`3dad5eb`. NP-02: E01–E32 и S33–S35 PASS, ASan/UBSan и
+Clang Static Analyzer PASS. Xtensa cross-compile PASS.
+Повторные NP-01 тесты PASS; TGCM 212/212 PASS; S3 Autopilot
+30/30 PASS дважды (до и после review, оба exit 0).
+Диагностическая сборка IDF v5.5.6: первая одновременная сборка
+FAIL на отсутствующем `build_properties.temp.cmake`, причина не
+доказана. Последовательная `idf.py reconfigure build size` —
+PASS, exit 0, DIRAM 59843, size tool 204601 байт. Это прежняя
+диагностическая прошивка, NP-02 туда НЕ включён.
+Проверена реализация ESP-IDF `esp_http_client_cleanup`: внутренний
+return code close игнорируется. Реальный stop/drain/worker, HIL,
+Wi-Fi и TCP/TLS не проверялись. Production BLOCKED.
+[Отчёт](docs/NP02_HOST_VERIFICATION_20261105.md).
