@@ -1476,3 +1476,31 @@ size tool 204601 байт, DIRAM 59843. NP-06 в прошивку не подк�
 HIL, OTA/eFuse/Flash и сеть Dahua/Telegram НЕ выполнялись.
 Production BLOCKED.
 [Отчёт](docs/NP06_WORKER_LIFETIME_HOST_VERIFICATION_20261105.md).
+
+
+## NP-07 — host resource release evidence / SDK event API compile-only (2026-11-05)
+
+Начало: NP-06 clean HEAD `224e8ca`, ветка
+`lab/np07-resource-release-proof-20261105`.
+SPEC и независимый P01–P36 oracle до реализации `85623e9`.
+Модель и тесты `76c220f`. Host P01–P31 + R37–R43 PASS;
+ASan/UBSan + Clang static analyzer + `nm -u` PASS,
+3 повторных host-прогона PASS. 4 pthread producers по
+4000 callback попыток и отдельно 30000 guard enter/leave;
+R43 — контролируемый overlap STOP и удерживаемого callback.
+3 негативных мутации close/cleanup/drain проверок обнаружены.
+Отдельный ESP-IDF v5.5.6 `idf.py build size` PASS (exit 0),
+реальные Xtensa `release_proof.c.obj` и
+`sdk_event_release.c.obj` скомпилированы, inert `app_main`.
+Unit NP-01..NP-07 PASS; TGCM 212 OK;
+S3 Autopilot 30/30 PASS (exit 0), отчёт ignored
+`build/s3-autopilot/report-20261105T211144Z-79157.json`.
+Неизменённая S3 `idf.py reconfigure build size` PASS,
+size tool 204601 байт, DIRAM 59843; NP-07 НЕ подключён.
+Isolated size tool 191433 байт, DIRAM 56371 — не оценка
+реальных runtime ресурсов NP-07.
+Настоящие socket/TLS resources, task join, event-loop
+quiescence, Wi-Fi stop/admission, HIL/Flash/eFuse/NVS/OTA
+и Dahua/Telegram НЕ проверялись.
+PRODUCTION BLOCKED.
+[Подробный отчёт](docs/NP07_RESOURCE_RELEASE_PROOF_VERIFICATION_20261105.md).

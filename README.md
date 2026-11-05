@@ -356,3 +356,18 @@ callback deregistration на плате НЕ доказаны; `app_main` не �
 [ТЗ](experiments/np06/SPEC.md), [oracle](experiments/np06/tests/ORACLE.md),
 [отчёт](docs/NP06_WORKER_LIFETIME_HOST_VERIFICATION_20261105.md).
 Production BLOCKED.
+
+
+## NP-07 — release evidence и fault-injection (2026-11-05)
+
+Изолированная лабораторная модель в `experiments/np07/` раздельно
+учитывает результаты `esp_http_client_close`/cleanup,
+завершение NP-03 операции, NP-06 STOP/PARKED,
+event-handler unregister и независимое callback drain.
+NP-07 не подтверждает реальный FreeRTOS task exit или сетевой
+TCP/TLS drain. Host fault-injection PASS, отдельная ESP-IDF v5.5.6
+compile/link PASS; NP-07 не подключён к S3 `app_main`.
+[ТЗ](experiments/np07/SPEC.md),
+[oracle](experiments/np07/tests/ORACLE.md),
+[отчёт](docs/NP07_RESOURCE_RELEASE_PROOF_VERIFICATION_20261105.md).
+PRODUCTION BLOCKED.

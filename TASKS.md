@@ -645,3 +645,20 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP06-PRODUCTION | BLOCKED | Нет независимой platform quiescence/worker-exit evidence, atomic Wi-Fi admission или durable epoch |
 
 [Отчёт](docs/NP06_WORKER_LIFETIME_HOST_VERIFICATION_20261105.md).
+
+
+## NP-07 — release proof ledger + SDK event unregister compile-only (2026-11-05)
+
+| ID | Статус | Фактически проверенное |
+| --- | --- | --- |
+| NP07-BASE | DONE | Исходный чистый NP-06 HEAD `224e8ca`; ветка `lab/np07-resource-release-proof-20261105` |
+| NP07-ORACLE | DONE | ТЗ/P01–P36 до исходников; коммит `85623e9` |
+| NP07-MODEL | HOST VERIFIED | Atomic evidence ledger с отдельными close/cleanup/unregister/drain proof, интеграция fake NP-03 и NP-06; коммит `76c220f` |
+| NP07-SECURITY | HOST PASS | P01–P31, review R37–R43, ASan/UBSan/Clang, три повторных host-прогона, 3 mutation controls |
+| NP07-SDK | COMPILE/LINK ONLY | Реальный IDF 5.5.6 `esp_event_handler_instance_unregister` source скомпилирован отдельным Xtensa объектом; runtime barrier всегда PENDING |
+| NP07-REGRESSION | PASS | NP-01..NP-06 PASS, TGCM 212/212 PASS, S3 Autopilot 30/30 PASS |
+| NP07-DIAG-BUILD | PASS | Основная неизменённая S3 `reconfigure build size` PASS |
+| NP07-HIL | NOT RUN | Нет реального event-loop drain, FreeRTOS join, TLS handle lifetime или аппаратной проверки |
+| NP07-PRODUCTION | BLOCKED | Только синтетические release proofs; отсутствует независимый platform callback barrier и единый сетевой owner |
+
+[Полный отчёт](docs/NP07_RESOURCE_RELEASE_PROOF_VERIFICATION_20261105.md).

@@ -849,3 +849,26 @@ Host mock PASS и ESP-IDF compile/link PASS не разрешают
 реальное Wi-Fi/TLS resume, Dahua HTTP или удаление пользователей.
 Production BLOCKED.
 [Анализ](docs/NP06_WORKER_LIFETIME_HOST_VERIFICATION_20261105.md).
+
+
+## ADR-NP07 — запрет считать SDK cleanup / unregister доказательством quiescence (2026-11-05)
+
+После чтения установленного ESP-IDF 5.5.6 подтверждено:
+`esp_http_client_cleanup` внутри повторно закрывает HTTP
+connection и игнорирует результат этого close; отдельно успешно
+выполненный cleanup не доказывает результат явного close.
+`esp_event_handler_instance_unregister` отменяет регистрацию
+обработчика в default event loop, но реальная гарантия отсутствия
+уже исполняющихся callbacks этим опытом не проверена.
+
+Поэтому NP-07 фиксирует только индивидуальные свидетельства
+операционного уровня (HTTP effect, explicit close, cleanup,
+NP-03 result) и отдельно требует unregister+callback drain,
+STOP и отсутствие NP-06 активных ссылок. Положительный
+результат в host тестах зависит от явного синтетического
+host witness. Реальный SDK-порт barrier ВСЕГДА PENDING.
+NP-07 никогда автоматически не переводит NP-03
+`WORKER_EXITED` и не открывает network transport.
+Режим production остаётся BLOCKED до платформенного
+доказательства/интеграционного HIL.
+[Отчёт](docs/NP07_RESOURCE_RELEASE_PROOF_VERIFICATION_20261105.md).
