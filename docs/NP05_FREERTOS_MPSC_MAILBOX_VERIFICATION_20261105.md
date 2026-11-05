@@ -46,7 +46,7 @@ https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/syst
 | NP-05 host | `sh experiments/np05/tests/run.sh` | M01–M32 PASS, R37–R39 PASS, exit 0 |
 | Инструментальный gate | ASan/UBSan, `clang --analyze`, `nm -u` из того же runner | M34 PASS, no reported defects in tested paths |
 | 4 task producer host stress | M28, 4 pthread × 3 000 events с контролем capacity; уникальность 12 000 serial | PASS; только Mac mock, не FreeRTOS |
-| Независимые mutation negative controls | 3 временные изменённые копии source, исходные oracle/tests без изменений | 3/3 ожидаемо обнаружены |
+| Независимые mutation negative controls | 4 временные изменённые копии source, исходные oracle/tests без изменений | 4/4 ожидаемо обнаружены |
 | ESP-IDF SDK declarations/link | `cd experiments/np05/idf && idf.py -DIDF_TARGET=esp32s3 reconfigure build size` | M33 PASS, exit 0; `mpsc_owner.c` и `sdk_queue.c` скомпилированы |
 | NP-01 regression | `sh experiments/np01/tests/run.sh` | PASS |
 | NP-02 regression | `sh experiments/np02/tests/run.sh` | PASS |
@@ -60,6 +60,8 @@ https://docs.espressif.com/projects/esp-idf/en/v5.5.6/esp32s3/api-reference/syst
 отвергнуто сценарием M08; игнорирование `NP05_RECV_FAULT` — M10;
 игнорирование `NP05_STICKY_WIFI` — M12. Это подтверждает реакцию
 тестов на конкретные ошибки, но не полноту тестового покрытия.
+Четвёртый контроль проверил запрет ненулевого времени ожидания
+при отправке в FreeRTOS queue (ожидаемый FAIL).
 
 SDK compile-only `idf.py size`: 191433 bytes учитываемых секций,
 DIRAM 56371 bytes; изолированный target имеет inert `app_main`,
@@ -68,11 +70,12 @@ DIRAM 56371 bytes; изолированный target имеет inert `app_main`
 
 ## Отрицательные результаты и разбор
 
-1. Первый concurrent build через два `idf.py` в одном каталоге
-   завершился ошибкой CMake/bootloader requirements. Отдельный
-   последовательный `reconfigure build size` выполнился с exit 0.
-   Причину гонки CMake не доказывает один повтор, но совместный
-   build directory является подтверждённым фактором риска.
+1. Обнаружены два одновременно выполнявшихся процесса `idf.py`
+   с одним каталогом сборки и общим файлом журнала. Их результаты
+   нельзя считать независимым воспроизводимым прогоном.
+   Отдельная последовательная сборка `reconfigure build size`
+   выполнена с exit 0. Причина возможного сбоя параллельных
+   сборок по доступным журналам достоверно не установлена.
 2. Первый M28 pthread stress fail произошёл из-за ошибки
    `do/while continue` в тестовом генераторе лимита событий.
    Исправлен сам генератор, oracle не изменялся.
@@ -80,6 +83,11 @@ DIRAM 56371 bytes; изолированный target имеет inert `app_main`
    означает **пропуск classify**, но однократные close и cleanup;
    ожидание исправлено на init+perform+close+cleanup, а не
    притворный happy-path. Этапы закрытия продолжают проверяться.
+4. Дополнительный тест R37 первоначально выявил, что WIFI_LOST,
+   поступивший во время mock HTTP perform, не переводил owner из ONLINE
+   до возврата. Исправлено в `np05_leave`: при завершении owner
+   выполняется проверка sticky и обработка stop в NP-04; R37 теперь
+   проходит. Это не даёт возможности прервать уже блокирующий HTTP.
 
 ## Security review: production/HIL blockers
 

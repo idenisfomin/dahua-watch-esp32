@@ -1437,15 +1437,16 @@ Flash/eFuse/NVS/OTA/device операций. PRODUCTION BLOCKED.
 до кода — `9539b66`, реализация — `c1f5c6b`.
 M01–M32 и security review R37–R39 PASS, ASan/UBSan/Clang PASS.
 Host MPSC: 4 pthread × 3000 событий, отсутствие пропусков и дубликатов
-в пределах контролируемого mock-прогона. Три негативные мутации
-overflow/receive fault/Wi-Fi loss были обнаружены тестами.
+в пределах контролируемого mock-прогона. Четыре негативные мутации
+overflow/receive fault/Wi-Fi loss/zero-wait были обнаружены тестами.
 NP-01/NP-02/NP-03/NP-04 PASS; TGCM 212 tests OK; S3 Autopilot
 30/30 PASS, exit 0; отчёт в ignored build/s3-autopilot.
 ESP-IDF v5.5.6 target NP-05 последовательный `reconfigure build size`
 PASS, код 0: реальный FreeRTOS static-queue adapter compiled,
 inert `app_main`; отчёт `idf.py size` 191433 bytes/DIRAM 56371.
-Первая сборка ошиблась при конкурентных CMake вызовах в одном каталоге,
-не игнорировалась; отдельный последовательный повтор прошёл.
+Обнаружены конкурентные сборки в одном каталоге с общим журналом;
+их результат нельзя считать независимой проверкой. Отдельный
+последовательный повтор прошёл; причина возможного сбоя не подтверждена.
 Основная S3 `idf.py reconfigure build size` PASS, размер учитываемых
 секций 204601 байт, DIRAM 59843; NP05 в main НЕ подключён.
 HIL, реальный FreeRTOS task join, callback quiescence, TCP/TLS

@@ -620,7 +620,7 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP05-ORACLE | DONE | Контракт и M01–M36 зафиксированы до кода коммитом `9539b66` |
 | NP05-IMPLEMENT | HOST MOCK VERIFIED | SDK MPSC-static-queue wrapper; serial owner NP-04 bridge; исходники `c1f5c6b` |
 | NP05-HOST | PASS | M01–M32 + R37–R39, ASan/UBSan/Clang, 4 pthread×3000 events |
-| NP05-NEGATIVE | PASS | 3 mutation controls обнаружили игнорирование overflow/receive failure/Wi-Fi loss |
+| NP05-NEGATIVE | PASS | 4 mutation controls обнаружили игнорирование overflow/receive failure/Wi-Fi loss/zero-wait |
 | NP05-SDK | COMPILE/LINK ONLY | Отдельная ESP-IDF v5.5.6 target `reconfigure build size` exit 0, реальный `sdk_queue.c` compiled; `app_main` inert |
 | NP05-REGRESSION | PASS | NP01–NP04 PASS, TGCM 212 PASS, S3 Autopilot 30/30 PASS |
 | NP05-S3-BUILD | DIAGNOSTIC PASS | Неизменённая S3 `reconfigure build size` exit 0; NP05 не wired |
