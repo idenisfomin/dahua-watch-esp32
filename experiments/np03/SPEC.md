@@ -48,3 +48,14 @@ Host tests compile the same SDK bridge against a **header mock of the exact refe
 - Persistent QUARANTINED is RAM-only. No task join, true callback quiescence, queue overflow producer, durable epoch, or physical TCP/TLS drain is proven. `np03_run_once` is synchronous, not an interruptible worker.
 - Hardware, eFuse, Flash, OTA, Wi-Fi, Dahua, Telegram, and real network calls are strictly out of scope.
 - Target outcome may only be **HOST MOCK VERIFIED / SDK COMPILE-ONLY**, **HIL NOT RUN**, **PRODUCTION BLOCKED**.
+
+## Security review (supplement after frozen oracle)
+- During synchronous backend execution the owner has `busy=true`. An
+  attempted re-entry into NP-03 from its callback forces QUARANTINED;
+  best-effort close+cleanup still runs once (host review test R33).
+- An unknown numeric application outcome also quarantines (R34).
+- Extended SDK configuration prechecks cover CN override, event_handler,
+  keep-alive and bounded timeout (R35).
+- These are additional checks: they do not prove races between different
+  FreeRTOS tasks. The single-owner and callback-quiescence constraints
+  remain unverified in any real I/O context.
