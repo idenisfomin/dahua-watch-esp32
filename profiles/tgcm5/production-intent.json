@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "status": "CANDIDATE_ONLY",
+  "target": "esp32s3",
+  "esp_idf_tag": "v5.5.6",
+  "flash_bytes": 16777216,
+  "partition_table_offset": 65536,
+  "partition_csv": "partitions.candidate.csv",
+  "release_requested": false,
+  "device_operations_allowed": false,
+  "key_plan": {
+    "efuse_blocks": 6,
+    "xts_bits": 128,
+    "nvs_hmac_up": 1,
+    "enrollment_hmac_up": 1,
+    "secure_boot_digest_slots": [
+      0,
+      1,
+      2
+    ],
+    "block_assignment": null,
+    "inventory_proven_unused": false
+  },
+  "release_proofs": {
+    "hardware_security_verified": false,
+    "protected_owner_state_verified": false,
+    "independent_rollback_floor_verified": false,
+    "signed_ota_recovery_hil_verified": false,
+    "fr01_transport_retirement_hil_verified": false,
+    "physical_enrollment_verified": false,
+    "safety_stop_drain_verified": false,
+    "dahua_network_policy_verified": false
+  }
+}

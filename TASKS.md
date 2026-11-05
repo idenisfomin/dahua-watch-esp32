@@ -489,3 +489,17 @@ default-reset entry, no-stub, hard-reset exit выполнены;
 post-reset app boot NOT VERIFIED, третьего UART открытия не было.
 Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялись.
 [Полный протокол](docs/S3_ROM_SECURITY_READ_VERIFICATION_20261105.md).
+
+## S3-TGCM5 — офлайн-кандидат production-профиля (2026-11-05)
+
+| ID | Статус | Критерий / доказательство |
+| --- | --- | --- |
+| TGCM5-SPEC | DONE | ТЗ/oracle/архитектура до кода; commit 62fcaf7 |
+| TGCM5-PROFILE | STRUCTURAL PASS | Кандидат 16 MiB принят IDF gen_esp32part --secure v2; в сборку не включён |
+| TGCM5-VALIDATOR | HOST PASS | 31/31 Python; обычный exit 0 при RELEASE_BLOCKED, --require-release exit 3 |
+| TGCM5-REGRESSION | HOST/BUILD PASS | Python autopilot 19/19; TGCM4 recovery ASan/UBSan/Clang; диагностическая idf.py build+size |
+| TGCM5-EFUSE | BLOCKED | KEY_PURPOSE=USER не доказывает пустоту; provisioning не выполнялся |
+| TGCM5-PRODUCTION | BLOCKED | SB/FE реально OFF; нет signed OTA/floor/FR-01/owner coordinator/stop-drain/HIL |
+| TGCM5-HIL | NOT RUN | Нет TGCM5 операций с устройством или сбросов |
+
+[Отчёт](docs/S3_TGCM5_VERIFICATION_20261105.md).

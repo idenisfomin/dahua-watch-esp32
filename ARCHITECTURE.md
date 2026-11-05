@@ -134,3 +134,16 @@ validation -> future network owner. Token выдаётся только посл
 не anti-rollback или hardware attestation. Reinit/deinit только single owner.
 HMAC backend, NVS gate и recovery compile-only; app_main не изменён.
 [ТЗ](docs/S3_TGCM4_OWNER_RECOVERY_SPEC.md).
+
+## TGCM5 — граница заводского доверия, не поведение прошивки (2026-11-05)
+
+Офлайн-профиль намерений отделяет проектные роли ключей и разметку Flash
+от реального eFuse inventory и необратимого provisioning.
+Кандидат: таблица на 0x10000, два OTA-слота по 7 MiB, отдельный guard_sec;
+текущая прошивка использует старую single-app разметку.
+Проектные роли XTS128 + два HMAC + три SB digest занимают 6/6 блоков.
+KEY_PURPOSE=USER не доказывает, что хоть один блок свободен.
+Статический валидатор никогда не выдаёт production admission.
+Нужны отдельный аппаратный gate, доверенный floor, OTA/recovery,
+owner coordinator, stop/drain и HIL. TGCM4 остаётся compile-only.
+См. docs/S3_TGCM5_KEY_OTA_ARCHITECTURE.md.

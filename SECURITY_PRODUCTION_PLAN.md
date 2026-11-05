@@ -135,3 +135,15 @@ public digests требуют7 и одновременно не помещают
 Это уточнение требований, не разрешение burn/flash и не выполненное HIL.
 [Аудит](docs/S3_SECURITY_ROM_AUDIT_VERIFICATION_20261105.md),
 [план](docs/S3_SECURITY_ROM_DIAGNOSTIC_PLAN_20261105.md).
+
+## TGCM5 — статический кандидат (2026-11-05)
+
+Добавлен только офлайн-профиль profiles/tgcm5/production-intent.json
+и таблица profiles/tgcm5/partitions.candidate.csv; включения security
+и разрешений на действия с устройством нет. XTS128 + два HMAC +
+три SB digest требуют все 6 теоретических блоков; KEY_PURPOSE=USER
+не доказывает их свободу. Для отдельного AEAD trust key резерва нет.
+Production BLOCKED. Структурно корректная OTA-разметка не доказывает
+безопасный запуск, первичное шифрование, подписанный OTA, recovery
+или защиту owner/cursor/pause от отката. До записи нужны отдельные
+разрешения, factory manifest и воспроизводимые аппаратные проверки.

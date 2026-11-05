@@ -1,0 +1,10 @@
+# TGCM5 ONLY: not connected to sdkconfig; never flash as-is.
+# Candidate ESP32-S3 16MiB; partition table at 0x10000 (NOT current 0x8000).
+# guard_sec requires separately verified HMAC-based NVS encrypted-init, NOT flash-encrypted CSV flag.
+# Name,Type,SubType,Offset,Size,Flags
+nvs,data,nvs,0x11000,0x6000,
+otadata,data,ota,0x17000,0x2000,
+guard_sec,data,nvs,0x19000,0x8000,
+phy_init,data,phy,0x21000,0x1000,
+ota_0,app,ota_0,0x30000,0x700000,
+ota_1,app,ota_1,0x730000,0x700000,

@@ -262,3 +262,14 @@ app_main diagnostic; настоящие секреты и устройства �
 [проверки](docs/S3_TGCM4_OWNER_RECOVERY_VERIFICATION.md),
 [security review](docs/S3_TGCM4_SECURITY_REVIEW.md),
 [план HIL](docs/S3_TGCM4_HIL_PLAN.md).
+
+## S3-TGCM5 — кандидат production-профиля без аппаратных операций (2026-11-05)
+
+Ветка lab/s3-tgcm5-production-profile-offline-20261105. Созданы документы
+по ролям заводских ключей и OTA, кандидат разделов для 16 MiB и офлайн-валидатор.
+Кандидат НЕ подключён к sdkconfig или CMake; app_main остаётся
+диагностическим, production BLOCKED. Даже для корректной структуры
+валидатор возвращает STRUCTURE_VALID / RELEASE_BLOCKED и не обращается
+к устройству. Подробности: docs/S3_TGCM5_PRODUCTION_PROFILE_SPEC.md,
+docs/S3_TGCM5_KEY_OTA_ARCHITECTURE.md,
+docs/S3_TGCM5_VERIFICATION_20261105.md.

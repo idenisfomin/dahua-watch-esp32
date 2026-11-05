@@ -1261,3 +1261,29 @@ default-reset entry, no-stub, hard-reset exit выполнены;
 post-reset app boot NOT VERIFIED, третьего UART открытия не было.
 Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялись.
 [Полный протокол](docs/S3_ROM_SECURITY_READ_VERIFICATION_20261105.md).
+
+## S3-TGCM5 — статический production-intent (2026-11-05)
+
+База HEAD3552b8e, исходная ветка audit/s3-rom-security-read-20261105
+clean; новая lab/s3-tgcm5-production-profile-offline-20261105.
+Документационный коммит 62fcaf7. Добавлены JSON/CSV кандидатной
+разметки 16 MiB, не подключённые к sdkconfig/CMake. Текущая прошивка
+продолжает использовать single-app 0x8000 и выключенные security flags.
+
+gen_esp32part.py ESP-IDF v5.5.6 с --secure v2, --offset 0x10000,
+--flash-size 16MB принял кандидат: ota_0/ota_1 по 7 MiB,
+guard_sec 32 KiB, binary partition table 3072 байта.
+Host-validator: 31/31 PASS; корректный профиль VALID/BLOCKED,
+--require-release exit3. Autopilot Python19/19 PASS.
+TGCM4 recovery ASan/UBSan/Clang PASS.
+
+Две первые попытки диагностической сборки не состоялись из-за PATH
+(не обнаружен cmake; затем Python3.14 вместо 3.11). После исправления
+PATH idf.py build и idf.py size успешны: bin0x31fb0 (204720 байт),
+DIRAM59843 байт, bootloader0x4ff0. Это НЕ production-сборка/HIL.
+
+В ходе TGCM5 не было serial/reset/ROM, операций с Flash/NVS/eFuse,
+Telegram/Dahua, включения security, signed OTA и аппаратных проверок.
+Production BLOCKED: ROM SB/FE OFF, неизвестно содержимое KEY blocks,
+нет независимого rollback floor, factory/recovery/FR-01/stop-drain/HIL.
+[Отчёт](docs/S3_TGCM5_VERIFICATION_20261105.md).

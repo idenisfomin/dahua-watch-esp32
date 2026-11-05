@@ -687,3 +687,21 @@ Owner+cursor+pause проверяются полностью до выдачи t
 stop/drain остаются BLOCKED. app_main не активировать.
 [ТЗ](docs/S3_TGCM4_OWNER_RECOVERY_SPEC.md),
 [review](docs/S3_TGCM4_SECURITY_REVIEW.md).
+
+## ADR-S3-TGCM5 — структурная проверка не является допуском (2026-11-05)
+
+Выбраны неисполняемый JSON production intent, кандидат CSV и
+stdlib-only офлайн-валидатор. Он отклоняет разрешения release/записи
+и всегда выдаёт RELEASE_BLOCKED: без аппаратной проверки eFuse,
+HMAC NVS, независимого anti-rollback floor, recovery/OTA и HIL
+никакой security admission невозможен.
+
+XTS-AES-128 + два независимых HMAC + три SB digest теоретически
+занимают 6/6 блоков. XTS256 требует 7/6 — этот план отклоняется.
+Реальные BLOCK_KEY не назначены; разрешений на burn/flash/reset нет.
+Альтернатива включить production ESP-IDF security Kconfig прямо
+в диагностической прошивке отклонена из-за риска автоматических
+необратимых действий при будущей загрузке. SECURE_VERSION —
+anti-rollback прошивки, не Telegram owner/cursor/pause.
+См. docs/S3_TGCM5_PRODUCTION_PROFILE_SPEC.md
+и docs/S3_TGCM5_KEY_OTA_ARCHITECTURE.md.

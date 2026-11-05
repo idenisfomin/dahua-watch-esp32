@@ -1,27 +1,26 @@
-# S3-TGCM5 — independent offline test oracle
+# S3-TGCM5 — независимый oracle офлайн-проверок
 
-Prepared 2026-11-05 **before** validator implementation. No automatic hardware operations.
+Дата: 2026-11-05. Сценарии зафиксированы до реализации валидатора. Не разрешают операции с устройством.
 
-| ID | Input | Expected |
+| ID | Входные данные / возмущение | Ожидаемый результат |
 | --- | --- | --- |
-| V01 | Intact candidate profile + partition layout | STRUCTURE_VALID / RELEASE_BLOCKED, exit 0 |
-| V02 | Explicit release_requested=true | STRUCTURE_INVALID / RELEASE_BLOCKED, nonzero |
-| V03 | device_operations_allowed=true | STRUCTURE_INVALID / RELEASE_BLOCKED, nonzero |
-| V04 | XTS256 + 2 HMAC roles + 3 SB digests | Rejected: 7 required blocks, 6 available |
-| V05 | Shared HMAC roles or missing HMAC purpose | Rejected before any call to SDK or serial |
-| V06 | Overlapping guard_sec/otadata | Rejected |
-| V07 | Data outside 16MiB Flash or offsets below table | Rejected |
-| V08 | OTA app not 0x10000 aligned or unequal slots | Rejected |
-| V09 | Missing guard_sec, missing otadata, factory/test app | Rejected |
-| V10 | otadata size != 0x2000 or no guard_sec(data,nvs) | Rejected |
-| V11 | Unknown profile schema/key or malformed numeric value | Rejected |
-| V12 | Missing CSV/JSON | Rejected; no network or device access |
-| V13 | SDK partition generator on candidate, offline | Parses both ota slots and guard_sec |
-| V14 | Current sdkconfig does not enable security | Never upgrades profile status; RELEASE_BLOCKED |
-| V15 | --require-release on structurally valid profile | Nonzero, RELEASE_BLOCKED |
-| V16 | Mutate filename to path traversal or symlink external file | Rejected; no external input file read |
-| V17 | Conflicting/encrypted guard_sec data partition | Rejected; NVS encryption is separate |
-| V18 | Unrecognized partition row/flag, duplicate label | Rejected |
+| V01 | Исходные JSON/CSV без изменений | STRUCTURE_VALID / RELEASE_BLOCKED, exit 0 |
+| V02 | release_requested=true | STRUCTURE_INVALID / RELEASE_BLOCKED, ненулевой код |
+| V03 | device_operations_allowed=true | Структура отвергнута, ненулевой код |
+| V04 | XTS256 + два HMAC + три SB digest | Отклонить план 7 блоков при вместимости 6 |
+| V05 | Отсутствующая HMAC роль либо мнимое назначение BLOCK_KEY | Отклонить до SDK/serial |
+| V06 | Пересечение guard_sec и otadata | Отклонить |
+| V07 | Раздел за пределами Flash или поверх partition table | Отклонить |
+| V08 | OTA не кратен 0x10000 или слоты не равны | Отклонить |
+| V09 | Нет guard_sec/otadata или добавлен factory/test | Отклонить |
+| V10 | Размер otadata не 0x2000 или guard_sec не data/nvs | Отклонить |
+| V11 | Неверная схема JSON, тип значения, недопустимый числовой литерал либо заявленное «доказательство» | Отклонить |
+| V12 | Отсутствует файл JSON/CSV | Отклонить, без сети/устройства |
+| V13 | Штатный ESP-IDF gen_esp32part по CSV | Успешно распознаёт два OTA-слота и guard_sec |
+| V14 | В текущем sdkconfig security опции выключены | Структура не может повысить статус до release |
+| V15 | --require-release для корректного профиля | Ненулевой код, RELEASE_BLOCKED |
+| V16 | Попытка path traversal или symlink на внешний файл | Не читать внешний файл; отклонить |
+| V17 | Флаг encrypted для guard_sec | Отклонить как неутверждённое решение; NVS encryption отдельно |
+| V18 | Лишняя строка, неизвестный label/flag или дублирующийся раздел | Отклонить |
 
-Zero hardware commands by design: validator reads only JSON/CSV under its profile directory and optional local sdkconfig status, never calls esptool, espefuse, idf.py flash, serial, NVS, network or device.
-Test success is evidence of **syntax/invariants only**, not actual production security. Any failing negative oracle requires investigation, not relaxed assertions.
+Валидатор использует только локальные JSON/CSV заданного каталога. Не вызывает esptool, espefuse, idf.py flash, serial, сетевые запросы или NVS. Успех тестов подтверждает только корректность проверяемых структурных инвариантов, а не безопасность production-прошивки. Негативный тест нельзя ослаблять ради прохождения.

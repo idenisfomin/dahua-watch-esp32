@@ -1,32 +1,43 @@
-# S3-TGCM5 — factory key roles, OTA/recovery architecture (candidate)
+# S3-TGCM5 — архитектура заводских ключей, OTA и восстановления
 
-2026-11-05. **DESIGN ONLY; NOT A BURN MANIFEST.** No concrete BLOCK_KEY index, key bytes, customer ID, device serial, command to burn, signature or enabled security build option is specified.
+Дата: 2026-11-05. Статус: **КАНДИДАТ / ТОЛЬКО ОФЛАЙН**.
+Не является factory burn manifest. В нём нет номеров реальных BLOCK_KEY, байтов ключей, уникальных идентификаторов плат, команд прожига, подписей или включённых опций безопасности.
 
-## Trust boundaries
-- Factory operator, physical board, signing infrastructure, customer's Telegram owner, Dahua LAN and update source are distinct trust domains.
-- ESP32-S3 has six 256-bit eFuse key blocks. A KEY_PURPOSE=USER label does not establish that a block is empty, free or safe to burn.
-- Planned roles: Flash XTS-AES-128 (1), existing-only NVS HMAC_UP (1), enrollment HMAC_UP (1), SBv2 digest0/1/2 (3). Total 6/6 **only if all six blocks are verified available**, which is NOT established.
-- Flash XTS-AES-256 would consume 2 and make this full three-digest plan 7/6: reject, don't silently sacrifice a HMAC role. An independent AEAD/rollback key may require an additional role: this full allocation has NO SPARE, so alternative architecture or smaller digest plan requires a new ADR.
-- XTS and HMAC secret blocks require read protection and purpose/write locks; Secure Boot digest(s) must remain readable with write protection. Secure Boot lock ordering matters because RD_DIS can become locked. A signed factory manifest must first prove actual hardware block state and authorize each irreversible transition separately.
-- Rotating/revoking signing keys requires enough valid digests, custody and recovery path. A digest slot is not a ready-to-use private key. No private signing key on the ESP32 or in Git.
+## Границы доверия
+Заводской оператор, физическая плата, система хранения ключа подписи, Telegram-владелец, LAN Dahua и сервер обновлений относятся к разным доменам доверия.
 
-## OTA candidate
-- 16 MiB only, table offset 0x10000 (larger bootloader budget than 0x8000), data nvs, otadata, guard_sec, phy_init, ota_0, ota_1.
-- Candidate OTA slots 0x700000 bytes each. This is a capacity proposal, not a measured signed application size or compatibility proof.
-- No factory/test partition: ESP-IDF firmware anti-rollback has restrictions on factory/test image selection. Initial OTA_0 boot and uninitialized otadata behavior must be verified on a nonproduction spare device.
-- Review actual signed bootloader length and 0x10000 table gap; compiled artifact sizes and signed signature blocks, OTA image status handling and power-loss recovery need independent verification.
-- Release path (future): trustworthy signing custody -> authenticated HTTPS OTA (CA and hostname) -> image signature validation -> write inactive slot -> reboot -> self-tests -> confirm valid or rollback to still allowed security_version. Recovery must account for keys revoked and eFuse version bounds. None of this is implemented in current app_main.
-- SECURE_VERSION eFuse anti-rollback is a *firmware image version* gate, not a trusted monotonic floor for Telegram owner/cursor/pause. A valid older Flash snapshot of application data can remain valid without a separate protected store/floor.
-- Flash Encryption and NVS Encryption are separate mechanisms. The HMAC NVS guard_sec partition is not decrypted through a generic encrypted CSV flag. No plaintext fallback or auto key provisioning.
-- Production security options must NOT be applied to the current diagnostic firmware in this phase because bootloader first boot may perform irreversible eFuse operations.
+У ESP32-S3 шесть 256-битных eFuse key blocks. Значение KEY_PURPOSE=USER не доказывает, что содержимое блока пустое, он свободен или допускается к записи.
 
-## Failure modes and obligations
-1. Reflashing a single-app build using an OTA layout: **forbidden** until migration strategy with complete flash ranges and recovery is approved.
-2. Invalid/partial owner/cursor/pause records: stopped; no automatic repair/erase, no Telegram poll.
-3. Compromised signing key: key revocation may brick the remaining update path if rotated without proof. Test with separate sacrificial board and signatures.
-4. Corrupted otadata, interrupted OTA, insufficient space, old signed image, missing trust anchor, network reset: separate HIL matrix.
-5. HTTP Dahua remains susceptible to LAN MITM; SB/FE/TLS Telegram do not protect Dahua HTTP.
-6. Unknown contents of KEY_PURPOSE=USER eFuse blocks: **hard stop** before provisioning.
+**Проект распределения ролей:** Flash XTS-AES-128 — 1 блок; отдельный существующий NVS HMAC_UP — 1; enrollment HMAC_UP — 1; три Secure Boot v2 digest — 3. Итого 6/6 **только если независимая проверка подтвердит пригодность всех шести блоков**, чего сейчас нет.
 
-## Status
-Only intended assignments and offline layout are modeled. Hardware slot availability, per-device manifest, signing/recovery, HMAC NVS, authenticated state/floor, OTA anti-rollback and production admission are BLOCKED. No production configuration is enabled.
+Flash XTS-AES-256 занял бы два блока: для той же схемы нужно 7/6. Нельзя автоматически отказываться от отдельного HMAC. Дополнительный ключ AEAD/floor для независимой защиты состояния также может потребовать блок: резервных блоков нет. Необходим отдельный ADR с альтернативной схемой ключей/якоря свежести либо изменением требований.
+
+Секретные XTS и HMAC блоки предполагают read protection и назначение/блокировку purpose и записи. Digest публичного ключа Secure Boot должен оставаться читаемым и быть защищённым от записи. Важен порядок операций: Secure Boot может заблокировать дальнейшее изменение RD_DIS. Заводской manifest обязан подтвердить фактическое состояние блока, права, допустимую последовательность и отдельно разрешить каждую необратимую операцию.
+
+Ротация и отзыв signing key требуют валидных digest, безопасного хранения закрытых ключей и проверенного пути восстановления. Наличие digest-слота не означает наличие ключевой пары. Закрытый signing key не хранится на ESP32 или в Git.
+
+## Кандидат OTA-разметки
+- Flash только 16 MiB; partition table на 0x10000, а не на текущем 0x8000.
+- Отдельные nvs, otadata, guard_sec (data/nvs), phy_init и два app-слота ota_0/ota_1 по 0x700000 байт.
+- Размер слота — проектное предложение, не измерение подписанного приложения.
+- Без factory/test: firmware anti-rollback ESP-IDF накладывает ограничения на эти типы приложений.
+- Поведение первичной загрузки ota_0 без factory и с пустым otadata необходимо проверить на отдельной лабораторной плате.
+- Размер подписанного bootloader, размещение до 0x10000, размер подписи, переход с single-app, OTA state, сбои питания и восстановление пока не подтверждены.
+
+**Будущий путь:** хранение приватного ключа подписи вне устройства → HTTPS OTA с проверкой CA/hostname → проверка подписи → запись неактивного OTA-слота → reboot → self-tests → подтверждение рабочего образа либо откат к ещё допустимому security_version. Это схема, а не реализованная часть текущего app_main.
+
+eFuse SECURE_VERSION ограничивает версию исполняемой прошивки. Он **не является** независимым floor для owner/cursor/pause в NVS: старый аутентичный снимок данных может оставаться пригодным для воспроизведения.
+
+Flash Encryption и NVS Encryption — разные механизмы. guard_sec требует проверенного HMAC NVS provider и secure initialization; обычный флаг encrypted в CSV не заменяет NVS encryption. Никакого plaintext fallback или автоматической генерации eFuse ключей.
+
+На TGCM5 не применять production Kconfig к диагностической прошивке: первая загрузка с некоторыми security-настройками может начать необратимые операции.
+
+## Отказы и незакрытые требования
+1. Перепрошивка single-app в новую OTA-разметку запрещена до согласованной стратегии миграции, точных Flash ranges, резервирования и восстановления.
+2. Частичная/повреждённая запись owner/cursor/pause оставляет систему остановленной; автоматический ремонт или стирание недопустимы.
+3. Неверный порядок отзыва ключа подписи может сделать OTA/recovery невозможным. Испытания — на отдельной плате с отдельным разрешением.
+4. Повреждение otadata, прерывание OTA, старая подписанная версия, потеря доверенного сертификата, обрыв сети требуют HIL-матрицы.
+5. HTTP Dahua остаётся уязвимым к MITM в LAN; SB/FE и TLS для Telegram не решают эту проблему.
+6. Неизвестное содержимое eFuse блока с KEY_PURPOSE=USER — безусловная остановка перед provisioning.
+
+**Итог:** распределение ролей и OTA-layout существуют только как проект. Проверка eFuse, per-device factory manifest, key custody, HMAC NVS, состояние/floor, подписанный OTA, recovery и production admission — BLOCKED.
