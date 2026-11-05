@@ -451,3 +451,17 @@ FR-11 P0 — продуктовая цель: автономное удален�
 [ТЗ](docs/S3_TGCM4_OWNER_RECOVERY_SPEC.md),
 [oracle](docs/S3_TGCM4_TEST_ORACLE.md),
 [результаты](docs/S3_TGCM4_OWNER_RECOVERY_VERIFICATION.md).
+
+## S3-UART-R1 — разрешённая диагностика 2026-11-05
+
+| ID | Статус | Результат |
+| --- | --- | --- |
+| UART-R1-PORT | PASS | Один 115200 open/close, без TX/Flash/eFuse/NVS |
+| UART-R1-BOOT | OBSERVED | Boot signatures x2; возможен reset при открытии; причина не установлена |
+| UART-R1-CHIP | UART VERIFIED | ESP-IDF v5.5.6; 2 cores, revision 2 |
+| UART-R1-PSRAM | PARTIAL HIL | PSRAM initialized 8MiB, 4 small PASS и pattern PASS; конец T104C/D не получен |
+| UART-R1-SECURITY | NOT RUN | ROM/get-security-info/eFuse/NVS, требуется отдельное разрешение |
+| UART-R1-TELEGRAM | NOT RUN | Diagnostic firmware, без live bot и Dahua |
+| UART-R1-COMMIT | DOC ONLY | Код приложения не менялся, raw UART не сохранялся |
+
+[Протокол](docs/S3_UART_READONLY_HIL_20261105.md).

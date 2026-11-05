@@ -1207,3 +1207,31 @@ floor, real safety stop/drain, FR-01/TLS retirement и hardware HIL BLOCKED.
 Реальная авторизация/защита/Telegram NOT RUN; secret provision не выполнен.
 [Результаты и полный scope](docs/S3_TGCM4_OWNER_RECOVERY_VERIFICATION.md),
 [HIL](docs/S3_TGCM4_HIL_PLAN.md).
+
+## S3-UART-R1 — пассивный аппаратный UART, 2026-11-05
+
+По явному разрешению владельца выполнен **один** 12-секундный
+сеанс чтения ESP32-S3 UART 115200 на Mac. `pyserial 3.5`,
+запрошены `dtr=False`/`rts=False`, без serial writes,
+Flash/NVS/eFuse/ROM/Telegram/Dahua. `PORT_OPEN_OK` →
+`PORT_CLOSED`. Во время сеанса 01:35:27–01:35:40 UTC
+получено 4609 bytes / 88 lines, в том числе два ROM boot
+signatures: **reset мог произойти при serial open**, причину
+не подтверждали, намеренно reset не выдавали. Raw UART
+не сохранён и не публиковался; 66 неизвестных строк отфильтрованы.
+
+Подтверждено на живом UART: Dahua Guard S3 PSRAM diagnostic,
+ESP-IDF v5.5.6, dual-core, chip revision 2,
+PSRAM initialized=true, 8388608 bytes, PSRAM free 8386156,
+internal 8-bit heap total 402380/free 384880/largest 319488.
+Обнаружены `T104C_SMALL_PASS` (4 раза) и
+`T104C_PATTERN_PASS`, но не получен конец T104C/T104D:
+**полный PSRAM HIL не подтверждён**.
+
+Не запускали ROM security info, аппаратные Flash/eFuse/NVS,
+другие сбросы, Telegram/Dahua, secure HIL. Видимый код
+похож на diagnostic app_main, но on-device ELF commit/hash
+не подтверждён. Telegram/автоудаление остаются выключены.
+Текущие исходники/прошивка не изменялись. Отдельная ветка
+`lab/s3-uart-readonly-20261105`.
+[Подробный протокол](docs/S3_UART_READONLY_HIL_20261105.md).
