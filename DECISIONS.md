@@ -808,3 +808,21 @@ JOINED/QUIESCED события НЕ считаются доказательст�
 и durable recovery остаются неподтверждёнными. Production BLOCKED.
 [Спецификация](experiments/np04/SPEC.md),
 [отчёт](docs/NP04_SPSC_OWNER_QUEUE_HOST_VERIFICATION_20261105.md).
+
+
+## ADR-NP05 — MPSC static FreeRTOS queue before single-producer NP-04 (2026-11-05)
+
+NP-04 — SPSC, не допускает параллельных producer. Для будущей
+многозадачной архитектуры выделена отдельная bounded MPSC mailbox,
+получающая копии `np04_event` от task-producers. Ровно один owner
+вызывает `np04_post`, сохраняя исходный SPSC контракт. SDK adapter
+использует проверенные в ESP-IDF v5.5.6 `xQueueCreateStatic`,
+`xQueueSendToBack(...,0)` и `xQueueReceive(...,0)`; ошибка
+постановки или потеря события отмечает sticky quarantine.
+
+SDK-port НЕ создаёт FreeRTOS worker, и статус `JOINED` в host тестах
+— только mock assertion. Не подменять передачу события доказательством
+снятия HTTP/TLS callback/worker lifetime; реальная task termination
+и platform deadline остаются отдельными release blockers. HTTP
+на Dahua и production остаются заблокированными.
+[Отчёт](docs/NP05_FREERTOS_MPSC_MAILBOX_VERIFICATION_20261105.md).

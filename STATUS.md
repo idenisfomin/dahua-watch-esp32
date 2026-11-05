@@ -1428,3 +1428,27 @@ size tool 204601 байт, DIRAM 59843; NP-04 в app_main НЕ подключё�
 barrier, TCP/TLS и HIL НЕ проверены. Никаких Dahua/Telegram сетей,
 Flash/eFuse/NVS/OTA/device операций. PRODUCTION BLOCKED.
 [Подробный отчёт](docs/NP04_SPSC_OWNER_QUEUE_HOST_VERIFICATION_20261105.md).
+
+
+## NP-05 — static FreeRTOS MPSC mailbox boundary (2026-11-05)
+
+Реальная база clean NP-04 HEAD `225b9c0`; ветка
+`lab/np05-freertos-mpsc-owner-20261105`. Замороженные ТЗ/oracle
+до кода — `9539b66`, реализация — `c1f5c6b`.
+M01–M32 и security review R37–R39 PASS, ASan/UBSan/Clang PASS.
+Host MPSC: 4 pthread × 3000 событий, отсутствие пропусков и дубликатов
+в пределах контролируемого mock-прогона. Три негативные мутации
+overflow/receive fault/Wi-Fi loss были обнаружены тестами.
+NP-01/NP-02/NP-03/NP-04 PASS; TGCM 212 tests OK; S3 Autopilot
+30/30 PASS, exit 0; отчёт в ignored build/s3-autopilot.
+ESP-IDF v5.5.6 target NP-05 последовательный `reconfigure build size`
+PASS, код 0: реальный FreeRTOS static-queue adapter compiled,
+inert `app_main`; отчёт `idf.py size` 191433 bytes/DIRAM 56371.
+Первая сборка ошиблась при конкурентных CMake вызовах в одном каталоге,
+не игнорировалась; отдельный последовательный повтор прошёл.
+Основная S3 `idf.py reconfigure build size` PASS, размер учитываемых
+секций 204601 байт, DIRAM 59843; NP05 в main НЕ подключён.
+HIL, реальный FreeRTOS task join, callback quiescence, TCP/TLS
+cancel, OTA/Flash/NVS/eFuse, Dahua/Telegram НЕ запускались.
+PRODUCTION BLOCKED.
+[Отчёт](docs/NP05_FREERTOS_MPSC_MAILBOX_VERIFICATION_20261105.md).

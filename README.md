@@ -329,3 +329,17 @@ Host sanitizer/pthread stress и независимый ESP-IDF compile-only PAS
 [oracle](experiments/np04/tests/ORACLE.md),
 [отчёт](docs/NP04_SPSC_OWNER_QUEUE_HOST_VERIFICATION_20261105.md).
 Production BLOCKED.
+
+
+## NP-05 — статическая FreeRTOS MPSC mailbox (2026-11-05)
+
+Создан изолированный `experiments/np05/`: несколько task-producers
+передают события через статическую очередь, единственный owner
+переносит их в NP-04 SPSC. Очередь и sticky overflow/loss/fault
+проверены host mock и compile-only ESP-IDF v5.5.6, включая
+4 pthread-producers и 12 000 контролируемых сообщений.
+Настоящие FreeRTOS tasks, остановка TCP/TLS и HIL НЕ проверены.
+[Спецификация](experiments/np05/SPEC.md),
+[oracle](experiments/np05/tests/ORACLE.md),
+[отчёт](docs/NP05_FREERTOS_MPSC_MAILBOX_VERIFICATION_20261105.md).
+Production BLOCKED.

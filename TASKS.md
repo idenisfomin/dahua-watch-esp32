@@ -610,3 +610,21 @@ Flash/NVS/eFuse writes/key generation/security enable НЕ выполнялис�
 | NP04-PRODUCTION | BLOCKED | Только host-only, нет durable epoch, нет аппаратных измерений и реального drain |
 
 [Отчёт](docs/NP04_SPSC_OWNER_QUEUE_HOST_VERIFICATION_20261105.md).
+
+
+## NP-05 — isolated static FreeRTOS MPSC mailbox boundary (2026-11-05)
+
+| ID | Статус | Критерий / фактический результат |
+| --- | --- | --- |
+| NP05-BASE | DONE | Чистый HEAD NP-04 `225b9c0`; ветка `lab/np05-freertos-mpsc-owner-20261105` |
+| NP05-ORACLE | DONE | Контракт и M01–M36 зафиксированы до кода коммитом `9539b66` |
+| NP05-IMPLEMENT | HOST MOCK VERIFIED | SDK MPSC-static-queue wrapper; serial owner NP-04 bridge; исходники `c1f5c6b` |
+| NP05-HOST | PASS | M01–M32 + R37–R39, ASan/UBSan/Clang, 4 pthread×3000 events |
+| NP05-NEGATIVE | PASS | 3 mutation controls обнаружили игнорирование overflow/receive failure/Wi-Fi loss |
+| NP05-SDK | COMPILE/LINK ONLY | Отдельная ESP-IDF v5.5.6 target `reconfigure build size` exit 0, реальный `sdk_queue.c` compiled; `app_main` inert |
+| NP05-REGRESSION | PASS | NP01–NP04 PASS, TGCM 212 PASS, S3 Autopilot 30/30 PASS |
+| NP05-S3-BUILD | DIAGNOSTIC PASS | Неизменённая S3 `reconfigure build size` exit 0; NP05 не wired |
+| NP05-HIL | NOT RUN | Нет реальных FreeRTOS задач, join, TLS stop/drain или callback quiescence |
+| NP05-PRODUCTION | BLOCKED | Owner admission barrier, trusted cleanup/worker proof, durable epoch, hardware security ещё отсутствуют |
+
+[Отчёт](docs/NP05_FREERTOS_MPSC_MAILBOX_VERIFICATION_20261105.md).
