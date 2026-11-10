@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "intent": "TEMPLATE_ONLY",
+  "target": "esp32s3",
+  "esp_idf_tag": "v5.5.6",
+  "sdk_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "linked_profile": "profiles/tgcm5/production-intent.json",
+  "device_binding": null,
+  "factory_approval": "NOT_GRANTED",
+  "physical_inventory": "NOT_OBTAINED",
+  "signing_key_custody": "NOT_VERIFIED",
+  "recovery_path": "NOT_TESTED",
+  "independent_data_floor": "UNSELECTED",
+  "planned_hardware_operations": [],
+  "hardware_operations_allowed": false,
+  "release_requested": false,
+  "key_roles": [
+    {
+      "role": "FLASH_XTS128",
+      "purpose": "XTS_AES_128_KEY",
+      "block_key": null,
+      "observed_state": "UNKNOWN",
+      "read_protected_required": true,
+      "write_protected_required": true,
+      "purpose_write_protected_required": true
+    },
+    {
+      "role": "NVS_HMAC",
+      "purpose": "HMAC_UP",
+      "block_key": null,
+      "observed_state": "UNKNOWN",
+      "read_protected_required": true,
+      "write_protected_required": true,
+      "purpose_write_protected_required": true
+    },
+    {
+      "role": "ENROLLMENT_HMAC",
+      "purpose": "HMAC_UP",
+      "block_key": null,
+      "observed_state": "UNKNOWN",
+      "read_protected_required": true,
+      "write_protected_required": true,
+      "purpose_write_protected_required": true
+    },
+    {
+      "role": "SB_DIGEST0",
+      "purpose": "SECURE_BOOT_DIGEST0",
+      "block_key": null,
+      "observed_state": "UNKNOWN",
+      "read_protected_required": false,
+      "write_protected_required": true,
+      "purpose_write_protected_required": true
+    },
+    {
+      "role": "SB_DIGEST1",
+      "purpose": "SECURE_BOOT_DIGEST1",
+      "block_key": null,
+      "observed_state": "UNKNOWN",
+      "read_protected_required": false,
+      "write_protected_required": true,
+      "purpose_write_protected_required": true
+    },
+    {
+      "role": "SB_DIGEST2",
+      "purpose": "SECURE_BOOT_DIGEST2",
+      "block_key": null,
+      "observed_state": "UNKNOWN",
+      "read_protected_required": false,
+      "write_protected_required": true,
+      "purpose_write_protected_required": true
+    }
+  ]
+}
