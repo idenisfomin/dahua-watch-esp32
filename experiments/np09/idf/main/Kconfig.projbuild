@@ -1,0 +1,53 @@
+menu "NP09 isolated laboratory HIL preflight"
+
+    config NP09_HIL_AUTORUN
+        bool "Enable NP09 single-loop synthetic device test after boot (requires separate flash approval)"
+        default n
+        help
+            OFF by default. This option does not authorize device flashing.
+            When explicitly enabled for an approved isolated lab board,
+            app_main runs a one-shot synthetic esp_event custom-loop test.
+            No Wi-Fi, Dahua, Telegram, HTTP, OTA, NVS, or eFuse calls.
+            A failure leaves static context allocated until reboot.
+
+    config NP09_H03_AUTORUN
+        bool "Enable one-shot NP09/H03 late producer after STOP (lab only)"
+        depends on !NP09_HIL_AUTORUN
+        default n
+        help
+            OFF by default. Requires explicit laboratory hardware authorization
+            and rollback verification. Creates one static FreeRTOS task, then
+            exercises STOP and RETIRED post rejection, never network or NVS.
+            The task and its stack remain allocated until reboot even on PASS.
+
+    config NP09_H04_AUTORUN
+        bool "Enable bounded four-producer two-core synthetic H04 test (lab only)"
+        depends on !NP09_HIL_AUTORUN && !NP09_H03_AUTORUN
+        default n
+        help
+            Disabled by default. Requires approved lab S3 Flash, backup and
+            restore. Four static FreeRTOS tasks pinned to two cores each
+            produce eight bounded waves; no network or NVS writes.
+
+    config NP09_H05_AUTORUN
+        bool "Enable NP09/H05 held-SDK-lease witness test (lab only)"
+        depends on !NP09_HIL_AUTORUN && !NP09_H03_AUTORUN && !NP09_H04_AUTORUN
+        default n
+        help
+            Disabled by default. Requires the local esp_event component
+            override with CONFIG_NP09_H05_SDK_WITNESS. One static producer
+            task, bounded semaphore gate inside real esp_event_post_to.
+            No network, NVS, or eFuse. Requires separate lab hardware
+            authorization and rollback verification.
+
+    config NP09_H05_SDK_WITNESS
+        bool "Enable SDK-internal witness hook in esp_event_post_to"
+        depends on NP09_H05_AUTORUN
+        default n
+        help
+            Adds a test-only hook call inside the local esp_event
+            component override copy of esp_event_post_to, after
+            posts_in_flight increment. MUST NOT be enabled in any
+            production or diagnostic build. Lab H05 only.
+
+endmenu

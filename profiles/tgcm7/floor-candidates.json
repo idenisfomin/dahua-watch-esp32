@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "intent": "EVALUATION_ONLY",
+  "target": "esp32s3",
+  "sdk_commit": "880a203ae603d08a94d06aa01e0d6761958e5e9e",
+  "options": [
+    "flash_local",
+    "firmware_efuse",
+    "external_secure_element",
+    "server_receipt"
+  ],
+  "selected": null,
+  "external_device_part_number": null,
+  "counter_protocol": "NOT_VERIFIED",
+  "host_binding": "NOT_VERIFIED",
+  "source_evidence": "NOT_VERIFIED",
+  "network_requirement": "OFFLINE_CAPABLE_REQUIRED",
+  "firmware_security": "NOT_ENABLED",
+  "operations_allowed": false,
+  "release_requested": false
+}
