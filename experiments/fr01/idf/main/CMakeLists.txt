@@ -1,0 +1,1 @@
+idf_component_register(SRCS "main.c" "../../recovery_policy.c" "../../p2/ledger.c" "../../p2/drain.c" "../../p3/freshness.c" "../../p4/coordinator.c" "../../p5/owner.c" "../../p5/rtos_bridge.c" "../../p6/lifecycle.c" "../../p6/task_adapter.c" INCLUDE_DIRS "../.." REQUIRES freertos esp_timer)
