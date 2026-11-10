@@ -1,0 +1,16 @@
+NP09H05|BEGIN|v=1|mode=real_sdk_witness|sdk=5.5.6
+NP09H05|EVENT|name=init|status=ok
+NP09H05|EVENT|name=producer_ready|status=ok
+NP09H05|EVENT|name=sdk_entered|status=witnessed
+NP09H05|EVENT|name=lease_held|leases=1
+NP09H05|EVENT|name=stop|status=ok|phase=3
+NP09H05|EVENT|name=teardown1|status=wait|leases=1
+NP09H05|EVENT|name=teardown_repeat|count=5|status=wait
+NP09H05|EVENT|name=post_after_stop|status=blocked
+NP09H05|EVENT|name=gate_released
+NP09H05|EVENT|name=producer_done|result=0
+NP09H05|EVENT|name=lease_released|leases=0
+NP09H05|EVENT|name=dispatch|status=2|hits=0
+NP09H05|EVENT|name=teardown_final|status=6|phase=5
+NP09H05|EVENT|name=retired|status=ok
+NP09H05|END|result=pass|sdk_entered=1|leases_at_stop=1|teardown_wait=6|producer=0|phase=5
